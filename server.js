@@ -61,6 +61,94 @@ app.get("/api/server-info", (req, res) => {
   });
 });
 
+// Endpoint HTTP de création de salle (garantit l'ouverture immédiate même si le WebSocket est en cours de connexion)
+app.post("/api/create-room", (req, res) => {
+  const { playerName, playerId, playerPhoto, settings } = req.body || {};
+  const cleanName = (playerName || "Hôte").trim().slice(0, 25);
+  const pid = playerId || `p_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+  const code = generateRoomCode();
+  const defaultPhoto = playerPhoto || `https://api.dicebear.com/9.x/adventurer/png?seed=${encodeURIComponent(cleanName)}`;
+
+  const room = {
+    code,
+    hostId: pid,
+    status: "lobby",
+    settings: {
+      divisionMode: settings?.divisionMode || "numTeams",
+      numTeams: parseInt(settings?.numTeams, 10) || 2,
+      playersPerTeam: parseInt(settings?.playersPerTeam, 10) || 2,
+      mainTimerSec: Math.max(10, parseInt(settings?.mainTimerSec, 10) || 60),
+      stealTimerSec: Math.max(5, parseInt(settings?.stealTimerSec, 10) || 20),
+      winningScore: Math.max(1, parseInt(settings?.winningScore, 10) || 10),
+      categories: Array.isArray(settings?.categories) ? settings.categories : []
+    },
+    players: [
+      {
+        id: pid,
+        name: cleanName,
+        photo: defaultPhoto,
+        socketId: null,
+        connected: true,
+        teamId: null
+      }
+    ],
+    teams: [],
+    currentTeamIdx: 0,
+    currentWord: null,
+    usedWordIds: new Set(),
+    timerInterval: null,
+    remainingSec: 0,
+    totalPhaseSec: 60,
+    lastRoundResult: null,
+    recentGuesses: []
+  };
+
+  rooms.set(code, room);
+  const personalState = buildSanitizedStateForPlayer(room, pid);
+  res.json({ ok: true, roomCode: code, playerId: pid, roomState: personalState });
+});
+
+// Endpoint HTTP pour rejoindre une salle
+app.post("/api/join-room", (req, res) => {
+  const { roomCode, playerName, playerId, playerPhoto } = req.body || {};
+  const code = (roomCode || "").toUpperCase().trim();
+  const room = rooms.get(code);
+  if (!room) {
+    return res.status(404).json({ ok: false, error: "Code de salle introuvable. Vérifiez les 4 lettres !" });
+  }
+
+  const cleanName = (playerName || "Joueur").trim().slice(0, 25);
+  const defaultPhoto = playerPhoto || `https://api.dicebear.com/9.x/adventurer/png?seed=${encodeURIComponent(cleanName)}`;
+  let pid = playerId || `p_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+  let existing = room.players.find((p) => p.id === pid || p.name.toLowerCase() === cleanName.toLowerCase());
+
+  if (existing) {
+    existing.connected = true;
+    existing.name = cleanName || existing.name;
+    if (playerPhoto) existing.photo = playerPhoto;
+    pid = existing.id;
+  } else {
+    const newPlayer = {
+      id: pid,
+      name: cleanName,
+      photo: defaultPhoto,
+      socketId: null,
+      connected: true,
+      teamId: null
+    };
+    if (room.teams.length > 0) {
+      const smallestTeam = [...room.teams].sort((a, b) => a.memberIds.length - b.memberIds.length)[0];
+      smallestTeam.memberIds.push(pid);
+      newPlayer.teamId = smallestTeam.id;
+    }
+    room.players.push(newPlayer);
+  }
+
+  broadcastRoomState(room);
+  const personalState = buildSanitizedStateForPlayer(room, pid);
+  res.json({ ok: true, roomCode: code, playerId: pid, roomState: personalState });
+});
+
 function generateRoomCode() {
   const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
   let code = "";

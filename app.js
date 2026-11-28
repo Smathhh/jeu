@@ -66,32 +66,46 @@ const appState = {
 
 // ==================== CONNEXION SOCKET.IO & PWA ====================
 const RENDER_BACKEND_URL = "https://jeu-itj4.onrender.com";
-let savedBackendUrl = localStorage.getItem(SERVER_URL_KEY) || "";
-// Si on est sur HTTPS (ex: Render), ignorer toute ancienne adresse HTTP locale sauvegardée
-if (window.location.protocol === "https:" && savedBackendUrl.startsWith("http://")) {
+const isNativeApp = window.location.protocol === "file:" || window.location.protocol === "capacitor:";
+
+// Sur le Web (Render HTTPS ou localhost), toujours utiliser l'origine de la page pour éviter toute URL erronée dans localStorage
+if (!isNativeApp) {
   localStorage.removeItem(SERVER_URL_KEY);
-  savedBackendUrl = "";
 }
+let savedBackendUrl = isNativeApp ? (localStorage.getItem(SERVER_URL_KEY) || RENDER_BACKEND_URL) : "";
 
 let socket = null;
+
+function getApiBaseUrl() {
+  if (savedBackendUrl) return savedBackendUrl.replace(/\/$/, "");
+  return window.location.origin;
+}
 
 function connectSocket(customUrl) {
   try {
     if (typeof io !== "undefined") {
-      if (socket) socket.disconnect();
-      const isFileOrCapacitor = window.location.protocol === "file:" || window.location.protocol === "capacitor:";
-      const targetUrl = customUrl || savedBackendUrl || (isFileOrCapacitor ? RENDER_BACKEND_URL : undefined);
+      if (socket) {
+        socket.removeAllListeners();
+        socket.disconnect();
+      }
+      const targetUrl = customUrl || savedBackendUrl || undefined;
       socket = targetUrl
         ? io(targetUrl, { transports: ["polling", "websocket"], reconnection: true })
         : io({ transports: ["polling", "websocket"], reconnection: true });
+      bindSocketEvents();
     }
-  } catch (e) {}
+  } catch (e) {
+    console.error("Erreur init Socket.IO:", e);
+  }
 }
-connectSocket();
 
+// Nettoyer les anciens Service Workers qui pourraient bloquer ou servir un ancien cache
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("/sw.js").catch(() => {});
+    navigator.serviceWorker.getRegistrations().then((regs) => {
+      regs.forEach((reg) => reg.update());
+    }).catch(() => {});
+    navigator.serviceWorker.register("/sw.js?v=5").catch(() => {});
   });
 }
 
@@ -157,7 +171,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   bindLobbyEvents();
   bindTeamsEvents();
   bindGameEvents();
-  bindSocketEvents();
+  connectSocket();
 
   // Si l'URL contient ?room=ABCD, ouvrir directement l'écran Online
   const params = new URLSearchParams(window.location.search);
@@ -323,20 +337,14 @@ function bindHeaderAndMenuEvents() {
     showScreen("screen-online-auth");
   });
 
-  // Créer une salle Online
-  document.getElementById("btn-create-online-room").addEventListener("click", () => {
-    if (!socket) {
-      connectSocket();
-      bindSocketEvents();
-    }
-    if (!socket) {
-      alert("Impossible d'initialiser Socket.IO.");
-      return;
-    }
-    if (!socket.connected) {
-      socket.connect();
-    }
-    socket.emit("create_room", {
+  // Créer une salle Online (via HTTP + synchronisation Socket.IO immédiate)
+  document.getElementById("btn-create-online-room").addEventListener("click", async () => {
+    const btn = document.getElementById("btn-create-online-room");
+    const originalText = btn.textContent;
+    btn.textContent = "⏳ Création de la salle...";
+    btn.disabled = true;
+
+    const payload = {
       playerName: appState.playerName,
       playerId: appState.playerId,
       playerPhoto: appState.playerPhoto,
@@ -349,35 +357,96 @@ function bindHeaderAndMenuEvents() {
         winningScore: appState.winningScore,
         categories: appState.selectedCategories
       }
-    });
+    };
+
+    try {
+      const res = await fetch(`${getApiBaseUrl()}/api/create-room`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (data && data.ok && data.roomState) {
+        appState.mode = "ONLINE";
+        appState.room = data.roomState;
+        renderOnlineRoomState(data.roomState);
+        // Raccorder le socket temps réel à cette salle
+        if (!socket) connectSocket();
+        if (socket) {
+          socket.emit("join_room", {
+            roomCode: data.roomCode,
+            playerName: appState.playerName,
+            playerId: appState.playerId,
+            playerPhoto: appState.playerPhoto
+          });
+        }
+      } else {
+        alert("Erreur lors de la création de la salle.");
+      }
+    } catch (err) {
+      // Fallback pur Socket.IO si fetch échoue
+      if (!socket) connectSocket();
+      if (socket) {
+        socket.emit("create_room", payload);
+      } else {
+        alert("Impossible de joindre le serveur : " + err.message);
+      }
+    } finally {
+      btn.textContent = originalText;
+      btn.disabled = false;
+    }
   });
 
-  // Rejoindre une salle Online
-  document.getElementById("form-join-room").addEventListener("submit", (e) => {
+  // Rejoindre une salle Online (via HTTP + synchronisation Socket.IO immédiate)
+  document.getElementById("form-join-room").addEventListener("submit", async (e) => {
     e.preventDefault();
     const code = document.getElementById("join-room-code").value.trim().toUpperCase();
     if (!code) return;
-    if (!socket) {
-      connectSocket();
-      bindSocketEvents();
-    }
-    if (!socket.connected) {
-      socket.connect();
-    }
-    socket.emit(
-      "join_room",
-      {
-        roomCode: code,
-        playerName: appState.playerName,
-        playerId: appState.playerId,
-        playerPhoto: appState.playerPhoto
-      },
-      (res) => {
-        if (!res || !res.ok) {
-          alert(res?.error || "Salle introuvable.");
-        }
+
+    try {
+      const res = await fetch(`${getApiBaseUrl()}/api/join-room`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          roomCode: code,
+          playerName: appState.playerName,
+          playerId: appState.playerId,
+          playerPhoto: appState.playerPhoto
+        })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        alert(data?.error || "Salle introuvable. Vérifiez le code à 4 lettres !");
+        return;
       }
-    );
+      appState.mode = "ONLINE";
+      appState.room = data.roomState;
+      renderOnlineRoomState(data.roomState);
+      if (!socket) connectSocket();
+      if (socket) {
+        socket.emit("join_room", {
+          roomCode: code,
+          playerName: appState.playerName,
+          playerId: appState.playerId,
+          playerPhoto: appState.playerPhoto
+        });
+      }
+    } catch (err) {
+      if (socket) {
+        socket.emit(
+          "join_room",
+          {
+            roomCode: code,
+            playerName: appState.playerName,
+            playerId: appState.playerId,
+            playerPhoto: appState.playerPhoto
+          },
+          (cbRes) => {
+            if (!cbRes || !cbRes.ok) alert(cbRes?.error || "Salle introuvable.");
+          }
+        );
+      }
+    }
   });
 
   // Bouton d'installation PWA

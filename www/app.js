@@ -115,8 +115,8 @@ let deferredInstallPrompt = null;
 window.addEventListener("beforeinstallprompt", (e) => {
   e.preventDefault();
   deferredInstallPrompt = e;
-  const installBtn = document.getElementById("btn-install-pwa");
-  if (installBtn) installBtn.classList.remove("hidden");
+  const banner = document.getElementById("install-banner");
+  if (banner) banner.classList.remove("hidden");
 });
 
 // ==================== AUDIO ====================
@@ -151,13 +151,194 @@ function playSoundTick() {
   playTone(800, 0.05, "sine");
 }
 
+// ==================== I18N (FR / العربية RTL / EN) & ICÔNES CATÉGORIES ====================
+const HOME_I18N = {
+  fr: {
+    dir: "ltr",
+    installText: "Installer KalimaPlay sur votre mobile",
+    installBtn: "Installer",
+    langGroupAria: "Choix de la langue",
+    soundOnAria: "Son activé",
+    soundOffAria: "Son coupé",
+    menuBtn: "Accueil",
+    heroTitle: "Fais deviner le mot !",
+    heroSlogan: "Explique sans le dire, en équipe et sous pression.",
+    badgeOffline: "Hors-ligne",
+    badgeRecommended: "Recommandé",
+    badgeMultiplayer: "Multijoueur",
+    modeSingleTitle: "Un seul téléphone",
+    modeSingleDesc: "Passez le même téléphone autour de la table à chaque tour.",
+    modeMultiTitle: "Chacun son téléphone",
+    modeMultiDesc: "Rejoignez la même salle par code ou QR code en temps réel.",
+    modeSelectBtn: "Choisir ce mode",
+    profileLabel: "Votre profil",
+    profileEdit: "Modifier",
+    howToPlay: "Comment jouer ?",
+    profileSheetTitle: "Modifier votre profil",
+    pseudoLabel: "Votre pseudo",
+    chooseAvatarLabel: "Choisir un avatar",
+    uploadPhotoLabel: "📷 Ma photo",
+    saveProfileBtn: "Enregistrer",
+    tutorialTitle: "Comment jouer en 3 étapes",
+    step1Title: "Formez vos équipes",
+    step1Desc: "Jouez sur un seul téléphone partagé ou chacun sur le sien via un code de salle.",
+    step2Title: "Expliquez sans dire le mot",
+    step2Desc: "Le mot s'affiche en Français, Arabe et Anglais. Votre équipe doit le deviner avant la fin du chrono.",
+    step3Title: "Délai bonus pour l'autre équipe",
+    step3Desc: "Si votre groupe passe ou manque de temps, l'équipe adverse a un délai bonus pour voler le point.",
+    gotItBtn: "C'est compris !",
+    catsSettingLabel: "Catégories de mots",
+    selectAll: "Tout sélectionner",
+    deselectAll: "Tout désélectionner"
+  },
+  ar: {
+    dir: "rtl",
+    installText: "ثبّت لعبة KalimaPlay على هاتفك",
+    installBtn: "تثبيت",
+    langGroupAria: "اختيار اللغة",
+    soundOnAria: "الصوت مفعّل",
+    soundOffAria: "الصوت مكتوم",
+    menuBtn: "الرئيسية",
+    heroTitle: "اشرح الكلمة لفريقك!",
+    heroSlogan: "تحدّي الشرح السريع بدون نطق الكلمة.",
+    badgeOffline: "بدون إنترنت",
+    badgeRecommended: "موصى به",
+    badgeMultiplayer: "جماعي",
+    modeSingleTitle: "هاتف واحد",
+    modeSingleDesc: "مرّروا نفس الهاتف بين اللاعبين في كل جولة.",
+    modeMultiTitle: "كل لاعب بهاتفه",
+    modeMultiDesc: "انضموا لنفس الغرفة عبر الرمز أو QR كود مباشرة.",
+    modeSelectBtn: "اختر هذا الوضع",
+    profileLabel: "ملفك الشخصي",
+    profileEdit: "تعديل",
+    howToPlay: "كيف نلعب؟",
+    profileSheetTitle: "تعديل الملف الشخصي",
+    pseudoLabel: "اسمك المستعار",
+    chooseAvatarLabel: "اختر صورة رمزية",
+    uploadPhotoLabel: "📷 صورتي",
+    saveProfileBtn: "حفظ",
+    tutorialTitle: "طريقة اللعب في 3 خطوات",
+    step1Title: "كوّنوا الفرق",
+    step1Desc: "العبوا على هاتف واحد مشترك أو كل شخص بهاتفه عبر رمز الغرفة.",
+    step2Title: "اشرح بدون نطق الكلمة",
+    step2Desc: "تظهر الكلمة بالعربية والفرنسية والإنجليزية، وعلى فريقك تخمينها قبل انتهاء الوقت.",
+    step3Title: "مهلة إضافية للفريق الآخر",
+    step3Desc: "إذا لم يعرف فريقك أو انتهى الوقت، يحصل الفريق المنافس على مهلة لخطف النقطة.",
+    gotItBtn: "فهمت!",
+    catsSettingLabel: "فئات الكلمات",
+    selectAll: "تحديد الكل",
+    deselectAll: "إلغاء الكل"
+  },
+  en: {
+    dir: "ltr",
+    installText: "Install KalimaPlay on your phone",
+    installBtn: "Install",
+    langGroupAria: "Language selection",
+    soundOnAria: "Sound enabled",
+    soundOffAria: "Sound muted",
+    menuBtn: "Home",
+    heroTitle: "Make them guess it!",
+    heroSlogan: "Explain without saying the word, under the clock.",
+    badgeOffline: "Offline",
+    badgeRecommended: "Recommended",
+    badgeMultiplayer: "Multiplayer",
+    modeSingleTitle: "One shared phone",
+    modeSingleDesc: "Pass the same phone around the table each turn.",
+    modeMultiTitle: "Everyone on their phone",
+    modeMultiDesc: "Join the same room via code or QR code in real time.",
+    modeSelectBtn: "Choose this mode",
+    profileLabel: "Your profile",
+    profileEdit: "Edit",
+    howToPlay: "How to play?",
+    profileSheetTitle: "Edit your profile",
+    pseudoLabel: "Your nickname",
+    chooseAvatarLabel: "Pick an avatar",
+    uploadPhotoLabel: "📷 My photo",
+    saveProfileBtn: "Save",
+    tutorialTitle: "How to play in 3 steps",
+    step1Title: "Build your teams",
+    step1Desc: "Play on one shared phone or everyone on their own device with a room code.",
+    step2Title: "Describe without saying it",
+    step2Desc: "The word appears in French, Arabic and English. Your team must guess before time runs out.",
+    step3Title: "Bonus steal timer",
+    step3Desc: "If your team passes or runs out of time, the opposing team gets a bonus window to steal the point.",
+    gotItBtn: "Got it!",
+    catsSettingLabel: "Word categories",
+    selectAll: "Select all",
+    deselectAll: "Deselect all"
+  }
+};
+
+const CATEGORY_META = {
+  "Animaux 🐾": {
+    color: "#10b981",
+    label: { fr: "Animaux", ar: "حيوانات", en: "Animals" },
+    icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="4" r="2"/><circle cx="18" cy="8" r="2"/><circle cx="20" cy="16" r="2"/><path d="M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045Q6.52 17.48 4.46 16.84A3.5 3.5 0 0 1 5.5 10Z"/></svg>'
+  },
+  "Objets & Maison 📦": {
+    color: "#38bdf8",
+    label: { fr: "Objets & Maison", ar: "أشياء ومنزل", en: "Home & Objects" },
+    icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>'
+  },
+  "Nourriture & Boissons 🍕": {
+    color: "#f59e0b",
+    label: { fr: "Nourriture", ar: "طعام وشراب", en: "Food & Drinks" },
+    icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>'
+  },
+  "Métiers & Rôles 👨‍⚕️": {
+    color: "#a855f7",
+    label: { fr: "Métiers", ar: "مهن", en: "Jobs" },
+    icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="7" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>'
+  },
+  "Lieux, Villes & Nature 🌍": {
+    color: "#06b6d4",
+    label: { fr: "Lieux & Nature", ar: "أماكن وطبيعة", en: "Places & Nature" },
+    icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>'
+  },
+  "Sports, Loisirs & Culture ⚽": {
+    color: "#f43f5e",
+    label: { fr: "Sports & Loisirs", ar: "رياضة وهوايات", en: "Sports & Hobbies" },
+    icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>'
+  },
+  "Transports, Tech & Corps Humain 🚀": {
+    color: "#6366f1",
+    label: { fr: "Tech & Voyages", ar: "تقنية وسفر", en: "Tech & Travel" },
+    icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/></svg>'
+  }
+};
+
+let currentUiLang = localStorage.getItem("kalimaplay_ui_lang") || "fr";
+
+function applyUiLanguage(lang) {
+  currentUiLang = HOME_I18N[lang] ? lang : "fr";
+  localStorage.setItem("kalimaplay_ui_lang", currentUiLang);
+  const t = HOME_I18N[currentUiLang];
+  document.documentElement.lang = currentUiLang;
+  document.documentElement.dir = t.dir;
+
+  document.querySelectorAll(".lang-btn").forEach((b) => {
+    b.setAttribute("aria-pressed", String(b.dataset.lang === currentUiLang));
+  });
+  document.querySelectorAll("[data-i18n]").forEach((el) => {
+    const key = el.dataset.i18n;
+    if (typeof t[key] === "string") el.textContent = t[key];
+  });
+  document.querySelectorAll("[data-i18n-aria]").forEach((el) => {
+    const key = el.dataset.i18nAria;
+    if (typeof t[key] === "string") el.setAttribute("aria-label", t[key]);
+  });
+  renderCategoriesEverywhere();
+}
+
 // ==================== INITIALISATION ====================
 document.addEventListener("DOMContentLoaded", async () => {
   document.getElementById("menu-my-name").value = appState.playerName;
   document.getElementById("menu-my-avatar-img").src = appState.playerPhoto;
+  const nameDisp = document.getElementById("home-player-name-display");
+  if (nameDisp) nameDisp.textContent = appState.playerName;
 
   renderMenuAvatarGallery();
-  renderCategoriesEverywhere();
+  applyUiLanguage(currentUiLang);
 
   try {
     const res = await fetch("/api/server-info");
@@ -417,37 +598,41 @@ function readImageFileAsDataUrl(file, callback) {
   reader.readAsDataURL(file);
 }
 
-// ==================== CATÉGORIES DE MOTS ====================
+// ==================== CATÉGORIES DE MOTS (TUILES SVG COHÉRENTES) ====================
 function renderCategoriesEverywhere() {
-  const countEl = document.getElementById("menu-cat-count");
-  if (countEl) {
-    countEl.textContent = `${appState.selectedCategories.length}/${ALL_CATEGORIES.length}`;
-  }
+  const container = document.getElementById("lobby-categories-container");
+  if (!container) return;
+  container.innerHTML = "";
 
-  ["menu-categories-container", "lobby-categories-container"].forEach((containerId) => {
-    const container = document.getElementById(containerId);
-    if (!container) return;
-    container.innerHTML = "";
-    ALL_CATEGORIES.forEach((cat) => {
-      const isSelected = appState.selectedCategories.includes(cat);
-      const chip = document.createElement("div");
-      chip.className = `cat-select-chip ${isSelected ? "active" : ""}`;
-      chip.textContent = `${isSelected ? "✅" : "⬜"} ${cat}`;
-      chip.addEventListener("click", () => {
-        if (isSelected) {
-          if (appState.selectedCategories.length <= 1) {
-            alert("Gardez au moins une catégorie sélectionnée !");
-            return;
-          }
-          appState.selectedCategories = appState.selectedCategories.filter((c) => c !== cat);
-        } else {
-          appState.selectedCategories.push(cat);
+  ALL_CATEGORIES.forEach((cat) => {
+    const isSelected = appState.selectedCategories.includes(cat);
+    const meta = CATEGORY_META[cat] || { color: "#6366f1", label: { fr: cat, ar: cat, en: cat }, icon: "" };
+    const tile = document.createElement("button");
+    tile.type = "button";
+    tile.className = "cat-tile-btn";
+    tile.style.setProperty("--cat-color", meta.color);
+    tile.setAttribute("aria-pressed", String(isSelected));
+    tile.innerHTML = `
+      <span class="cat-tile-top">
+        <span class="cat-tile-icon" aria-hidden="true">${meta.icon}</span>
+        <span class="cat-tile-check" aria-hidden="true">${isSelected ? "✓" : ""}</span>
+      </span>
+      <span class="cat-tile-name">${escapeHtml(meta.label[currentUiLang] || cat)}</span>
+    `;
+    tile.addEventListener("click", () => {
+      if (isSelected) {
+        if (appState.selectedCategories.length <= 1) {
+          alert("Gardez au moins une catégorie sélectionnée !");
+          return;
         }
-        renderCategoriesEverywhere();
-        if (appState.mode === "ONLINE") emitOnlineSettings();
-      });
-      container.appendChild(chip);
+        appState.selectedCategories = appState.selectedCategories.filter((c) => c !== cat);
+      } else {
+        appState.selectedCategories.push(cat);
+      }
+      renderCategoriesEverywhere();
+      if (appState.mode === "ONLINE") emitOnlineSettings();
     });
+    container.appendChild(tile);
   });
 }
 
@@ -463,13 +648,67 @@ function bindHeaderAndMenuEvents() {
 
   document.getElementById("btn-sound-toggle").addEventListener("click", () => {
     appState.soundEnabled = !appState.soundEnabled;
-    document.getElementById("btn-sound-toggle").textContent = appState.soundEnabled ? "🔊" : "🔇";
+    const btn = document.getElementById("btn-sound-toggle");
+    const t = HOME_I18N[currentUiLang];
+    btn.setAttribute("aria-pressed", String(appState.soundEnabled));
+    btn.setAttribute("aria-label", appState.soundEnabled ? t.soundOnAria : t.soundOffAria);
+    document.getElementById("icon-sound-on").hidden = !appState.soundEnabled;
+    document.getElementById("icon-sound-off").hidden = appState.soundEnabled;
+    document.getElementById("sound-sr-label").textContent = appState.soundEnabled ? t.soundOnAria : t.soundOffAria;
   });
+
+  // Sélecteur de langue (FR | العربية | EN)
+  document.querySelectorAll(".lang-btn").forEach((btn) => {
+    btn.addEventListener("click", () => applyUiLanguage(btn.dataset.lang));
+  });
+
+  // Bottom sheet Profil
+  document.getElementById("btn-open-profile-sheet").addEventListener("click", () => {
+    document.getElementById("sheet-profile").classList.remove("hidden");
+    document.getElementById("menu-my-name").focus();
+  });
+  document.getElementById("btn-save-profile-sheet").addEventListener("click", () => {
+    const val = document.getElementById("menu-my-name").value.trim();
+    if (val) {
+      appState.playerName = val;
+      localStorage.setItem(PLAYER_NAME_KEY, val);
+    }
+    const disp = document.getElementById("home-player-name-display");
+    if (disp) disp.textContent = appState.playerName;
+    document.getElementById("sheet-profile").classList.add("hidden");
+  });
+
+  // Bottom sheet Tutoriel 3 étapes
+  document.getElementById("btn-open-tutorial").addEventListener("click", () => {
+    document.getElementById("sheet-tutorial").classList.remove("hidden");
+  });
+
+  // Fermeture des bottom sheets
+  document.querySelectorAll("[data-close-sheet]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.getElementById(btn.dataset.closeSheet).classList.add("hidden");
+    });
+  });
+  document.querySelectorAll(".sheet-backdrop").forEach((backdrop) => {
+    backdrop.addEventListener("click", (e) => {
+      if (e.target === backdrop) backdrop.classList.add("hidden");
+    });
+  });
+
+  // Bannière install dismiss
+  const dismissInstall = document.getElementById("btn-dismiss-install");
+  if (dismissInstall) {
+    dismissInstall.addEventListener("click", () => {
+      document.getElementById("install-banner").classList.add("hidden");
+    });
+  }
 
   // Sauvegarder le nom du profil
   document.getElementById("menu-my-name").addEventListener("input", (e) => {
     appState.playerName = e.target.value.trim() || "Joueur";
     localStorage.setItem(PLAYER_NAME_KEY, appState.playerName);
+    const disp = document.getElementById("home-player-name-display");
+    if (disp) disp.textContent = appState.playerName;
   });
 
   // Upload d'une vraie photo pour mon profil
@@ -483,14 +722,16 @@ function bindHeaderAndMenuEvents() {
     });
   });
 
-  // Tout cocher / réduire les catégories
-  document.getElementById("btn-toggle-all-cats").addEventListener("click", () => {
-    if (appState.selectedCategories.length === ALL_CATEGORIES.length) {
-      appState.selectedCategories = [ALL_CATEGORIES[0]];
-    } else {
-      appState.selectedCategories = [...ALL_CATEGORIES];
-    }
+  // Tout sélectionner / Tout désélectionner les catégories dans les réglages
+  document.getElementById("btn-select-all-cats").addEventListener("click", () => {
+    appState.selectedCategories = [...ALL_CATEGORIES];
     renderCategoriesEverywhere();
+    if (appState.mode === "ONLINE") emitOnlineSettings();
+  });
+  document.getElementById("btn-deselect-all-cats").addEventListener("click", () => {
+    appState.selectedCategories = [ALL_CATEGORIES[0]];
+    renderCategoriesEverywhere();
+    if (appState.mode === "ONLINE") emitOnlineSettings();
   });
 
   // CHOIX MODE 1 : OFFLINE (1 SEUL TÉLÉPHONE)
@@ -653,7 +894,7 @@ function bindHeaderAndMenuEvents() {
         deferredInstallPrompt.prompt();
         await deferredInstallPrompt.userChoice;
         deferredInstallPrompt = null;
-        btnInstall.classList.add("hidden");
+        document.getElementById("install-banner").classList.add("hidden");
       }
     });
   }

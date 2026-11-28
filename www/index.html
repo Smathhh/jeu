@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" dir="ltr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>KalimaPlay Mobile - App iOS & Android (FR / AR / EN)</title>
-  <meta name="theme-color" content="#6366f1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>KalimaPlay — FR / العربية / EN</title>
+  <meta name="theme-color" content="#090d1e" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="KalimaPlay" />
@@ -13,8 +13,8 @@
   <link rel="apple-touch-icon" href="icon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;900&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=5" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800;900&family=Fredoka:wght@600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=8" />
 </head>
 <body>
   <div class="bg-orb orb-1"></div>
@@ -22,80 +22,246 @@
   <div class="bg-orb orb-3"></div>
 
   <div class="app-container">
-    <!-- HEADER -->
+    <!-- BANNIÈRE D'INSTALLATION DISCRÈTE & DISMISSABLE -->
+    <aside id="install-banner" class="install-banner hidden" aria-label="Installation de l'application">
+      <div class="install-banner-left">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3v12" />
+          <path d="m7 10 5 5 5-5" />
+          <path d="M5 21h14" />
+        </svg>
+        <span data-i18n="installText">Installer KalimaPlay sur votre mobile</span>
+      </div>
+      <div class="install-banner-actions">
+        <button type="button" id="btn-install-pwa" class="install-action-btn" data-i18n="installBtn">Installer</button>
+        <button type="button" id="btn-dismiss-install" class="dismiss-btn" aria-label="Fermer la bannière d'installation" data-i18n-aria="dismissInstallAria">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 6 6 18" />
+            <path d="m6 6 12 12" />
+          </svg>
+        </button>
+      </div>
+    </aside>
+
+    <!-- HEADER COMPACT : Logo + Nom, Sélecteur de langue (FR | العربية | EN), Son accessible -->
     <header class="top-bar">
       <div class="brand" id="btn-brand-home" style="cursor:pointer">
-        <span class="logo-icon">🎯</span>
+        <span class="brand-logo" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9" />
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 3v2M12 19v2M3 12h2M19 12h2" />
+          </svg>
+        </span>
         <div>
           <h1>Kalima<span>Play</span></h1>
-          <p class="subtitle">Français • العربية • English</p>
         </div>
       </div>
+
       <div class="header-actions">
-        <button id="btn-install-pwa" class="primary-btn sm-btn hidden">📲 Installer l'App</button>
+        <div class="lang-segmented" role="group" aria-label="Choix de la langue" data-i18n-aria="langGroupAria">
+          <button type="button" class="lang-btn" data-lang="fr" aria-pressed="true">FR</button>
+          <button type="button" class="lang-btn" data-lang="ar" aria-pressed="false">العربية</button>
+          <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
+        </div>
+
         <span id="room-code-header-pill" class="room-pill hidden">SALLE : <strong id="header-room-code">----</strong></span>
-        <button id="btn-server-config" class="icon-btn" title="Adresse du serveur Backend (Mode Online)">🌐</button>
-        <button id="btn-sound-toggle" class="icon-btn" title="Activer/Désactiver le son">🔊</button>
-        <button id="btn-back-main-menu" class="secondary-btn sm-btn hidden">🏠 Menu Principal</button>
+
+        <button id="btn-sound-toggle" class="icon-btn" aria-pressed="true" aria-label="Son activé" data-i18n-aria="soundOnAria">
+          <svg id="icon-sound-on" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+          </svg>
+          <svg id="icon-sound-off" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+            <line x1="22" y1="9" x2="16" y2="15" />
+            <line x1="16" y1="9" x2="22" y2="15" />
+          </svg>
+          <span class="sr-only" id="sound-sr-label" data-i18n="soundOnAria">Son activé</span>
+        </button>
+
+        <button id="btn-server-config" class="icon-btn" title="Adresse du serveur Backend (Mode Online)" aria-label="Configuration serveur">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10" />
+            <path d="M2 12h20" />
+            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+          </svg>
+        </button>
+
+        <button id="btn-back-main-menu" class="secondary-btn sm-btn hidden" data-i18n="menuBtn">Accueil</button>
       </div>
     </header>
 
-    <!-- ==================== ÉCRAN 0 : MENU PRINCIPAL ==================== -->
+    <!-- ==================== ÉCRAN 0 : MENU PRINCIPAL REDESIGNÉ ==================== -->
     <section id="screen-main-menu" class="screen active">
-      <div class="glass-card hero-menu-card">
-        <div class="profile-setup-banner">
-          <div class="my-avatar-preview-wrap">
-            <img id="menu-my-avatar-img" src="https://api.dicebear.com/9.x/adventurer/png?seed=Yassine" alt="Ma Photo" class="avatar-lg" />
-            <label for="input-upload-my-photo" class="upload-photo-badge" title="Prendre une photo ou choisir depuis la galerie">📷</label>
-            <input type="file" id="input-upload-my-photo" accept="image/*" class="hidden" />
-          </div>
-          <div class="profile-inputs">
-            <label>👤 Votre Profil (Nom & Photo) :</label>
-            <input type="text" id="menu-my-name" placeholder="Votre prénom (ex: Yassine, Sarah...)" value="Yassine" maxlength="22" />
-            <div id="menu-avatar-gallery" class="avatar-gallery-row"></div>
-          </div>
-        </div>
-
-        <h2 class="menu-choose-title">🎮 Choisissez votre Mode de Jeu</h2>
-
-        <div class="modes-grid">
-          <!-- MODE 1 : OFFLINE (1 SEUL TÉLÉPHONE) -->
-          <div class="mode-big-card offline-mode-card" id="card-choose-offline">
-            <div class="mode-card-top">
-              <span class="mode-big-icon">📱</span>
-              <span class="mode-badge badge-green">100% HORS-LIGNE • SANS SERVEUR</span>
-            </div>
-            <h3>Mode Offline (1 Seul Téléphone)</h3>
-            <p class="helper-text">
-              Jouez tous ensemble sur cet appareil ! Ajoutez les personnes avec leurs photos, choisissez vos catégories, divisez en Teams et passez le téléphone.
-            </p>
-            <button type="button" class="cta-btn full-width">▶️ Jouer sur 1 Seul Téléphone</button>
-          </div>
-
-          <!-- MODE 2 : ONLINE (MULTI-TÉLÉPHONES) -->
-          <div class="mode-big-card online-mode-card" id="card-choose-online">
-            <div class="mode-card-top">
-              <span class="mode-big-icon">🌐</span>
-              <span class="mode-badge badge-purple" id="menu-online-status-badge">MULTI-TÉLÉPHONES</span>
-            </div>
-            <h3>Mode Online (Chacun son Téléphone)</h3>
-            <p class="helper-text">
-              Créez une salle ou rejoignez avec un Code à 4 lettres / QR Code pour que chaque joueur joue et devine sur son propre téléphone !
-            </p>
-            <button type="button" class="primary-btn full-width lg-btn">🌐 Jouer en Multi-Téléphones</button>
-          </div>
-        </div>
-
-        <!-- SÉLECTEUR DE CATÉGORIES DEPUIS LE MENU PRINCIPAL -->
-        <div class="categories-panel mt-20">
-          <div class="card-header">
-            <h3>🗂️ Catégories de Mots (<span id="menu-cat-count">7/7</span>)</h3>
-            <button type="button" id="btn-toggle-all-cats" class="ghost-btn">Tout cocher / Réduire</button>
-          </div>
-          <div id="menu-categories-container" class="categories-chips-grid"></div>
+      <!-- HERO : slogan court (1 ligne) + illustration mascotte -->
+      <div class="hero-redesigned">
+        <svg class="hero-mascot" viewBox="0 0 80 80" fill="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="mascotGrad" x1="0" y1="0" x2="80" y2="80" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#7c3aed" />
+              <stop offset="100%" stop-color="#ec4899" />
+            </linearGradient>
+          </defs>
+          <rect x="8" y="10" width="64" height="54" rx="22" fill="url(#mascotGrad)" />
+          <path d="M26 62 L20 72 L36 64 Z" fill="#ec4899" />
+          <circle cx="30" cy="36" r="5" fill="#ffffff" />
+          <circle cx="50" cy="36" r="5" fill="#ffffff" />
+          <circle cx="31" cy="36" r="2.2" fill="#090d1e" />
+          <circle cx="51" cy="36" r="2.2" fill="#090d1e" />
+          <path d="M32 47 Q40 54 48 47" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" fill="none" />
+        </svg>
+        <div class="hero-copy">
+          <h2 class="hero-title" data-i18n="heroTitle">Fais deviner le mot !</h2>
+          <p class="hero-slogan" data-i18n="heroSlogan">Explique sans le dire, en équipe et sous pression.</p>
         </div>
       </div>
+
+      <!-- DEUX GRANDES CARTES DE MODE ALIGNÉES & MÊME TAILLE -->
+      <div class="modes-grid">
+        <article class="mode-card" id="card-choose-offline">
+          <div class="mode-card-header">
+            <span class="mode-icon-box" aria-hidden="true">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="6" y="2" width="12" height="20" rx="2.5" />
+                <line x1="12" y1="18" x2="12.01" y2="18" />
+              </svg>
+            </span>
+            <div class="mode-badges">
+              <span class="badge badge-offline" data-i18n="badgeOffline">Hors-ligne</span>
+            </div>
+          </div>
+          <h3 class="mode-title" data-i18n="modeSingleTitle">Un seul téléphone</h3>
+          <p class="mode-desc" data-i18n="modeSingleDesc">Passez le même téléphone autour de la table à chaque tour.</p>
+          <button type="button" class="btn-primary-unified">
+            <span data-i18n="modeSelectBtn">Choisir ce mode</span>
+            <svg class="icon-directional" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14" />
+              <path d="m12 5 7 7-7 7" />
+            </svg>
+          </button>
+        </article>
+
+        <article class="mode-card is-recommended" id="card-choose-online">
+          <div class="mode-card-header">
+            <span class="mode-icon-box" aria-hidden="true">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                <circle cx="9" cy="7" r="4" />
+                <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+                <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+              </svg>
+            </span>
+            <div class="mode-badges">
+              <span class="badge badge-recommended" data-i18n="badgeRecommended">Recommandé</span>
+              <span class="badge badge-online" data-i18n="badgeMultiplayer">Multijoueur</span>
+            </div>
+          </div>
+          <h3 class="mode-title" data-i18n="modeMultiTitle">Chacun son téléphone</h3>
+          <p class="mode-desc" data-i18n="modeMultiDesc">Rejoignez la même salle par code ou QR code en temps réel.</p>
+          <button type="button" class="btn-primary-unified">
+            <span data-i18n="modeSelectBtn">Choisir ce mode</span>
+            <svg class="icon-directional" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14" />
+              <path d="m12 5 7 7-7 7" />
+            </svg>
+          </button>
+        </article>
+      </div>
+
+      <!-- PROFIL RÉDUIT : avatar + pseudo sur une ligne, modifiable en tapant dessus -->
+      <button type="button" id="btn-open-profile-sheet" class="profile-row-btn mt-16">
+        <span class="profile-row-info">
+          <img id="menu-my-avatar-img" src="https://api.dicebear.com/9.x/adventurer/png?seed=Yassine" alt="Avatar" class="profile-avatar-thumb" />
+          <span class="profile-text">
+            <span class="profile-label" data-i18n="profileLabel">Votre profil</span>
+            <span id="home-player-name-display" class="profile-name">Yassine</span>
+          </span>
+        </span>
+        <span class="profile-edit-hint">
+          <span data-i18n="profileEdit">Modifier</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 20h9" />
+            <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
+          </svg>
+        </span>
+      </button>
+
+      <!-- LIEN DISCRET "COMMENT JOUER ?" -->
+      <div class="footer-help">
+        <button type="button" id="btn-open-tutorial" class="help-link-btn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10" />
+            <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
+            <path d="M12 17h.01" />
+          </svg>
+          <span data-i18n="howToPlay">Comment jouer ?</span>
+        </button>
+      </div>
     </section>
+
+    <!-- BOTTOM SHEET : MODIFIER LE PROFIL (Pseudo + 12 Avatars + Photo) -->
+    <div id="sheet-profile" class="sheet-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="profile-sheet-title">
+      <div class="bottom-sheet">
+        <div class="sheet-handle" aria-hidden="true"></div>
+        <div class="sheet-header">
+          <h2 id="profile-sheet-title" class="sheet-title" data-i18n="profileSheetTitle">Modifier votre profil</h2>
+          <button type="button" class="dismiss-btn" data-close-sheet="sheet-profile" aria-label="Fermer">✕</button>
+        </div>
+
+        <div class="setting-group">
+          <label for="menu-my-name" data-i18n="pseudoLabel">Votre pseudo</label>
+          <input type="text" id="menu-my-name" placeholder="Votre prénom (ex: Yassine, Sarah...)" value="Yassine" maxlength="22" />
+        </div>
+
+        <div class="setting-group">
+          <div class="card-header">
+            <label data-i18n="chooseAvatarLabel">Choisir un avatar</label>
+            <label for="input-upload-my-photo" class="ghost-btn sm-btn" style="cursor:pointer" data-i18n="uploadPhotoLabel">📷 Ma photo</label>
+            <input type="file" id="input-upload-my-photo" accept="image/*" class="hidden" />
+          </div>
+          <div id="menu-avatar-gallery" class="sheet-avatar-grid"></div>
+        </div>
+
+        <button type="button" id="btn-save-profile-sheet" class="btn-primary-unified" data-i18n="saveProfileBtn">Enregistrer</button>
+      </div>
+    </div>
+
+    <!-- BOTTOM SHEET : TUTORIEL EN 3 ÉTAPES -->
+    <div id="sheet-tutorial" class="sheet-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="tutorial-sheet-title">
+      <div class="bottom-sheet">
+        <div class="sheet-handle" aria-hidden="true"></div>
+        <div class="sheet-header">
+          <h2 id="tutorial-sheet-title" class="sheet-title" data-i18n="tutorialTitle">Comment jouer en 3 étapes</h2>
+          <button type="button" class="dismiss-btn" data-close-sheet="sheet-tutorial" aria-label="Fermer">✕</button>
+        </div>
+        <ol class="tutorial-steps">
+          <li class="tutorial-step">
+            <span class="step-num">1</span>
+            <div>
+              <strong data-i18n="step1Title">Formez vos équipes</strong>
+              <p data-i18n="step1Desc">Jouez sur un seul téléphone partagé ou chacun sur le sien via un code de salle.</p>
+            </div>
+          </li>
+          <li class="tutorial-step">
+            <span class="step-num">2</span>
+            <div>
+              <strong data-i18n="step2Title">Expliquez sans dire le mot</strong>
+              <p data-i18n="step2Desc">Le mot s'affiche en Français, Arabe et Anglais. Votre équipe doit le deviner avant la fin du chrono.</p>
+            </div>
+          </li>
+          <li class="tutorial-step">
+            <span class="step-num">3</span>
+            <div>
+              <strong data-i18n="step3Title">Délai bonus pour l'autre équipe</strong>
+              <p data-i18n="step3Desc">Si votre groupe passe ou manque de temps, l'équipe adverse a un délai bonus pour voler le point.</p>
+            </div>
+          </li>
+        </ol>
+        <button type="button" class="btn-primary-unified" data-close-sheet="sheet-tutorial" data-i18n="gotItBtn">C'est compris !</button>
+      </div>
+    </div>
 
     <!-- ==================== ÉCRAN 0-B : CONNEXION MODE ONLINE (CRÉER OU REJOINDRE SALLE) ==================== -->
     <section id="screen-online-auth" class="screen">
@@ -197,10 +363,16 @@
           </p>
 
           <div id="host-settings-panel">
-            <!-- Choix des catégories dans le salon -->
+            <!-- Choix des catégories dans les réglages de partie -->
             <div class="setting-group">
-              <label>🗂️ Catégories de mots actives :</label>
-              <div id="lobby-categories-container" class="categories-chips-grid compact-cats"></div>
+              <div class="card-header">
+                <label data-i18n="catsSettingLabel">Catégories de mots</label>
+                <div class="action-row">
+                  <button type="button" id="btn-select-all-cats" class="ghost-btn sm-btn" data-i18n="selectAll">Tout sélectionner</button>
+                  <button type="button" id="btn-deselect-all-cats" class="ghost-btn sm-btn" data-i18n="deselectAll">Tout désélectionner</button>
+                </div>
+              </div>
+              <div id="lobby-categories-container" class="categories-tiles-grid"></div>
             </div>
 
             <div class="setting-group">
@@ -460,7 +632,7 @@
   </div>
 
   <script src="socket.io.min.js"></script>
-  <script src="words.js?v=7"></script>
-  <script src="app.js?v=7"></script>
+  <script src="words.js?v=8"></script>
+  <script src="app.js?v=8"></script>
 </body>
 </html>

@@ -1,0 +1,1748 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>KalimaPlay — Écran d'accueil</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <!-- Typographie : Fredoka (ludique et arrondie pour les titres), Plus Jakarta Sans (corps lisible), Cairo (arabe net et équilibré) -->
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800&family=Fredoka:wght@600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS (Grille de 8px, contraste WCAG AA >= 4.5:1, thème Indigo)
+       ========================================================================== */
+    :root {
+      /* Couleurs de surface — Thème sombre indigo à haut contraste */
+      --bg-canvas: #090d1e;
+      --bg-surface: #131a36;
+      --bg-surface-hover: #1a2347;
+      --bg-elevated: #1e2952;
+      --border-subtle: rgba(165, 180, 252, 0.18);
+      --border-strong: rgba(165, 180, 252, 0.38);
+
+      /* Couleurs de texte (toutes >= 4.5:1 sur --bg-surface #131a36) */
+      --text-primary: #f8fafc;     /* ~15.8:1 */
+      --text-secondary: #c7d2fe;   /* ~10.2:1 */
+      --text-muted: #a5b4fc;       /* ~7.4:1 — largement au-dessus de 4.5:1 */
+
+      /* Accents violet -> rose & sémantique */
+      --accent-violet: #7c3aed;
+      --accent-pink: #ec4899;
+      --accent-gradient: linear-gradient(135deg, #7c3aed 0%, #ec4899 100%);
+      --accent-gradient-hover: linear-gradient(135deg, #6d28d9 0%, #db2777 100%);
+      --focus-ring: #f472b6;
+
+      --badge-offline-bg: rgba(16, 185, 129, 0.16);
+      --badge-offline-border: rgba(52, 211, 153, 0.5);
+      --badge-offline-text: #6ee7b7;
+
+      --badge-online-bg: rgba(124, 58, 237, 0.22);
+      --badge-online-border: rgba(167, 139, 250, 0.55);
+      --badge-online-text: #ddd6fe;
+
+      --badge-rec-bg: #ec4899;
+      --badge-rec-text: #ffffff;
+
+      /* Couleurs des tuiles de catégories */
+      --cat-animals: #10b981;
+      --cat-home: #38bdf8;
+      --cat-food: #f59e0b;
+      --cat-jobs: #a855f7;
+      --cat-places: #06b6d4;
+      --cat-sports: #f43f5e;
+      --cat-tech: #6366f1;
+
+      /* Grille d'espacement stricte de 8px */
+      --space-1: 8px;
+      --space-2: 16px;
+      --space-3: 24px;
+      --space-4: 32px;
+      --space-5: 40px;
+      --space-6: 48px;
+
+      /* Rayons basés sur 8px */
+      --radius-sm: 8px;
+      --radius-md: 16px;
+      --radius-lg: 24px;
+      --radius-pill: 9999px;
+
+      /* Ombres basées sur 8px */
+      --shadow-card: 0 8px 24px rgba(3, 6, 20, 0.45);
+      --shadow-cta: 0 8px 24px rgba(236, 72, 153, 0.35);
+      --shadow-sheet: 0 -8px 32px rgba(0, 0, 0, 0.65);
+
+      /* Typographie */
+      --font-display: 'Fredoka', 'Cairo', system-ui, sans-serif;
+      --font-body: 'Plus Jakarta Sans', 'Cairo', system-ui, sans-serif;
+      --text-body: 16px; /* >= 15px exigé */
+      --text-sm: 14px;
+      --text-xs: 13px;
+
+      /* Cible tactile minimale */
+      --touch-min: 44px;
+      --transition-fast: 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    [dir="rtl"] {
+      --font-display: 'Cairo', 'Fredoka', system-ui, sans-serif;
+      --font-body: 'Cairo', 'Plus Jakarta Sans', system-ui, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100%;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: var(--font-body);
+      font-size: var(--text-body);
+      line-height: 1.5;
+      letter-spacing: normal;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      background-image:
+        radial-gradient(circle at 12% 8%, rgba(124, 58, 237, 0.22) 0%, transparent 42%),
+        radial-gradient(circle at 88% 92%, rgba(236, 72, 153, 0.18) 0%, transparent 45%);
+      padding-block: var(--space-2) var(--space-5);
+      padding-inline: var(--space-2);
+    }
+
+    /* Focus visible universel pour accessibilité clavier */
+    :focus-visible {
+      outline: 3px solid var(--focus-ring);
+      outline-offset: 2px;
+    }
+
+    button {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+      background: none;
+      border: none;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .app-shell {
+      max-width: 430px; /* Mobile-first (360-430px) */
+      margin-inline: auto;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+    }
+
+    @media (min-width: 720px) {
+      .app-shell {
+        max-width: 820px; /* Adaptation propre sur desktop */
+        gap: var(--space-3);
+      }
+    }
+
+    /* ==========================================================================
+       1. HEADER COMPACT & BANNIÈRE D'INSTALLATION DISCRÈTE
+       Choix de hiérarchie : le header reste léger sur une seule ligne pour ne
+       pas repousser les deux modes de jeu sous la ligne de flottaison mobile.
+       ========================================================================== */
+    .install-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-1);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: var(--space-1) var(--space-2);
+      font-size: var(--text-sm);
+    }
+    .install-banner[hidden] {
+      display: none;
+    }
+    .install-banner-left {
+      display: flex;
+      align-items: center;
+      gap: var(--space-1);
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+    .install-banner-actions {
+      display: flex;
+      align-items: center;
+      gap: var(--space-1);
+    }
+    .install-action-btn {
+      min-height: 36px;
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--accent-gradient);
+      color: #ffffff;
+      font-size: var(--text-xs);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .dismiss-btn {
+      min-width: var(--touch-min);
+      min-height: var(--touch-min);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: var(--radius-sm);
+      color: var(--text-muted);
+    }
+    .dismiss-btn:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-primary);
+    }
+
+    .top-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-1);
+      min-height: 56px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: var(--space-1);
+      min-width: 0;
+    }
+    .brand-logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--accent-gradient);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 16px rgba(124, 58, 237, 0.4);
+    }
+    .brand-name {
+      font-family: var(--font-display);
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: normal;
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+    .brand-name span {
+      background: var(--accent-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: var(--space-1);
+    }
+
+    /* Sélecteur de langue en segmented control */
+    .lang-segmented {
+      display: inline-flex;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-pill);
+      padding: 4px;
+    }
+    .lang-btn {
+      min-height: 36px;
+      min-width: 40px;
+      padding: 0 10px;
+      border-radius: var(--radius-pill);
+      font-size: var(--text-xs);
+      font-weight: 700;
+      color: var(--text-muted);
+      transition: background var(--transition-fast), color var(--transition-fast);
+    }
+    .lang-btn[aria-pressed="true"] {
+      background: var(--accent-gradient);
+      color: #ffffff;
+    }
+
+    .sound-btn {
+      min-width: var(--touch-min);
+      min-height: var(--touch-min);
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-secondary);
+      transition: background var(--transition-fast), transform var(--transition-fast);
+    }
+    .sound-btn:hover {
+      background: var(--bg-surface-hover);
+    }
+    .sound-btn:active {
+      transform: scale(0.95);
+    }
+    .sound-btn[aria-pressed="false"] {
+      color: var(--text-muted);
+      border-style: dashed;
+    }
+
+    /* ==========================================================================
+       2. HERO : SLOGAN COURT (1 LIGNE) + MASCOTTE VECTORIELLE
+       Choix de hiérarchie : présentation immédiate et chaleureuse sans bloc
+       d'explication lourd ; l'illustration attire l'œil vers les cartes d'action.
+       ========================================================================== */
+    .hero {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      padding-block: var(--space-1);
+    }
+    .hero-mascot {
+      width: 64px;
+      height: 64px;
+      flex-shrink: 0;
+      animation: floatSoft 4s ease-in-out infinite;
+    }
+    @keyframes floatSoft {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+    .hero-copy {
+      min-width: 0;
+    }
+    .hero-title {
+      font-family: var(--font-display);
+      font-size: 24px;
+      line-height: 1.2;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+    .hero-slogan {
+      color: var(--text-secondary);
+      font-size: var(--text-body);
+      margin-top: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    @media (min-width: 720px) {
+      .hero {
+        justify-content: center;
+        text-align: start;
+        padding-block: var(--space-2);
+      }
+      .hero-title {
+        font-size: 32px;
+      }
+    }
+
+    /* ==========================================================================
+       3. DEUX GRANDES CARTES DE MODE (ALIGNÉES, MÊME TAILLE, UN SEUL NIVEAU)
+       Choix de hiérarchie : c'est le Tap 1 du parcours en 2 taps max.
+       Pas d'imbrication de sous-cartes, un seul style de bouton primaire.
+       ========================================================================== */
+    .modes-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: var(--space-2);
+    }
+    @media (min-width: 680px) {
+      .modes-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: var(--space-3);
+      }
+    }
+
+    .mode-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: var(--space-3);
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+      position: relative;
+      transition: transform var(--transition-fast), border-color var(--transition-fast), background var(--transition-fast);
+    }
+    .mode-card:hover {
+      transform: translateY(-2px);
+      background: var(--bg-surface-hover);
+      border-color: var(--border-strong);
+    }
+    .mode-card.is-recommended {
+      border-color: rgba(236, 72, 153, 0.55);
+    }
+
+    .mode-card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--space-1);
+    }
+    .mode-icon-box {
+      width: 48px;
+      height: 48px;
+      border-radius: var(--radius-md);
+      background: var(--bg-elevated);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-primary);
+    }
+    .mode-badges {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: var(--space-1);
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      font-size: var(--text-xs);
+      font-weight: 700;
+      line-height: 1.2;
+    }
+    .badge-offline {
+      background: var(--badge-offline-bg);
+      border: 1px solid var(--badge-offline-border);
+      color: var(--badge-offline-text);
+    }
+    .badge-online {
+      background: var(--badge-online-bg);
+      border: 1px solid var(--badge-online-border);
+      color: var(--badge-online-text);
+    }
+    .badge-recommended {
+      background: var(--badge-rec-bg);
+      color: var(--badge-rec-text);
+    }
+
+    .mode-title {
+      font-family: var(--font-display);
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+    .mode-desc {
+      color: var(--text-secondary);
+      font-size: var(--text-body);
+      flex: 1; /* Aligne les boutons primaires exactement au même niveau */
+    }
+
+    /* Style unique et cohérent pour tous les boutons primaires */
+    .btn-primary {
+      min-height: 48px;
+      width: 100%;
+      padding: 12px var(--space-2);
+      border-radius: var(--radius-md);
+      background: var(--accent-gradient);
+      color: #ffffff;
+      font-family: var(--font-display);
+      font-size: 17px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-1);
+      box-shadow: var(--shadow-cta);
+      transition: transform var(--transition-fast), filter var(--transition-fast);
+    }
+    .btn-primary:hover {
+      background: var(--accent-gradient-hover);
+    }
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    .btn-secondary {
+      min-height: var(--touch-min);
+      padding: 8px var(--space-2);
+      border-radius: var(--radius-md);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      font-size: var(--text-sm);
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-1);
+      transition: background var(--transition-fast);
+    }
+    .btn-secondary:hover {
+      background: var(--bg-surface-hover);
+      border-color: var(--border-strong);
+    }
+
+    /* ==========================================================================
+       4. PROFIL RÉDUIT (1 SEULE LIGNE CLIQUABLE)
+       Choix de hiérarchie : libère l'écran d'accueil de la grille de 12 avatars.
+       Le joueur voit son identité en un coup d'œil et peut la modifier à la demande.
+       ========================================================================== */
+    .profile-row-btn {
+      width: 100%;
+      min-height: 64px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: var(--space-1) var(--space-2);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-2);
+      transition: background var(--transition-fast), border-color var(--transition-fast);
+    }
+    .profile-row-btn:hover {
+      background: var(--bg-surface-hover);
+      border-color: var(--border-strong);
+    }
+    .profile-row-info {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      min-width: 0;
+    }
+    .profile-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 2px solid var(--accent-pink);
+      background: var(--bg-elevated);
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+    .profile-text {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      min-width: 0;
+    }
+    .profile-label {
+      font-size: var(--text-xs);
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+    .profile-name {
+      font-weight: 700;
+      font-size: var(--text-body);
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 210px;
+    }
+    .profile-edit-hint {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: var(--text-sm);
+      font-weight: 700;
+      color: var(--text-secondary);
+      flex-shrink: 0;
+    }
+
+    /* ==========================================================================
+       6. LIEN DISCRET "COMMENT JOUER ?"
+       Choix de hiérarchie : placé en bas comme action tertiaire pour garder
+       l'attention sur les 2 cartes de mode et ne pas encombrer l'écran.
+       ========================================================================== */
+    .footer-help {
+      display: flex;
+      justify-content: center;
+      padding-top: var(--space-1);
+    }
+    .help-link-btn {
+      min-height: var(--touch-min);
+      padding: 8px var(--space-2);
+      border-radius: var(--radius-pill);
+      color: var(--text-secondary);
+      font-size: var(--text-sm);
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-1);
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+    .help-link-btn:hover {
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    /* ==========================================================================
+       5. ÉTAPE 2 : RÉGLAGES DE PARTIE (CATÉGORIES EN TUILES + LANCEMENT EN 2e TAP)
+       Choix de hiérarchie : regrouper les catégories ici permet de démarrer en
+       2 taps maximum (Tap 1 : Mode -> Tap 2 : Lancer la partie).
+       ========================================================================== */
+    .view-panel[hidden] {
+      display: none;
+    }
+
+    .settings-header {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+    }
+    .back-btn {
+      min-width: var(--touch-min);
+      min-height: var(--touch-min);
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-primary);
+      flex-shrink: 0;
+    }
+    .back-btn:hover {
+      background: var(--bg-surface-hover);
+    }
+    /* Miroir automatique de la flèche retour en RTL */
+    [dir="rtl"] .icon-directional {
+      transform: scaleX(-1);
+    }
+
+    .settings-title-group h2 {
+      font-family: var(--font-display);
+      font-size: 22px;
+      color: var(--text-primary);
+    }
+    .settings-title-group p {
+      font-size: var(--text-sm);
+      color: var(--text-muted);
+    }
+
+    .settings-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: var(--space-1);
+    }
+    .toolbar-actions {
+      display: flex;
+      gap: var(--space-1);
+    }
+
+    .categories-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: var(--space-2);
+    }
+    @media (min-width: 680px) {
+      .categories-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .cat-tile {
+      min-height: 112px;
+      background: var(--bg-surface);
+      border: 2px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: var(--space-2);
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--space-1);
+      position: relative;
+      text-align: start;
+      transition: transform var(--transition-fast), border-color var(--transition-fast), background var(--transition-fast);
+    }
+    .cat-tile:hover {
+      background: var(--bg-surface-hover);
+    }
+    .cat-tile:active {
+      transform: scale(0.97);
+    }
+    .cat-tile[aria-pressed="true"] {
+      border-color: var(--cat-color, var(--accent-pink));
+      background: color-mix(in srgb, var(--cat-color, #ec4899) 16%, var(--bg-surface));
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+    }
+
+    .cat-tile-top {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .cat-icon-wrap {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: color-mix(in srgb, var(--cat-color, #6366f1) 22%, var(--bg-elevated));
+      color: var(--cat-color, #a5b4fc);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Indicateur non-basé uniquement sur la couleur (icône coche + bordure) */
+    .cat-check-indicator {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid var(--border-strong);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      transition: background var(--transition-fast), border-color var(--transition-fast);
+    }
+    .cat-tile[aria-pressed="true"] .cat-check-indicator {
+      background: var(--cat-color, var(--accent-pink));
+      border-color: var(--cat-color, var(--accent-pink));
+    }
+    .cat-tile[aria-pressed="false"] .cat-check-indicator svg {
+      opacity: 0;
+    }
+
+    .cat-name {
+      font-weight: 700;
+      font-size: var(--text-body);
+      color: var(--text-primary);
+    }
+    .cat-status-text {
+      font-size: var(--text-xs);
+      color: var(--text-muted);
+    }
+
+    /* ==========================================================================
+       BOTTOM SHEETS / MODALES (Profil & Tutoriel 3 étapes)
+       ========================================================================== */
+    .sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 6, 20, 0.78);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 100;
+      padding: 0;
+    }
+    .sheet-backdrop[hidden] {
+      display: none;
+    }
+    @media (min-width: 680px) {
+      .sheet-backdrop {
+        align-items: center;
+        padding: var(--space-3);
+      }
+    }
+
+    .bottom-sheet {
+      width: 100%;
+      max-width: 480px;
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+      padding: var(--space-3);
+      box-shadow: var(--shadow-sheet);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+      animation: sheetUp 200ms ease-out;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    @media (min-width: 680px) {
+      .bottom-sheet {
+        border: 1px solid var(--border-strong);
+        border-radius: var(--radius-lg);
+      }
+    }
+    @keyframes sheetUp {
+      from { transform: translateY(24px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .sheet-handle {
+      width: 40px;
+      height: 4px;
+      border-radius: var(--radius-pill);
+      background: var(--border-strong);
+      margin-inline: auto;
+    }
+    @media (min-width: 680px) {
+      .sheet-handle { display: none; }
+    }
+
+    .sheet-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-2);
+    }
+    .sheet-title {
+      font-family: var(--font-display);
+      font-size: 20px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: var(--text-sm);
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin-bottom: var(--space-1);
+    }
+    .text-input {
+      width: 100%;
+      min-height: 48px;
+      padding: 0 var(--space-2);
+      border-radius: var(--radius-md);
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: var(--text-body);
+    }
+
+    .avatar-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: var(--space-2);
+    }
+    .avatar-option {
+      min-height: 60px;
+      border-radius: var(--radius-md);
+      background: var(--bg-elevated);
+      border: 2px solid transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-1);
+      position: relative;
+      transition: transform var(--transition-fast), border-color var(--transition-fast);
+    }
+    .avatar-option:hover {
+      transform: scale(1.04);
+    }
+    .avatar-option[aria-pressed="true"] {
+      border-color: var(--accent-pink);
+      background: rgba(236, 72, 153, 0.16);
+    }
+    .avatar-option-check {
+      position: absolute;
+      top: 4px;
+      inset-inline-end: 4px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--accent-pink);
+      color: #ffffff;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+    .avatar-option[aria-pressed="true"] .avatar-option-check {
+      display: inline-flex;
+    }
+
+    /* Tutoriel en 3 étapes */
+    .tutorial-steps {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+    }
+    .tutorial-step {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-2);
+      background: var(--bg-elevated);
+      border-radius: var(--radius-md);
+      padding: var(--space-2);
+    }
+    .step-num {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--accent-gradient);
+      color: #ffffff;
+      font-family: var(--font-display);
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .step-copy strong {
+      display: block;
+      font-size: var(--text-body);
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+    .step-copy p {
+      font-size: var(--text-sm);
+      color: var(--text-secondary);
+    }
+
+    /* Toast de confirmation au lancement (2e tap) */
+    .launch-toast {
+      position: fixed;
+      bottom: var(--space-3);
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--bg-elevated);
+      border: 1px solid var(--accent-pink);
+      color: var(--text-primary);
+      padding: 12px 20px;
+      border-radius: var(--radius-pill);
+      box-shadow: var(--shadow-card);
+      font-weight: 700;
+      z-index: 200;
+    }
+    .launch-toast[hidden] {
+      display: none;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 1. BANNIÈRE D'INSTALLATION DISCRÈTE & DISMISSABLE (remplace le bouton permanent) -->
+    <aside id="install-banner" class="install-banner" aria-label="Installation de l'application">
+      <div class="install-banner-left">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3v12" />
+          <path d="m7 10 5 5 5-5" />
+          <path d="M5 21h14" />
+        </svg>
+        <span data-i18n="installText">Installer KalimaPlay sur votre mobile</span>
+      </div>
+      <div class="install-banner-actions">
+        <button type="button" id="btn-install-app" class="install-action-btn" data-i18n="installBtn">Installer</button>
+        <button type="button" id="btn-dismiss-install" class="dismiss-btn" aria-label="Fermer la bannière d'installation" data-i18n-aria="dismissInstallAria">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 6 6 18" />
+            <path d="m6 6 12 12" />
+          </svg>
+        </button>
+      </div>
+    </aside>
+
+    <!-- 1. HEADER COMPACT : logo + nom, sélecteur de langue (FR | العربية | EN), bouton son accessible -->
+    <header class="top-header">
+      <div class="brand">
+        <span class="brand-logo" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9" />
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 3v2M12 19v2M3 12h2M19 12h2" />
+          </svg>
+        </span>
+        <span class="brand-name">Kalima<span>Play</span></span>
+      </div>
+
+      <div class="header-controls">
+        <div class="lang-segmented" role="group" aria-label="Choix de la langue" data-i18n-aria="langGroupAria">
+          <button type="button" class="lang-btn" data-lang="fr" aria-pressed="true">FR</button>
+          <button type="button" class="lang-btn" data-lang="ar" aria-pressed="false">العربية</button>
+          <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
+        </div>
+
+        <button type="button" id="btn-sound" class="sound-btn" aria-pressed="true" aria-label="Son activé" data-i18n-aria="soundOnAria">
+          <svg id="icon-sound-on" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+          </svg>
+          <svg id="icon-sound-off" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+            <line x1="22" y1="9" x2="16" y2="15" />
+            <line x1="16" y1="9" x2="22" y2="15" />
+          </svg>
+          <span class="sr-only" id="sound-sr-label" data-i18n="soundOnAria">Son activé</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ========================================================================
+         ÉCRAN 1 : ACCUEIL (HERO + 2 MODES + PROFIL RÉDUIT + COMMENT JOUER)
+         ======================================================================== -->
+    <main id="view-home" class="view-panel">
+      <!-- 2. HERO : slogan court (1 ligne) + illustration mascotte SVG -->
+      <section class="hero" aria-labelledby="hero-title">
+        <svg class="hero-mascot" viewBox="0 0 80 80" fill="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="mascotGrad" x1="0" y1="0" x2="80" y2="80" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#7c3aed" />
+              <stop offset="100%" stop-color="#ec4899" />
+            </linearGradient>
+          </defs>
+          <rect x="8" y="10" width="64" height="54" rx="22" fill="url(#mascotGrad)" />
+          <path d="M26 62 L20 72 L36 64 Z" fill="#ec4899" />
+          <circle cx="30" cy="36" r="5" fill="#ffffff" />
+          <circle cx="50" cy="36" r="5" fill="#ffffff" />
+          <circle cx="31" cy="36" r="2.2" fill="#090d1e" />
+          <circle cx="51" cy="36" r="2.2" fill="#090d1e" />
+          <path d="M32 47 Q40 54 48 47" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" fill="none" />
+        </svg>
+
+        <div class="hero-copy">
+          <h1 id="hero-title" class="hero-title" data-i18n="heroTitle">Fais deviner le mot !</h1>
+          <p class="hero-slogan" data-i18n="heroSlogan">Explique sans le dire, en équipe et sous pression.</p>
+        </div>
+      </section>
+
+      <!-- 3. DEUX GRANDES CARTES DE MODE ALIGNÉES (Tap 1 du lancement en 2 taps) -->
+      <section class="modes-grid" aria-label="Modes de jeu" data-i18n-aria="modesAria" style="margin-top: var(--space-2);">
+        <!-- Mode 1 : Un seul téléphone -->
+        <article class="mode-card">
+          <div class="mode-card-header">
+            <span class="mode-icon-box" aria-hidden="true">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="6" y="2" width="12" height="20" rx="2.5" />
+                <line x1="12" y1="18" x2="12.01" y2="18" />
+              </svg>
+            </span>
+            <div class="mode-badges">
+              <span class="badge badge-offline">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                  <path d="M2 2l20 20" />
+                  <path d="M8.5 16.5a5 5 0 0 1 7 0" />
+                  <path d="M5 13a10 10 0 0 1 5.17-2.6" />
+                </svg>
+                <span data-i18n="badgeOffline">Hors-ligne</span>
+              </span>
+            </div>
+          </div>
+          <h2 class="mode-title" data-i18n="modeSingleTitle">Un seul téléphone</h2>
+          <p class="mode-desc" data-i18n="modeSingleDesc">Passez le même téléphone autour de la table à chaque tour.</p>
+          <button type="button" class="btn-primary" data-choose-mode="offline">
+            <span data-i18n="modeSelectBtn">Choisir ce mode</span>
+            <svg class="icon-directional" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14" />
+              <path d="m12 5 7 7-7 7" />
+            </svg>
+          </button>
+        </article>
+
+        <!-- Mode 2 : Chacun son téléphone -->
+        <article class="mode-card is-recommended">
+          <div class="mode-card-header">
+            <span class="mode-icon-box" aria-hidden="true">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                <circle cx="9" cy="7" r="4" />
+                <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+                <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+              </svg>
+            </span>
+            <div class="mode-badges">
+              <span class="badge badge-recommended" data-i18n="badgeRecommended">Recommandé</span>
+              <span class="badge badge-online" data-i18n="badgeMultiplayer">Multijoueur</span>
+            </div>
+          </div>
+          <h2 class="mode-title" data-i18n="modeMultiTitle">Chacun son téléphone</h2>
+          <p class="mode-desc" data-i18n="modeMultiDesc">Rejoignez la même salle par code ou QR code en temps réel.</p>
+          <button type="button" class="btn-primary" data-choose-mode="online">
+            <span data-i18n="modeSelectBtn">Choisir ce mode</span>
+            <svg class="icon-directional" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14" />
+              <path d="m12 5 7 7-7 7" />
+            </svg>
+          </button>
+        </article>
+      </section>
+
+      <!-- 4. PROFIL RÉDUIT : avatar + pseudo sur une ligne, modifiable via bottom sheet -->
+      <section aria-label="Profil joueur" style="margin-top: var(--space-2);">
+        <button type="button" id="btn-open-profile" class="profile-row-btn">
+          <span class="profile-row-info">
+            <span id="home-avatar-slot" class="profile-avatar" aria-hidden="true"></span>
+            <span class="profile-text">
+              <span class="profile-label" data-i18n="profileLabel">Votre profil</span>
+              <span id="home-player-name" class="profile-name">Yassine</span>
+            </span>
+          </span>
+          <span class="profile-edit-hint">
+            <span data-i18n="profileEdit">Modifier</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 20h9" />
+              <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
+            </svg>
+          </span>
+        </button>
+      </section>
+
+      <!-- 6. LIEN DISCRET "COMMENT JOUER ?" -->
+      <footer class="footer-help">
+        <button type="button" id="btn-open-tutorial" class="help-link-btn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10" />
+            <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
+            <path d="M12 17h.01" />
+          </svg>
+          <span data-i18n="howToPlay">Comment jouer ?</span>
+        </button>
+      </footer>
+    </main>
+
+    <!-- ========================================================================
+         ÉCRAN 2 : RÉGLAGES DE PARTIE (CATÉGORIES + LANCEMENT EN 2e TAP)
+         ======================================================================== -->
+    <section id="view-settings" class="view-panel" aria-labelledby="settings-heading" hidden>
+      <div class="settings-header">
+        <button type="button" id="btn-back-home" class="back-btn" aria-label="Retour à l'accueil" data-i18n-aria="backAria">
+          <svg class="icon-directional" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m15 18-6-6 6-6" />
+          </svg>
+        </button>
+        <div class="settings-title-group">
+          <h2 id="settings-heading" data-i18n="settingsTitle">Réglages de partie</h2>
+          <p id="settings-mode-subtitle"></p>
+        </div>
+      </div>
+
+      <div class="settings-toolbar" style="margin-top: var(--space-2);">
+        <span id="selected-cats-summary" style="font-size: var(--text-sm); font-weight: 700; color: var(--text-secondary);"></span>
+        <div class="toolbar-actions">
+          <button type="button" id="btn-select-all-cats" class="btn-secondary" data-i18n="selectAll">Tout sélectionner</button>
+          <button type="button" id="btn-deselect-all-cats" class="btn-secondary" data-i18n="deselectAll">Tout désélectionner</button>
+        </div>
+      </div>
+
+      <!-- Grille des catégories en tuiles colorées avec set d'icônes SVG unique -->
+      <div id="categories-grid" class="categories-grid" role="group" aria-label="Catégories de mots" style="margin-top: var(--space-2);"></div>
+
+      <!-- Tap 2 : Lancement immédiat de la partie -->
+      <div style="margin-top: var(--space-3);">
+        <button type="button" id="btn-launch-game" class="btn-primary">
+          <span data-i18n="launchGame">Lancer la partie</span>
+          <svg class="icon-directional" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="5 3 19 12 5 21 5 3" />
+          </svg>
+        </button>
+      </div>
+    </section>
+  </div>
+
+  <!-- ==========================================================================
+       BOTTOM SHEET : MODIFIER LE PROFIL (Pseudo + Grille de 12 avatars)
+       ========================================================================== -->
+  <div id="sheet-profile" class="sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="profile-sheet-title" hidden>
+    <div class="bottom-sheet">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="sheet-header">
+        <h2 id="profile-sheet-title" class="sheet-title" data-i18n="profileSheetTitle">Modifier votre profil</h2>
+        <button type="button" class="dismiss-btn" data-close-sheet="sheet-profile" aria-label="Fermer" data-i18n-aria="closeAria">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 6 6 18" />
+            <path d="m6 6 12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div>
+        <label for="input-pseudo" class="field-label" data-i18n="pseudoLabel">Votre pseudo</label>
+        <input type="text" id="input-pseudo" class="text-input" maxlength="20" autocomplete="nickname" />
+      </div>
+
+      <div>
+        <span class="field-label" data-i18n="chooseAvatarLabel">Choisir un avatar</span>
+        <div id="avatar-grid" class="avatar-grid" role="group" aria-label="Avatars"></div>
+      </div>
+
+      <button type="button" id="btn-save-profile" class="btn-primary" data-i18n="saveProfileBtn">Enregistrer</button>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       BOTTOM SHEET / MODALE : TUTORIEL EN 3 ÉTAPES
+       ========================================================================== -->
+  <div id="sheet-tutorial" class="sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="tutorial-sheet-title" hidden>
+    <div class="bottom-sheet">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="sheet-header">
+        <h2 id="tutorial-sheet-title" class="sheet-title" data-i18n="tutorialTitle">Comment jouer en 3 étapes</h2>
+        <button type="button" class="dismiss-btn" data-close-sheet="sheet-tutorial" aria-label="Fermer" data-i18n-aria="closeAria">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 6 6 18" />
+            <path d="m6 6 12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <ol class="tutorial-steps">
+        <li class="tutorial-step">
+          <span class="step-num">1</span>
+          <div class="step-copy">
+            <strong data-i18n="step1Title">Formez vos équipes</strong>
+            <p data-i18n="step1Desc">Jouez sur un seul téléphone partagé ou chacun sur le sien via un code de salle.</p>
+          </div>
+        </li>
+        <li class="tutorial-step">
+          <span class="step-num">2</span>
+          <div class="step-copy">
+            <strong data-i18n="step2Title">Expliquez sans dire le mot</strong>
+            <p data-i18n="step2Desc">Le mot s'affiche en Français, Arabe et Anglais. Votre équipe doit le deviner avant la fin du chrono.</p>
+          </div>
+        </li>
+        <li class="tutorial-step">
+          <span class="step-num">3</span>
+          <div class="step-copy">
+            <strong data-i18n="step3Title">Délai bonus pour l'autre équipe</strong>
+            <p data-i18n="step3Desc">Si votre groupe passe ou manque de temps, l'équipe adverse a un délai bonus pour voler le point.</p>
+          </div>
+        </li>
+      </ol>
+
+      <button type="button" class="btn-primary" data-close-sheet="sheet-tutorial" data-i18n="gotItBtn">C'est compris !</button>
+    </div>
+  </div>
+
+  <div id="launch-toast" class="launch-toast" role="status" aria-live="polite" hidden></div>
+
+  <script>
+    /* ========================================================================
+       DONNÉES i18n (FR / العربية RTL / EN)
+       ======================================================================== */
+    const I18N = {
+      fr: {
+        dir: "ltr",
+        installText: "Installer KalimaPlay sur votre mobile",
+        installBtn: "Installer",
+        dismissInstallAria: "Fermer la bannière d'installation",
+        langGroupAria: "Choix de la langue",
+        soundOnAria: "Son activé",
+        soundOffAria: "Son coupé",
+        heroTitle: "Fais deviner le mot !",
+        heroSlogan: "Explique sans le dire, en équipe et sous pression.",
+        modesAria: "Modes de jeu",
+        badgeOffline: "Hors-ligne",
+        badgeRecommended: "Recommandé",
+        badgeMultiplayer: "Multijoueur",
+        modeSingleTitle: "Un seul téléphone",
+        modeSingleDesc: "Passez le même téléphone autour de la table à chaque tour.",
+        modeMultiTitle: "Chacun son téléphone",
+        modeMultiDesc: "Rejoignez la même salle par code ou QR code en temps réel.",
+        modeSelectBtn: "Choisir ce mode",
+        profileLabel: "Votre profil",
+        profileEdit: "Modifier",
+        howToPlay: "Comment jouer ?",
+        backAria: "Retour à l'accueil",
+        settingsTitle: "Réglages de partie",
+        modeSubtitleOffline: "Mode sélectionné : Un seul téléphone (Hors-ligne)",
+        modeSubtitleOnline: "Mode sélectionné : Chacun son téléphone (Multijoueur)",
+        selectAll: "Tout sélectionner",
+        deselectAll: "Tout désélectionner",
+        catSelectedCount: (n, total) => `${n} / ${total} catégories sélectionnées`,
+        catActive: "Sélectionnée",
+        catInactive: "Désactivée",
+        launchGame: "Lancer la partie",
+        profileSheetTitle: "Modifier votre profil",
+        closeAria: "Fermer",
+        pseudoLabel: "Votre pseudo",
+        chooseAvatarLabel: "Choisir un avatar",
+        saveProfileBtn: "Enregistrer",
+        tutorialTitle: "Comment jouer en 3 étapes",
+        step1Title: "Formez vos équipes",
+        step1Desc: "Jouez sur un seul téléphone partagé ou chacun sur le sien via un code de salle.",
+        step2Title: "Expliquez sans dire le mot",
+        step2Desc: "Le mot s'affiche en Français, Arabe et Anglais. Votre équipe doit le deviner avant la fin du chrono.",
+        step3Title: "Délai bonus pour l'autre équipe",
+        step3Desc: "Si votre groupe passe ou manque de temps, l'équipe adverse a un délai bonus pour voler le point.",
+        gotItBtn: "C'est compris !",
+        needOneCategory: "Sélectionnez au moins une catégorie.",
+        toastLaunched: (modeLabel, count) => `Partie lancée (${modeLabel}, ${count} catégories) !`,
+        cats: {
+          animals: "Animaux",
+          home: "Objets & Maison",
+          food: "Nourriture",
+          jobs: "Métiers",
+          places: "Lieux & Nature",
+          sports: "Sports & Loisirs",
+          tech: "Tech & Voyages"
+        }
+      },
+      ar: {
+        dir: "rtl",
+        installText: "ثبّت لعبة KalimaPlay على هاتفك",
+        installBtn: "تثبيت",
+        dismissInstallAria: "إغلاق إشعار التثبيت",
+        langGroupAria: "اختيار اللغة",
+        soundOnAria: "الصوت مفعّل",
+        soundOffAria: "الصوت مكتوم",
+        heroTitle: "اشرح الكلمة لفريقك!",
+        heroSlogan: "تحدّي الشرح السريع بدون نطق الكلمة.",
+        modesAria: "أوضاع اللعب",
+        badgeOffline: "بدون إنترنت",
+        badgeRecommended: "موصى به",
+        badgeMultiplayer: "جماعي",
+        modeSingleTitle: "هاتف واحد",
+        modeSingleDesc: "مرّروا نفس الهاتف بين اللاعبين في كل جولة.",
+        modeMultiTitle: "كل لاعب بهاتفه",
+        modeMultiDesc: "انضموا لنفس الغرفة عبر الرمز أو QR كود مباشرة.",
+        modeSelectBtn: "اختر هذا الوضع",
+        profileLabel: "ملفك الشخصي",
+        profileEdit: "تعديل",
+        howToPlay: "كيف نلعب؟",
+        backAria: "العودة للرئيسية",
+        settingsTitle: "إعدادات الجولة",
+        modeSubtitleOffline: "الوضع المختار: هاتف واحد (بدون إنترنت)",
+        modeSubtitleOnline: "الوضع المختار: كل لاعب بهاتفه (جماعي)",
+        selectAll: "تحديد الكل",
+        deselectAll: "إلغاء الكل",
+        catSelectedCount: (n, total) => `تم تحديد ${n} من ${total} فئات`,
+        catActive: "محددة",
+        catInactive: "غير محددة",
+        launchGame: "ابدأ اللعب",
+        profileSheetTitle: "تعديل الملف الشخصي",
+        closeAria: "إغلاق",
+        pseudoLabel: "اسمك المستعار",
+        chooseAvatarLabel: "اختر صورة رمزية",
+        saveProfileBtn: "حفظ",
+        tutorialTitle: "طريقة اللعب في 3 خطوات",
+        step1Title: "كوّنوا الفرق",
+        step1Desc: "العبوا على هاتف واحد مشترك أو كل شخص بهاتفه عبر رمز الغرفة.",
+        step2Title: "اشرح بدون نطق الكلمة",
+        step2Desc: "تظهر الكلمة بالعربية والفرنسية والإنجليزية، وعلى فريقك تخمينها قبل انتهاء الوقت.",
+        step3Title: "مهلة إضافية للفريق الآخر",
+        step3Desc: "إذا لم يعرف فريقك أو انتهى الوقت، يحصل الفريق المنافس على مهلة لخطف النقطة.",
+        gotItBtn: "فهمت!",
+        needOneCategory: "اختر فئة واحدة على الأقل.",
+        toastLaunched: (modeLabel, count) => `بدأت اللعبة (${modeLabel}، ${count} فئات)!`,
+        cats: {
+          animals: "حيوانات",
+          home: "أشياء ومنزل",
+          food: "طعام وشراب",
+          jobs: "مهن",
+          places: "أماكن وطبيعة",
+          sports: "رياضة وهوايات",
+          tech: "تقنية وسفر"
+        }
+      },
+      en: {
+        dir: "ltr",
+        installText: "Install KalimaPlay on your phone",
+        installBtn: "Install",
+        dismissInstallAria: "Dismiss install banner",
+        langGroupAria: "Language selection",
+        soundOnAria: "Sound enabled",
+        soundOffAria: "Sound muted",
+        heroTitle: "Make them guess it!",
+        heroSlogan: "Explain without saying the word, under the clock.",
+        modesAria: "Game modes",
+        badgeOffline: "Offline",
+        badgeRecommended: "Recommended",
+        badgeMultiplayer: "Multiplayer",
+        modeSingleTitle: "One shared phone",
+        modeSingleDesc: "Pass the same phone around the table each turn.",
+        modeMultiTitle: "Everyone on their phone",
+        modeMultiDesc: "Join the same room via code or QR code in real time.",
+        modeSelectBtn: "Choose this mode",
+        profileLabel: "Your profile",
+        profileEdit: "Edit",
+        howToPlay: "How to play?",
+        backAria: "Back to home",
+        settingsTitle: "Game settings",
+        modeSubtitleOffline: "Selected mode: One shared phone (Offline)",
+        modeSubtitleOnline: "Selected mode: Everyone on their phone (Multiplayer)",
+        selectAll: "Select all",
+        deselectAll: "Deselect all",
+        catSelectedCount: (n, total) => `${n} / ${total} categories selected`,
+        catActive: "Selected",
+        catInactive: "Unselected",
+        launchGame: "Start game",
+        profileSheetTitle: "Edit your profile",
+        closeAria: "Close",
+        pseudoLabel: "Your nickname",
+        chooseAvatarLabel: "Pick an avatar",
+        saveProfileBtn: "Save",
+        tutorialTitle: "How to play in 3 steps",
+        step1Title: "Build your teams",
+        step1Desc: "Play on one shared phone or everyone on their own device with a room code.",
+        step2Title: "Describe without saying it",
+        step2Desc: "The word appears in French, Arabic and English. Your team must guess before time runs out.",
+        step3Title: "Bonus steal timer",
+        step3Desc: "If your team passes or runs out of time, the opposing team gets a bonus window to steal the point.",
+        gotItBtn: "Got it!",
+        needOneCategory: "Select at least one category.",
+        toastLaunched: (modeLabel, count) => `Game started (${modeLabel}, ${count} categories)!`,
+        cats: {
+          animals: "Animals",
+          home: "Home & Objects",
+          food: "Food & Drinks",
+          jobs: "Jobs",
+          places: "Places & Nature",
+          sports: "Sports & Hobbies",
+          tech: "Tech & Travel"
+        }
+      }
+    };
+
+    /* Set d'icônes SVG unique et cohérent pour les catégories (sans emojis système) */
+    const CATEGORIES = [
+      {
+        id: "animals",
+        color: "#10b981",
+        icon: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="4" r="2"/><circle cx="18" cy="8" r="2"/><circle cx="20" cy="16" r="2"/><path d="M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045Q6.52 17.48 4.46 16.84A3.5 3.5 0 0 1 5.5 10Z"/></svg>'
+      },
+      {
+        id: "home",
+        color: "#38bdf8",
+        icon: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>'
+      },
+      {
+        id: "food",
+        color: "#f59e0b",
+        icon: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>'
+      },
+      {
+        id: "jobs",
+        color: "#a855f7",
+        icon: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="7" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>'
+      },
+      {
+        id: "places",
+        color: "#06b6d4",
+        icon: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>'
+      },
+      {
+        id: "sports",
+        color: "#f43f5e",
+        icon: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>'
+      },
+      {
+        id: "tech",
+        color: "#6366f1",
+        icon: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/></svg>'
+      }
+    ];
+
+    /* 12 Avatars vectoriels cohérents (affichés uniquement dans la bottom sheet Profil) */
+    const AVATARS = [
+      { id: 0, bg: "#7c3aed", eye: "#ffffff", accent: "#f472b6" },
+      { id: 1, bg: "#ec4899", eye: "#ffffff", accent: "#fde047" },
+      { id: 2, bg: "#10b981", eye: "#ffffff", accent: "#a7f3d0" },
+      { id: 3, bg: "#06b6d4", eye: "#ffffff", accent: "#f472b6" },
+      { id: 4, bg: "#f59e0b", eye: "#090d1e", accent: "#ffffff" },
+      { id: 5, bg: "#6366f1", eye: "#ffffff", accent: "#38bdf8" },
+      { id: 6, bg: "#f43f5e", eye: "#ffffff", accent: "#fde047" },
+      { id: 7, bg: "#8b5cf6", eye: "#ffffff", accent: "#6ee7b7" },
+      { id: 8, bg: "#0ea5e9", eye: "#ffffff", accent: "#fbcfe8" },
+      { id: 9, bg: "#14b8a6", eye: "#ffffff", accent: "#fef08a" },
+      { id: 10, bg: "#d946ef", eye: "#ffffff", accent: "#bae6fd" },
+      { id: 11, bg: "#3b82f6", eye: "#ffffff", accent: "#f9a8d4" }
+    ];
+
+    function renderAvatarSvg(avatar) {
+      return `
+        <svg viewBox="0 0 48 48" width="100%" height="100%" aria-hidden="true">
+          <rect width="48" height="48" rx="24" fill="${avatar.bg}" />
+          <circle cx="24" cy="20" r="10" fill="${avatar.accent}" opacity="0.28" />
+          <circle cx="18" cy="21" r="2.6" fill="${avatar.eye}" />
+          <circle cx="30" cy="21" r="2.6" fill="${avatar.eye}" />
+          <path d="M18 29 Q24 34 30 29" stroke="${avatar.eye}" stroke-width="2.6" stroke-linecap="round" fill="none" />
+        </svg>
+      `;
+    }
+
+    /* ========================================================================
+       ÉTAT DE L'APPLICATION
+       ======================================================================== */
+    const state = {
+      lang: "fr",
+      soundOn: true,
+      selectedMode: null, // "offline" | "online"
+      pseudo: "Yassine",
+      avatarId: 0,
+      draftAvatarId: 0,
+      selectedCategories: new Set(CATEGORIES.map((c) => c.id))
+    };
+
+    /* ========================================================================
+       MISE À JOUR i18n + RTL
+       ======================================================================== */
+    function applyLanguage(lang) {
+      state.lang = lang;
+      const t = I18N[lang];
+      document.documentElement.lang = lang;
+      document.documentElement.dir = t.dir;
+
+      document.querySelectorAll(".lang-btn").forEach((btn) => {
+        btn.setAttribute("aria-pressed", String(btn.dataset.lang === lang));
+      });
+
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const key = el.dataset.i18n;
+        if (typeof t[key] === "string") {
+          el.textContent = t[key];
+        }
+      });
+
+      document.querySelectorAll("[data-i18n-aria]").forEach((el) => {
+        const key = el.dataset.i18nAria;
+        if (typeof t[key] === "string") {
+          el.setAttribute("aria-label", t[key]);
+        }
+      });
+
+      updateSoundButtonUI();
+      updateSettingsHeaderCopy();
+      renderCategoriesGrid();
+    }
+
+    function updateSoundButtonUI() {
+      const t = I18N[state.lang];
+      const btn = document.getElementById("btn-sound");
+      const iconOn = document.getElementById("icon-sound-on");
+      const iconOff = document.getElementById("icon-sound-off");
+      const srLabel = document.getElementById("sound-sr-label");
+
+      btn.setAttribute("aria-pressed", String(state.soundOn));
+      const label = state.soundOn ? t.soundOnAria : t.soundOffAria;
+      btn.setAttribute("aria-label", label);
+      srLabel.textContent = label;
+      iconOn.hidden = !state.soundOn;
+      iconOff.hidden = state.soundOn;
+    }
+
+    /* ========================================================================
+       PROFIL & BOTTOM SHEETS
+       ======================================================================== */
+    function renderHomeProfile() {
+      const avatar = AVATARS[state.avatarId] || AVATARS[0];
+      document.getElementById("home-avatar-slot").innerHTML = renderAvatarSvg(avatar);
+      document.getElementById("home-player-name").textContent = state.pseudo;
+    }
+
+    function renderAvatarGrid() {
+      const grid = document.getElementById("avatar-grid");
+      grid.innerHTML = "";
+      AVATARS.forEach((av) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "avatar-option";
+        btn.setAttribute("aria-pressed", String(av.id === state.draftAvatarId));
+        btn.setAttribute("aria-label", `Avatar ${av.id + 1}`);
+        btn.innerHTML = `
+          <span style="width:40px;height:40px;display:block;">${renderAvatarSvg(av)}</span>
+          <span class="avatar-option-check" aria-hidden="true">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 6 9 17 4 12" />
+            </svg>
+          </span>
+        `;
+        btn.addEventListener("click", () => {
+          state.draftAvatarId = av.id;
+          renderAvatarGrid();
+        });
+        grid.appendChild(btn);
+      });
+    }
+
+    function openSheet(sheetId) {
+      document.getElementById(sheetId).hidden = false;
+    }
+    function closeSheet(sheetId) {
+      document.getElementById(sheetId).hidden = true;
+    }
+
+    /* ========================================================================
+       ÉTAPE 2 : RÉGLAGES DE PARTIE & TUILES DE CATÉGORIES
+       ======================================================================== */
+    function updateSettingsHeaderCopy() {
+      const t = I18N[state.lang];
+      const sub = document.getElementById("settings-mode-subtitle");
+      if (state.selectedMode === "offline") {
+        sub.textContent = t.modeSubtitleOffline;
+      } else if (state.selectedMode === "online") {
+        sub.textContent = t.modeSubtitleOnline;
+      }
+      const summary = document.getElementById("selected-cats-summary");
+      summary.textContent = t.catSelectedCount(state.selectedCategories.size, CATEGORIES.length);
+    }
+
+    function renderCategoriesGrid() {
+      const t = I18N[state.lang];
+      const grid = document.getElementById("categories-grid");
+      grid.innerHTML = "";
+
+      CATEGORIES.forEach((cat) => {
+        const isSelected = state.selectedCategories.has(cat.id);
+        const tile = document.createElement("button");
+        tile.type = "button";
+        tile.className = "cat-tile";
+        tile.style.setProperty("--cat-color", cat.color);
+        tile.setAttribute("aria-pressed", String(isSelected));
+        tile.innerHTML = `
+          <span class="cat-tile-top">
+            <span class="cat-icon-wrap" aria-hidden="true">${cat.icon}</span>
+            <span class="cat-check-indicator" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+            </span>
+          </span>
+          <span class="cat-name">${t.cats[cat.id]}</span>
+          <span class="cat-status-text">${isSelected ? t.catActive : t.catInactive}</span>
+        `;
+        tile.addEventListener("click", () => {
+          if (state.selectedCategories.has(cat.id)) {
+            state.selectedCategories.delete(cat.id);
+          } else {
+            state.selectedCategories.add(cat.id);
+          }
+          renderCategoriesGrid();
+          updateSettingsHeaderCopy();
+        });
+        grid.appendChild(tile);
+      });
+
+      updateSettingsHeaderCopy();
+    }
+
+    function showSettingsStep(mode) {
+      state.selectedMode = mode;
+      updateSettingsHeaderCopy();
+      renderCategoriesGrid();
+      document.getElementById("view-home").hidden = true;
+      document.getElementById("view-settings").hidden = false;
+      document.getElementById("btn-back-home").focus();
+    }
+
+    function showHomeStep() {
+      document.getElementById("view-settings").hidden = true;
+      document.getElementById("view-home").hidden = false;
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById("launch-toast");
+      toast.textContent = msg;
+      toast.hidden = false;
+      clearTimeout(toast._timer);
+      toast._timer = setTimeout(() => {
+        toast.hidden = true;
+      }, 2800);
+    }
+
+    /* ========================================================================
+       INITIALISATION & ÉVÉNEMENTS
+       ======================================================================== */
+    document.addEventListener("DOMContentLoaded", () => {
+      renderHomeProfile();
+      applyLanguage("fr");
+
+      // Bannière d'installation dismissable
+      document.getElementById("btn-dismiss-install").addEventListener("click", () => {
+        document.getElementById("install-banner").hidden = true;
+      });
+      document.getElementById("btn-install-app").addEventListener("click", () => {
+        document.getElementById("install-banner").hidden = true;
+        showToast(I18N[state.lang].installText);
+      });
+
+      // Sélecteur de langue (FR | العربية | EN)
+      document.querySelectorAll(".lang-btn").forEach((btn) => {
+        btn.addEventListener("click", () => applyLanguage(btn.dataset.lang));
+      });
+
+      // Bouton son
+      document.getElementById("btn-sound").addEventListener("click", () => {
+        state.soundOn = !state.soundOn;
+        updateSoundButtonUI();
+      });
+
+      // Tap 1 : Choix du mode -> Réglages de partie
+      document.querySelectorAll("[data-choose-mode]").forEach((btn) => {
+        btn.addEventListener("click", () => showSettingsStep(btn.dataset.chooseMode));
+      });
+
+      document.getElementById("btn-back-home").addEventListener("click", showHomeStep);
+
+      // Tout sélectionner / Tout désélectionner
+      document.getElementById("btn-select-all-cats").addEventListener("click", () => {
+        state.selectedCategories = new Set(CATEGORIES.map((c) => c.id));
+        renderCategoriesGrid();
+      });
+      document.getElementById("btn-deselect-all-cats").addEventListener("click", () => {
+        state.selectedCategories.clear();
+        renderCategoriesGrid();
+      });
+
+      // Tap 2 : Lancer la partie
+      document.getElementById("btn-launch-game").addEventListener("click", () => {
+        const t = I18N[state.lang];
+        if (state.selectedCategories.size === 0) {
+          showToast(t.needOneCategory);
+          return;
+        }
+        const modeLabel = state.selectedMode === "offline" ? t.modeSingleTitle : t.modeMultiTitle;
+        showToast(t.toastLaunched(modeLabel, state.selectedCategories.size));
+      });
+
+      // Profil bottom sheet
+      document.getElementById("btn-open-profile").addEventListener("click", () => {
+        state.draftAvatarId = state.avatarId;
+        document.getElementById("input-pseudo").value = state.pseudo;
+        renderAvatarGrid();
+        openSheet("sheet-profile");
+        document.getElementById("input-pseudo").focus();
+      });
+
+      document.getElementById("btn-save-profile").addEventListener("click", () => {
+        const val = document.getElementById("input-pseudo").value.trim();
+        if (val) state.pseudo = val;
+        state.avatarId = state.draftAvatarId;
+        renderHomeProfile();
+        closeSheet("sheet-profile");
+      });
+
+      // Tutoriel 3 étapes
+      document.getElementById("btn-open-tutorial").addEventListener("click", () => {
+        openSheet("sheet-tutorial");
+      });
+
+      // Fermeture des bottom sheets (bouton ou clic sur le fond ou Échap)
+      document.querySelectorAll("[data-close-sheet]").forEach((btn) => {
+        btn.addEventListener("click", () => closeSheet(btn.dataset.closeSheet));
+      });
+      document.querySelectorAll(".sheet-backdrop").forEach((backdrop) => {
+        backdrop.addEventListener("click", (e) => {
+          if (e.target === backdrop) closeSheet(backdrop.id);
+        });
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          closeSheet("sheet-profile");
+          closeSheet("sheet-tutorial");
+        }
+      });
+    });
+  </script>
+</body>
+</html>

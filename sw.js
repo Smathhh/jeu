@@ -1,4 +1,4 @@
-const CACHE_NAME = "kalimaplay-mobile-v10";
+const CACHE_NAME = "kalimaplay-mobile-v11";
 const ASSETS = [
   "/",
   "/index.html",

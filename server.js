@@ -344,7 +344,14 @@ const CATEGORY_API_SEEDS = {
   "Métiers & Rôles 👨‍⚕️": ["doctor", "profession", "artist", "craftsman", "pilot", "chef", "teacher"],
   "Lieux, Villes & Nature 🌍": ["mountain", "beach", "city", "weather", "building", "forest", "desert"],
   "Sports, Loisirs & Culture ⚽": ["sport", "music", "cinema", "game", "hobby", "instrument", "dance"],
-  "Transports, Tech & Corps Humain 🚀": ["vehicle", "computer", "science", "anatomy", "space", "clothes", "gadget"]
+  "Transports, Tech & Corps Humain 🚀": ["vehicle", "computer", "science", "anatomy", "space", "clothes", "gadget"],
+  "Marques & Logos 🏷️": ["brand", "company", "smartphone", "sneakers", "automobile", "streaming"],
+  "Pays & Capitales 🗺️": ["country", "capital", "continent", "island", "europe", "africa"],
+  "Cinéma & Séries 🎬": ["movie", "cinema", "hero", "actor", "cartoon", "hollywood"],
+  "Vêtements & Mode 👗": ["clothing", "fashion", "jacket", "shoes", "jewelry", "outfit"],
+  "Sciences & Espace 🔬": ["physics", "galaxy", "chemistry", "planet", "biology", "astronomy"],
+  "Musique & Fêtes 🎵": ["concert", "festival", "melody", "party", "celebration", "orchestra"],
+  "Histoire & Légendes 🏺": ["ancient", "knight", "kingdom", "mythology", "legend", "empire"]
 };
 
 const externalWordQueue = new Map(); // category -> Array<{id, category, fr, ar, en, source}>

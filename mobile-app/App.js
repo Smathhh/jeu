@@ -51,24 +51,8 @@ function getAvatarUrl(seed) {
   return `https://api.dicebear.com/9.x/adventurer/png?seed=${encodeURIComponent(seed)}&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf`;
 }
 
-// Détection automatique de l'IP du serveur Backend pour le mode Online
-function getAutoDetectedBackendUrl() {
-  try {
-    const debuggerHost =
-      Constants.expoConfig?.hostUri ||
-      Constants.manifest2?.extra?.expoGo?.debuggerHost ||
-      Constants.manifest?.debuggerHost;
-    if (debuggerHost) {
-      const hostIp = debuggerHost.split(":")[0];
-      if (hostIp && !hostIp.includes("expo.dev")) {
-        return `http://${hostIp}:3000`;
-      }
-    }
-  } catch (e) {}
-  return "http://192.168.11.107:3000";
-}
-
-const DEFAULT_BACKEND_URL = getAutoDetectedBackendUrl();
+// URL Cloud Render hébergée par défaut (fonctionne partout en 4G/5G et Wi-Fi !)
+const DEFAULT_BACKEND_URL = "https://jeu-itj4.onrender.com";
 
 export default function App() {
   // Navigation principale : 'MAIN_MENU' | 'OFFLINE' | 'ONLINE' | 'RULES'
@@ -137,8 +121,9 @@ export default function App() {
     }
     const cleanUrl = url.trim().replace(/\/$/, "");
     const s = io(cleanUrl, {
-      transports: ["websocket", "polling"],
-      reconnectionAttempts: 5
+      transports: ["polling", "websocket"],
+      reconnection: true,
+      reconnectionAttempts: 10
     });
 
     s.on("connect", () => setConnected(true));

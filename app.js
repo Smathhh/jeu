@@ -65,15 +65,25 @@ const appState = {
 };
 
 // ==================== CONNEXION SOCKET.IO & PWA ====================
-const savedBackendUrl = localStorage.getItem(SERVER_URL_KEY) || "";
+const RENDER_BACKEND_URL = "https://jeu-itj4.onrender.com";
+let savedBackendUrl = localStorage.getItem(SERVER_URL_KEY) || "";
+// Si on est sur HTTPS (ex: Render), ignorer toute ancienne adresse HTTP locale sauvegardée
+if (window.location.protocol === "https:" && savedBackendUrl.startsWith("http://")) {
+  localStorage.removeItem(SERVER_URL_KEY);
+  savedBackendUrl = "";
+}
+
 let socket = null;
 
 function connectSocket(customUrl) {
   try {
     if (typeof io !== "undefined") {
       if (socket) socket.disconnect();
-      const targetUrl = customUrl || savedBackendUrl || undefined;
-      socket = targetUrl ? io(targetUrl, { transports: ["websocket", "polling"] }) : io();
+      const isFileOrCapacitor = window.location.protocol === "file:" || window.location.protocol === "capacitor:";
+      const targetUrl = customUrl || savedBackendUrl || (isFileOrCapacitor ? RENDER_BACKEND_URL : undefined);
+      socket = targetUrl
+        ? io(targetUrl, { transports: ["polling", "websocket"], reconnection: true })
+        : io({ transports: ["polling", "websocket"], reconnection: true });
     }
   } catch (e) {}
 }
@@ -315,9 +325,16 @@ function bindHeaderAndMenuEvents() {
 
   // Créer une salle Online
   document.getElementById("btn-create-online-room").addEventListener("click", () => {
-    if (!socket || !socket.connected) {
-      alert("Le serveur Backend n'est pas connecté. Vérifiez l'adresse avec le bouton 🌐 ou utilisez le Mode Offline (1 seul téléphone) !");
+    if (!socket) {
+      connectSocket();
+      bindSocketEvents();
+    }
+    if (!socket) {
+      alert("Impossible d'initialiser Socket.IO.");
       return;
+    }
+    if (!socket.connected) {
+      socket.connect();
     }
     socket.emit("create_room", {
       playerName: appState.playerName,
@@ -340,9 +357,12 @@ function bindHeaderAndMenuEvents() {
     e.preventDefault();
     const code = document.getElementById("join-room-code").value.trim().toUpperCase();
     if (!code) return;
-    if (!socket || !socket.connected) {
-      alert("Serveur Backend non connecté. Cliquez sur 🌐 en haut pour vérifier l'adresse IP.");
-      return;
+    if (!socket) {
+      connectSocket();
+      bindSocketEvents();
+    }
+    if (!socket.connected) {
+      socket.connect();
     }
     socket.emit(
       "join_room",

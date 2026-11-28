@@ -1,0 +1,24 @@
+{
+  "expo": {
+    "name": "KalimaPlay",
+    "slug": "kalimaplay",
+    "version": "1.0.0",
+    "sdkVersion": "58.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "newArchEnabled": true,
+    "splash": {
+      "backgroundColor": "#0f172a"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.kalimaplay.game"
+    },
+    "android": {
+      "package": "com.kalimaplay.game",
+      "adaptiveIcon": {
+        "backgroundColor": "#6366f1"
+      }
+    }
+  }
+}

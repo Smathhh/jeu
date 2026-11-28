@@ -2,8 +2,15 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KalimaPlay - Jeu de Devinettes en Équipes (FR / AR / EN)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>KalimaPlay Mobile - App iOS & Android (FR / AR / EN)</title>
+  <meta name="theme-color" content="#6366f1" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="KalimaPlay" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="apple-touch-icon" href="icon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;900&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -18,161 +25,227 @@
     <!-- HEADER -->
     <header class="top-bar">
       <div class="brand">
-        <span class="logo-icon">🎯</span>
+        <span class="logo-icon">📱</span>
         <div>
           <h1>Kalima<span>Play</span></h1>
-          <p class="subtitle">Fais deviner en Français • العربية • English</p>
+          <p class="subtitle">Multi-Mobile • Français • العربية • English</p>
         </div>
       </div>
       <div class="header-actions">
+        <button id="btn-install-pwa" class="primary-btn sm-btn hidden">📲 Installer l'App</button>
+        <span id="room-code-header-pill" class="room-pill hidden">SALLE : <strong id="header-room-code">----</strong></span>
+        <button id="btn-server-config" class="icon-btn" title="Adresse du serveur Backend (pour App Android/iOS)">🌐</button>
         <button id="btn-sound-toggle" class="icon-btn" title="Activer/Désactiver le son">🔊</button>
-        <button id="btn-reset-app" class="secondary-btn sm-btn hidden">🔄 Nouvelle Partie</button>
+        <button id="btn-leave-room" class="secondary-btn sm-btn hidden">🚪 Quitter</button>
       </div>
     </header>
 
-    <!-- ==================== ÉCRAN 1 : CONFIGURATION & JOUEURS ==================== -->
-    <section id="screen-setup" class="screen active">
-      <div class="setup-grid">
-        <!-- Colonne Gauche : Ajout des joueurs -->
-        <div class="glass-card">
-          <div class="card-header">
-            <h2>👥 1. Les Participants (<span id="player-count-badge">0</span>)</h2>
-            <button id="btn-autofill" class="ghost-btn" title="Remplir avec des noms d'exemple">✨ Exemple rapide</button>
-          </div>
-          <p class="helper-text">Ajoutez les prénoms des joueurs ou générez des joueurs automatiquement selon le nombre total.</p>
+    <!-- ==================== ÉCRAN 0 : ACCUEIL MULTI-MOBILE (CRÉER OU REJOINDRE) ==================== -->
+    <section id="screen-home" class="screen active">
+      <div class="home-hero glass-card">
+        <div class="mobile-badge">📡 Synchronisé en Temps Réel entre Téléphones</div>
+        <h2>Jouez chacun sur votre propre téléphone !</h2>
+        <p class="helper-text">
+          Une personne crée la salle, et tous les autres joueurs rejoignent avec le <strong>Code à 4 lettres</strong> ou le <strong>QR Code</strong> sur leur mobile.
+        </p>
 
-          <!-- Ajout rapide par nombre -->
-          <div class="quick-number-box">
-            <label for="quick-player-count">Nombre de personnes :</label>
-            <div class="input-row">
-              <input type="number" id="quick-player-count" min="4" max="60" value="6" />
-              <button id="btn-generate-numbered" class="secondary-btn">Générer la liste</button>
-            </div>
-          </div>
-
-          <!-- Ajout individuel par prénom -->
-          <form id="form-add-player" class="input-row mt-12">
-            <input type="text" id="input-player-name" placeholder="Ajouter un prénom (ex: Yassine, Sarah...)" autocomplete="off" />
-            <button type="submit" class="primary-btn">+ Ajouter</button>
-          </form>
-
-          <!-- Liste des joueurs -->
-          <div id="players-chips-container" class="chips-container"></div>
-        </div>
-
-        <!-- Colonne Droite : Paramètres des équipes & Règles -->
-        <div class="glass-card">
-          <h2>⚙️ 2. Division & Règles du Jeu</h2>
-
-          <div class="setting-group">
-            <label>Comment diviser les équipes ?</label>
-            <div class="segmented-control">
-              <button type="button" class="seg-btn active" data-mode="numTeams">Par nombre d'équipes</button>
-              <button type="button" class="seg-btn" data-mode="playersPerTeam">Par personnes / équipe</button>
-            </div>
+        <div class="home-grid">
+          <!-- Carte 1 : Rejoindre une salle avec son téléphone -->
+          <div class="action-box join-box">
+            <h3>📲 Rejoindre une Salle</h3>
+            <p class="helper-text">Entrez votre prénom et le code affiché sur le téléphone de l'hôte :</p>
+            <form id="form-join-room">
+              <div class="setting-group">
+                <label>Votre Prénom :</label>
+                <input type="text" id="join-player-name" placeholder="ex: Yassine, Sarah..." required maxlength="22" />
+              </div>
+              <div class="setting-group">
+                <label>Code de la Salle (4 lettres) :</label>
+                <input type="text" id="join-room-code" class="code-input" placeholder="EX: AB12" required maxlength="4" autocomplete="off" />
+              </div>
+              <button type="submit" class="cta-btn full-width">🚀 Rejoindre avec mon téléphone</button>
+            </form>
           </div>
 
-          <div class="setting-group" id="group-num-teams">
-            <label for="input-num-teams">Nombre d'équipes :</label>
-            <div class="stepper-row">
-              <button type="button" class="stepper-btn" data-target="input-num-teams" data-step="-1">−</button>
-              <input type="number" id="input-num-teams" min="2" max="10" value="2" readonly />
-              <button type="button" class="stepper-btn" data-target="input-num-teams" data-step="1">+</button>
-            </div>
-          </div>
+          <!-- Carte 2 : Créer une nouvelle salle -->
+          <div class="action-box create-box">
+            <h3>👑 Créer une Nouvelle Salle</h3>
+            <p class="helper-text">Vous serez l'hôte qui paramètre la division des équipes et lance la partie :</p>
+            <form id="form-create-room">
+              <div class="setting-group">
+                <label>Votre Prénom (Hôte) :</label>
+                <input type="text" id="create-player-name" placeholder="ex: Amine" required maxlength="22" />
+              </div>
+              <button type="submit" class="primary-btn full-width lg-btn">✨ Créer une Salle Multi-Mobile</button>
+            </form>
 
-          <div class="setting-group hidden" id="group-players-per-team">
-            <label for="input-players-per-team">Personnes par équipe :</label>
-            <div class="stepper-row">
-              <button type="button" class="stepper-btn" data-target="input-players-per-team" data-step="-1">−</button>
-              <input type="number" id="input-players-per-team" min="2" max="15" value="3" readonly />
-              <button type="button" class="stepper-btn" data-target="input-players-per-team" data-step="1">+</button>
-            </div>
+            <div class="divider-text"><span>OU</span></div>
+            <button id="btn-go-local-mode" class="secondary-btn full-width">
+              📴 Jouer à plusieurs sur 1 seul téléphone (Mode Local)
+            </button>
           </div>
-
-          <div class="timers-grid">
-            <div class="setting-group">
-              <label for="input-main-timer">⏱️ Temps du groupe (sec)</label>
-              <input type="number" id="input-main-timer" min="10" max="300" value="60" />
-            </div>
-            <div class="setting-group">
-              <label for="input-steal-timer">⚡ Délai autre team (sec)</label>
-              <input type="number" id="input-steal-timer" min="5" max="120" value="20" />
-            </div>
-          </div>
-
-          <div class="setting-group">
-            <label for="input-winning-score">🏆 Score pour gagner (Points)</label>
-            <input type="number" id="input-winning-score" min="3" max="50" value="10" />
-          </div>
-
-          <div class="rules-summary">
-            <h4>📜 Règle du jeu :</h4>
-            <ul>
-              <li>Chaque tour, un joueur explique le mot trilingue (<strong>FR / AR / EN</strong>) à son équipe <strong>sans prononcer le mot</strong>.</li>
-              <li>Si son équipe trouve avant la fin du temps : <strong>+1 point</strong> !</li>
-              <li>Si l'équipe ne sait pas ou que le temps expire : <strong>l'autre équipe reçoit un délai bonus</strong> pour deviner et voler le point (<strong>+1 point</strong>) !</li>
-            </ul>
-          </div>
-
-          <button id="btn-create-teams" class="cta-btn full-width mt-16">
-            🎲 Diviser en Équipes & Continuer
-          </button>
         </div>
       </div>
     </section>
 
-    <!-- ==================== ÉCRAN 2 : APERÇU DES ÉQUIPES ==================== -->
+    <!-- ==================== ÉCRAN 1 : SALON D'ATTENTE MULTI-TÉLÉPHONES (LOBBY) ==================== -->
+    <section id="screen-lobby" class="screen">
+      <div class="setup-grid">
+        <!-- Colonne Gauche : Code, QR Code & Joueurs connectés -->
+        <div class="glass-card">
+          <div class="room-invite-banner">
+            <div>
+              <span class="invite-label">CODE DE LA SALLE :</span>
+              <div class="big-room-code" id="lobby-room-code">----</div>
+              <p class="invite-url" id="lobby-join-url">Chargement du lien mobile...</p>
+              <button id="btn-copy-link" class="secondary-btn sm-btn mt-8">📋 Copier le lien d'invitation</button>
+            </div>
+            <div class="qr-box">
+              <img id="lobby-qr-img" alt="QR Code pour rejoindre" src="" />
+              <small>Scannez avec votre téléphone</small>
+            </div>
+          </div>
+
+          <div class="card-header mt-16">
+            <h2>📱 Téléphones connectés (<span id="lobby-player-count">0</span>)</h2>
+          </div>
+
+          <div id="lobby-players-list" class="chips-container"></div>
+
+          <!-- Ajout manuel de personnes si quelqu'un n'a pas de batterie/téléphone -->
+          <div id="host-add-guest-box" class="quick-number-box mt-16">
+            <label>Ajouter une personne qui n'a pas de téléphone :</label>
+            <form id="form-add-guest" class="input-row">
+              <input type="text" id="input-guest-name" placeholder="Prénom supplémentaire..." />
+              <button type="submit" class="secondary-btn">+ Ajouter</button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Colonne Droite : Paramètres de division des équipes (Hôte) -->
+        <div class="glass-card">
+          <h2>⚙️ Division des Équipes & Règles</h2>
+          <p id="guest-waiting-msg" class="secret-warning hidden">
+            ⏳ En attente que l'hôte configure et divise les équipes...
+          </p>
+
+          <div id="host-settings-panel">
+            <div class="setting-group">
+              <label>Comment diviser les personnes en Teams ?</label>
+              <div class="segmented-control">
+                <button type="button" class="seg-btn active" data-mode="numTeams">Par nombre de Teams</button>
+                <button type="button" class="seg-btn" data-mode="playersPerTeam">Par personnes / Team</button>
+              </div>
+            </div>
+
+            <div class="setting-group" id="group-num-teams">
+              <label for="input-num-teams">Nombre de Teams :</label>
+              <div class="stepper-row">
+                <button type="button" class="stepper-btn" data-target="input-num-teams" data-step="-1">−</button>
+                <input type="number" id="input-num-teams" min="2" max="8" value="2" readonly />
+                <button type="button" class="stepper-btn" data-target="input-num-teams" data-step="1">+</button>
+              </div>
+            </div>
+
+            <div class="setting-group hidden" id="group-players-per-team">
+              <label for="input-players-per-team">Personnes par Team :</label>
+              <div class="stepper-row">
+                <button type="button" class="stepper-btn" data-target="input-players-per-team" data-step="-1">−</button>
+                <input type="number" id="input-players-per-team" min="2" max="15" value="2" readonly />
+                <button type="button" class="stepper-btn" data-target="input-players-per-team" data-step="1">+</button>
+              </div>
+            </div>
+
+            <div class="timers-grid">
+              <div class="setting-group">
+                <label for="input-main-timer">⏱️ Temps du groupe (sec)</label>
+                <input type="number" id="input-main-timer" min="15" max="300" value="60" />
+              </div>
+              <div class="setting-group">
+                <label for="input-steal-timer">⚡ Délai autre Team (sec)</label>
+                <input type="number" id="input-steal-timer" min="10" max="120" value="20" />
+              </div>
+            </div>
+
+            <div class="setting-group">
+              <label for="input-winning-score">🏆 Score pour gagner (Points)</label>
+              <input type="number" id="input-winning-score" min="3" max="50" value="10" />
+            </div>
+
+            <button id="btn-host-divide-teams" class="cta-btn full-width mt-12">
+              🎲 Diviser les personnes en Teams
+            </button>
+          </div>
+
+          <div class="rules-summary mt-16">
+            <h4>📱 Comment ça marche sur chaque téléphone ?</h4>
+            <ul>
+              <li><strong>Téléphone de l'Explicateur :</strong> Reçoit le mot secret en <strong>Arabe, Français et Anglais</strong> et l'explique sans le dire.</li>
+              <li><strong>Téléphones de son Groupe :</strong> Peuvent taper le mot sur leur écran (en FR, AR ou EN) ou le dire à l'oral pour gagner <strong>+1 point</strong>.</li>
+              <li><strong>Téléphones de l'autre Team :</strong> Si le groupe ne sait pas ou que le chrono finit, leurs téléphones se débloquent avec un <strong>délai bonus</strong> pour deviner et voler le point (<strong>+1 pt</strong>) !</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ÉCRAN 2 : APERÇU DES ÉQUIPES SUR CHAQUE TÉLÉPHONE ==================== -->
     <section id="screen-teams" class="screen">
       <div class="section-title-bar">
         <div>
-          <h2>🛡️ Équipes Formées</h2>
-          <p class="helper-text">Vous pouvez mélanger à nouveau les joueurs ou modifier le nom des équipes.</p>
+          <h2>🛡️ Répartition des Teams</h2>
+          <p id="my-team-highlight-banner" class="helper-text"></p>
         </div>
-        <div class="action-row">
-          <button id="btn-back-setup" class="secondary-btn">← Modifier joueurs</button>
-          <button id="btn-reshuffle" class="secondary-btn">🔀 Mélanger aléatoirement</button>
-          <button id="btn-start-match" class="cta-btn">🚀 Lancer la Partie !</button>
+        <div id="host-teams-actions" class="action-row">
+          <button id="btn-back-lobby" class="secondary-btn">← Salon</button>
+          <button id="btn-reshuffle-teams" class="secondary-btn">🔀 Mélanger à nouveau</button>
+          <button id="btn-start-match" class="cta-btn">🚀 Lancer la Partie sur tous les téléphones !</button>
         </div>
       </div>
 
       <div id="teams-preview-grid" class="teams-grid"></div>
     </section>
 
-    <!-- ==================== ÉCRAN 3 : PLATEAU DE JEU ==================== -->
+    <!-- ==================== ÉCRAN 3 : PLATEAU DE JEU MULTI-TÉLÉPHONES ==================== -->
     <section id="screen-game" class="screen">
       <!-- Tableau des scores en haut -->
       <div id="scoreboard-bar" class="scoreboard-bar"></div>
 
+      <!-- Barre d'identité du téléphone courant -->
+      <div id="my-phone-identity" class="my-phone-bar"></div>
+
       <!-- Zone centrale du tour -->
       <div class="game-stage">
 
-        <!-- ÉTAT A : PRÊT À JOUER (PASSER L'ÉCRAN À L'EXPLICATEUR) -->
+        <!-- ÉTAT A : PRÊT À JOUER -->
         <div id="state-ready" class="game-state active">
-          <div class="turn-badge" id="ready-team-badge">Tour de l'Équipe 1</div>
-          <h2 class="explainer-prompt">
-            Passez l'appareil à <span id="ready-explainer-name" class="highlight-name">Joueur</span> !
+          <div class="turn-badge" id="ready-team-badge">Tour de Team 1</div>
+          <h2 class="explainer-prompt" id="ready-main-heading">
+            C'est au tour de <span id="ready-explainer-name" class="highlight-name">Joueur</span> d'expliquer !
           </h2>
-          <p class="ready-instruction">
-            <strong><span id="ready-explainer-name-2"></span></strong> va voir le mot en <strong>Arabe, Français et Anglais</strong> et devra l'expliquer aux autres membres de son groupe (<span id="ready-teammates-list"></span>) sans le dire !
-          </p>
-          <div class="secret-warning">
-            👀 Les autres membres ne doivent pas regarder l'écran !
+          <p class="ready-instruction" id="ready-role-instruction"></p>
+
+          <!-- Bouton visible uniquement sur le téléphone de l'explicateur (ou de l'hôte) -->
+          <div id="ready-explainer-actions" class="hidden">
+            <button id="btn-start-turn" class="cta-btn lg-btn">
+              👁️ Afficher mon Mot Secret & Lancer le Chrono
+            </button>
           </div>
-          <button id="btn-reveal-word" class="cta-btn lg-btn">
-            👁️ Voir le Mot & Démarrer le Chrono
-          </button>
+
+          <div id="ready-waiting-notice" class="secret-warning hidden">
+            📱 Regardez votre téléphone : dès que <strong id="waiting-explainer-name"></strong> lance le chrono, vous pourrez deviner !
+          </div>
         </div>
 
-        <!-- ÉTAT B : EXPLICATION EN COURS OU DÉLAI DE VOL (L'AUTRE TEAM) -->
+        <!-- ÉTAT B : EXPLICATION EN COURS OU DÉLAI DE VOL (SYNCHRONISÉ SUR CHAQUE MOBILE) -->
         <div id="state-playing" class="game-state">
-          <!-- Bannière d'état (Tour normal vs Vol de point par l'autre team) -->
+          <!-- Bannière d'état -->
           <div id="phase-banner" class="phase-banner normal-phase">
-            <span id="phase-title">🎤 Équipe 1 essaie de deviner !</span>
+            <span id="phase-title">🎤 Team 1 essaie de deviner !</span>
             <span id="phase-subtitle">Expliqué par : Joueur</span>
           </div>
 
-          <!-- Chronomètre circulaire / barre -->
+          <!-- Chronomètre synchronisé -->
           <div class="timer-wrapper">
             <div class="timer-circle" id="timer-circle">
               <span id="timer-seconds">60</span>
@@ -183,71 +256,103 @@
             </div>
           </div>
 
-          <!-- Carte du Mot Trilingue -->
-          <div class="word-card" id="word-card">
-            <div class="word-card-top">
-              <span id="word-category" class="category-pill">Catégorie</span>
-              <button id="btn-toggle-hide-word" class="ghost-btn sm-btn" title="Masquer le mot si vous posez le téléphone">🙈 Masquer le mot</button>
+          <!-- 1) VUE SUR LE TÉLÉPHONE DE L'EXPLICATEUR : CARTE DU MOT TRILINGUE -->
+          <div id="view-explainer-phone" class="role-view hidden">
+            <div class="role-pill explainer-pill">🎙️ VOUS ÊTES L'EXPLICATEUR : Faites deviner ce mot sans le dire !</div>
+            <div class="word-card">
+              <div class="word-card-top">
+                <span id="word-category" class="category-pill">Catégorie</span>
+                <button id="btn-change-word" class="ghost-btn sm-btn">🔄 Changer de mot</button>
+              </div>
+
+              <div class="trilingual-box">
+                <div class="lang-item lang-ar" dir="rtl">
+                  <span class="lang-tag">العربية</span>
+                  <div class="word-text" id="word-ar">أسد</div>
+                </div>
+                <div class="lang-divider"></div>
+                <div class="lang-item lang-fr">
+                  <span class="lang-tag">Français</span>
+                  <div class="word-text" id="word-fr">Lion</div>
+                </div>
+                <div class="lang-divider"></div>
+                <div class="lang-item lang-en">
+                  <span class="lang-tag">English</span>
+                  <div class="word-text" id="word-en">Lion</div>
+                </div>
+              </div>
+
+              <div class="forbidden-box">
+                <span class="forbidden-label">🚫 Interdit de prononcer le mot (ni en AR, FR, EN) !</span>
+              </div>
             </div>
 
-            <div id="word-content-box" class="trilingual-box">
-              <div class="lang-item lang-ar" dir="rtl">
-                <span class="lang-tag">العربية</span>
-                <div class="word-text" id="word-ar">أسد</div>
-              </div>
-              <div class="lang-divider"></div>
-              <div class="lang-item lang-fr">
-                <span class="lang-tag">Français</span>
-                <div class="word-text" id="word-fr">Lion</div>
-              </div>
-              <div class="lang-divider"></div>
-              <div class="lang-item lang-en">
-                <span class="lang-tag">English</span>
-                <div class="word-text" id="word-en">Lion</div>
-              </div>
+            <!-- Contrôles sur le téléphone de l'explicateur -->
+            <div id="explainer-normal-controls" class="game-controls">
+              <button id="btn-team-found-oral" class="success-btn lg-btn">
+                ✅ Mon groupe a trouvé à l'oral ! (+1 pt)
+              </button>
+              <button id="btn-team-dont-know" class="warning-btn lg-btn">
+                ❓ Mon groupe ne sait pas ➡️ Donner le délai à l'autre Team
+              </button>
             </div>
 
-            <div id="word-hidden-overlay" class="word-hidden-overlay hidden">
-              <p>🔒 Mot masqué pour que tout le monde puisse regarder le chrono !</p>
-              <button id="btn-unhide-word" class="secondary-btn sm-btn">👁️ Réafficher le mot</button>
-            </div>
-
-            <div class="forbidden-box" id="forbidden-box">
-              <span class="forbidden-label">🚫 Interdit de dire le mot (ni en AR, FR, EN) !</span>
+            <div id="explainer-steal-controls" class="game-controls hidden">
+              <p class="steal-prompt">⚡ L'autre Team essaie de deviner sur son téléphone ou à l'oral :</p>
+              <div id="explainer-steal-buttons" class="steal-buttons-container"></div>
+              <button id="btn-nobody-found" class="danger-btn">
+                ❌ Personne n'a trouvé (0 point)
+              </button>
             </div>
           </div>
 
-          <!-- Boutons d'action pendant le tour normal -->
-          <div id="controls-normal-turn" class="game-controls">
-            <button id="btn-team-found" class="success-btn lg-btn">
-              ✅ Trouvé par notre groupe ! (+1 pt)
-            </button>
-            <button id="btn-team-dont-know" class="warning-btn lg-btn">
-              ❓ Ne sait pas ➡️ Passer à l'autre Team (Délai)
+          <!-- 2) VUE SUR LES TÉLÉPHONES DES JOUEURS QUI DOIVENT DEVINER (GROUPE ACTIF OU AUTRE TEAM EN DÉLAI DE VOL) -->
+          <div id="view-guesser-phone" class="role-view hidden">
+            <div id="guesser-role-banner" class="role-pill guesser-pill">
+              🧠 Écoutez l'explication et tapez le mot (en Français, Arabe ou Anglais) !
+            </div>
+
+            <div class="category-hint-box">
+              Indice de catégorie : <strong id="guesser-category-hint">...</strong>
+            </div>
+
+            <form id="form-submit-guess" class="guess-form">
+              <input
+                type="text"
+                id="input-phone-guess"
+                placeholder="Tapez votre réponse ici (FR / العربية / EN)..."
+                autocomplete="off"
+              />
+              <button type="submit" class="cta-btn">Envoyer 🎯</button>
+            </form>
+
+            <!-- Si c'est le tour normal du groupe, ils peuvent aussi passer à l'autre team s'ils ne savent pas -->
+            <button id="btn-guesser-give-up" class="warning-btn full-width mt-12">
+              ❓ On ne sait pas ➡️ Passer le délai à l'autre Team
             </button>
           </div>
 
-          <!-- Boutons d'action pendant le délai de l'autre équipe (Steal phase) -->
-          <div id="controls-steal-turn" class="game-controls hidden">
-            <div class="steal-selector-box" id="steal-selector-box">
-              <p class="steal-prompt" id="steal-prompt-text">
-                ⚡ Le groupe n'a pas trouvé ! L'autre équipe a un délai pour deviner le mot :
+          <!-- 3) VUE SUR LES TÉLÉPHONES EN ATTENTE (L'AUTRE TEAM PENDANT LE TOUR NORMAL, OU LE GROUPE INITIAL PENDANT LE VOL) -->
+          <div id="view-spectator-phone" class="role-view hidden">
+            <div class="spectator-box">
+              <div class="spectator-icon">👀</div>
+              <h3 id="spectator-title">L'autre équipe est en train de jouer...</h3>
+              <p id="spectator-subtitle" class="helper-text">
+                Préparez-vous ! S'ils ne trouvent pas le mot, votre téléphone se débloquera avec un délai bonus pour voler le point !
               </p>
-              <div id="steal-buttons-container" class="steal-buttons-container"></div>
             </div>
-            <button id="btn-nobody-found" class="danger-btn">
-              ❌ Personne n'a trouvé (0 point)
-            </button>
           </div>
 
-          <!-- Mot personnalisé / changer de mot en cas de souci -->
-          <div class="extra-turn-tools">
-            <button id="btn-change-word" class="ghost-btn sm-btn">🔄 Changer de mot (si déjà vu)</button>
-            <button id="btn-custom-word-modal" class="ghost-btn sm-btn">✍️ Ajouter notre propre mot</button>
+          <!-- FIL EN DIRECT DES RÉPONSES TENTÉES SUR LES TÉLÉPHONES -->
+          <div class="live-guesses-box">
+            <h4>💬 Propositions en direct des téléphones :</h4>
+            <div id="live-guesses-list" class="live-guesses-list">
+              <span class="empty-guesses">Aucune proposition envoyée pour l'instant...</span>
+            </div>
           </div>
         </div>
 
-        <!-- ÉTAT C : RÉSULTAT DU TOUR -->
+        <!-- ÉTAT C : RÉSULTAT DU TOUR SUR TOUS LES TÉLÉPHONES -->
         <div id="state-round-result" class="game-state">
           <div id="round-result-icon" class="result-big-icon">🎉</div>
           <h2 id="round-result-title">Point remporté !</h2>
@@ -260,7 +365,7 @@
           </div>
 
           <button id="btn-next-turn" class="cta-btn lg-btn mt-16">
-            ➡️ Tour Suivant
+            ➡️ Passer au Tour Suivant
           </button>
         </div>
 
@@ -271,45 +376,20 @@
     <section id="screen-victory" class="screen">
       <div class="glass-card victory-card">
         <div class="trophy-anim">🏆</div>
-        <h2 id="victory-team-name">Équipe 1 Gagne !</h2>
+        <h2 id="victory-team-name">Team 1 Gagne !</h2>
         <p id="victory-members" class="victory-members"></p>
 
         <div id="final-leaderboard" class="final-leaderboard"></div>
 
         <div class="action-row center-row mt-20">
-          <button id="btn-play-again-same" class="cta-btn">🔄 Rejouer avec les mêmes équipes</button>
-          <button id="btn-back-home" class="secondary-btn">🏠 Retour à l'accueil</button>
+          <button id="btn-play-again" class="cta-btn">🔄 Rejouer une partie</button>
         </div>
       </div>
     </section>
   </div>
 
-  <!-- MODAL : AJOUTER UN MOT PERSONNALISÉ TRILINGUE -->
-  <div id="modal-custom-word" class="modal-backdrop hidden">
-    <div class="glass-card modal-card">
-      <h3>✍️ Ajouter un mot personnalisé</h3>
-      <p class="helper-text">Entrez un mot dans les 3 langues pour l'utiliser maintenant ou l'ajouter au paquet.</p>
-      <form id="form-custom-word">
-        <div class="setting-group">
-          <label>Mot en Français :</label>
-          <input type="text" id="custom-fr" placeholder="ex: Ordinateur" required />
-        </div>
-        <div class="setting-group">
-          <label>Mot en Arabe (العربية) :</label>
-          <input type="text" id="custom-ar" dir="rtl" placeholder="مثال: حاسوب" required />
-        </div>
-        <div class="setting-group">
-          <label>Mot en Anglais (English) :</label>
-          <input type="text" id="custom-en" placeholder="ex: Computer" required />
-        </div>
-        <div class="action-row mt-16">
-          <button type="button" id="btn-close-modal" class="secondary-btn">Annuler</button>
-          <button type="submit" class="primary-btn">Utiliser ce mot</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
+  <!-- Socket.IO client servi automatiquement par le backend Node.js -->
+  <script src="/socket.io/socket.io.js"></script>
   <script src="words.js"></script>
   <script src="app.js"></script>
 </body>

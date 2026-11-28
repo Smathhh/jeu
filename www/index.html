@@ -24,112 +24,177 @@
   <div class="app-container">
     <!-- HEADER -->
     <header class="top-bar">
-      <div class="brand">
-        <span class="logo-icon">📱</span>
+      <div class="brand" id="btn-brand-home" style="cursor:pointer">
+        <span class="logo-icon">🎯</span>
         <div>
           <h1>Kalima<span>Play</span></h1>
-          <p class="subtitle">Multi-Mobile • Français • العربية • English</p>
+          <p class="subtitle">Français • العربية • English</p>
         </div>
       </div>
       <div class="header-actions">
         <button id="btn-install-pwa" class="primary-btn sm-btn hidden">📲 Installer l'App</button>
         <span id="room-code-header-pill" class="room-pill hidden">SALLE : <strong id="header-room-code">----</strong></span>
-        <button id="btn-server-config" class="icon-btn" title="Adresse du serveur Backend (pour App Android/iOS)">🌐</button>
+        <button id="btn-server-config" class="icon-btn" title="Adresse du serveur Backend (Mode Online)">🌐</button>
         <button id="btn-sound-toggle" class="icon-btn" title="Activer/Désactiver le son">🔊</button>
-        <button id="btn-leave-room" class="secondary-btn sm-btn hidden">🚪 Quitter</button>
+        <button id="btn-back-main-menu" class="secondary-btn sm-btn hidden">🏠 Menu Principal</button>
       </div>
     </header>
 
-    <!-- ==================== ÉCRAN 0 : ACCUEIL MULTI-MOBILE (CRÉER OU REJOINDRE) ==================== -->
-    <section id="screen-home" class="screen active">
-      <div class="home-hero glass-card">
-        <div class="mobile-badge">📡 Synchronisé en Temps Réel entre Téléphones</div>
-        <h2>Jouez chacun sur votre propre téléphone !</h2>
-        <p class="helper-text">
-          Une personne crée la salle, et tous les autres joueurs rejoignent avec le <strong>Code à 4 lettres</strong> ou le <strong>QR Code</strong> sur leur mobile.
-        </p>
+    <!-- ==================== ÉCRAN 0 : MENU PRINCIPAL ==================== -->
+    <section id="screen-main-menu" class="screen active">
+      <div class="glass-card hero-menu-card">
+        <div class="profile-setup-banner">
+          <div class="my-avatar-preview-wrap">
+            <img id="menu-my-avatar-img" src="https://api.dicebear.com/9.x/adventurer/png?seed=Yassine" alt="Ma Photo" class="avatar-lg" />
+            <label for="input-upload-my-photo" class="upload-photo-badge" title="Prendre une photo ou choisir depuis la galerie">📷</label>
+            <input type="file" id="input-upload-my-photo" accept="image/*" class="hidden" />
+          </div>
+          <div class="profile-inputs">
+            <label>👤 Votre Profil (Nom & Photo) :</label>
+            <input type="text" id="menu-my-name" placeholder="Votre prénom (ex: Yassine, Sarah...)" value="Yassine" maxlength="22" />
+            <div id="menu-avatar-gallery" class="avatar-gallery-row"></div>
+          </div>
+        </div>
 
+        <h2 class="menu-choose-title">🎮 Choisissez votre Mode de Jeu</h2>
+
+        <div class="modes-grid">
+          <!-- MODE 1 : OFFLINE (1 SEUL TÉLÉPHONE) -->
+          <div class="mode-big-card offline-mode-card" id="card-choose-offline">
+            <div class="mode-card-top">
+              <span class="mode-big-icon">📱</span>
+              <span class="mode-badge badge-green">100% HORS-LIGNE • SANS SERVEUR</span>
+            </div>
+            <h3>Mode Offline (1 Seul Téléphone)</h3>
+            <p class="helper-text">
+              Jouez tous ensemble sur cet appareil ! Ajoutez les personnes avec leurs photos, choisissez vos catégories, divisez en Teams et passez le téléphone.
+            </p>
+            <button type="button" class="cta-btn full-width">▶️ Jouer sur 1 Seul Téléphone</button>
+          </div>
+
+          <!-- MODE 2 : ONLINE (MULTI-TÉLÉPHONES) -->
+          <div class="mode-big-card online-mode-card" id="card-choose-online">
+            <div class="mode-card-top">
+              <span class="mode-big-icon">🌐</span>
+              <span class="mode-badge badge-purple" id="menu-online-status-badge">MULTI-TÉLÉPHONES</span>
+            </div>
+            <h3>Mode Online (Chacun son Téléphone)</h3>
+            <p class="helper-text">
+              Créez une salle ou rejoignez avec un Code à 4 lettres / QR Code pour que chaque joueur joue et devine sur son propre téléphone !
+            </p>
+            <button type="button" class="primary-btn full-width lg-btn">🌐 Jouer en Multi-Téléphones</button>
+          </div>
+        </div>
+
+        <!-- SÉLECTEUR DE CATÉGORIES DEPUIS LE MENU PRINCIPAL -->
+        <div class="categories-panel mt-20">
+          <div class="card-header">
+            <h3>🗂️ Catégories de Mots (<span id="menu-cat-count">7/7</span>)</h3>
+            <button type="button" id="btn-toggle-all-cats" class="ghost-btn">Tout cocher / Réduire</button>
+          </div>
+          <div id="menu-categories-container" class="categories-chips-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ÉCRAN 0-B : CONNEXION MODE ONLINE (CRÉER OU REJOINDRE SALLE) ==================== -->
+    <section id="screen-online-auth" class="screen">
+      <div class="glass-card">
+        <div class="card-header">
+          <h2>🌐 Mode Online (Multi-Téléphones)</h2>
+        </div>
         <div class="home-grid">
-          <!-- Carte 1 : Rejoindre une salle avec son téléphone -->
-          <div class="action-box join-box">
+          <!-- Rejoindre -->
+          <div class="action-box">
             <h3>📲 Rejoindre une Salle</h3>
-            <p class="helper-text">Entrez votre prénom et le code affiché sur le téléphone de l'hôte :</p>
+            <p class="helper-text">Vous rejoindrez avec votre nom et votre photo choisis au Menu Principal :</p>
             <form id="form-join-room">
               <div class="setting-group">
-                <label>Votre Prénom :</label>
-                <input type="text" id="join-player-name" placeholder="ex: Yassine, Sarah..." required maxlength="22" />
-              </div>
-              <div class="setting-group">
                 <label>Code de la Salle (4 lettres) :</label>
-                <input type="text" id="join-room-code" class="code-input" placeholder="EX: AB12" required maxlength="4" autocomplete="off" />
+                <input type="text" id="join-room-code" class="code-input" placeholder="AB12" required maxlength="4" autocomplete="off" />
               </div>
-              <button type="submit" class="cta-btn full-width">🚀 Rejoindre avec mon téléphone</button>
+              <button type="submit" class="cta-btn full-width">🚀 Rejoindre la Salle</button>
             </form>
           </div>
 
-          <!-- Carte 2 : Créer une nouvelle salle -->
-          <div class="action-box create-box">
+          <!-- Créer -->
+          <div class="action-box">
             <h3>👑 Créer une Nouvelle Salle</h3>
-            <p class="helper-text">Vous serez l'hôte qui paramètre la division des équipes et lance la partie :</p>
-            <form id="form-create-room">
-              <div class="setting-group">
-                <label>Votre Prénom (Hôte) :</label>
-                <input type="text" id="create-player-name" placeholder="ex: Amine" required maxlength="22" />
-              </div>
-              <button type="submit" class="primary-btn full-width lg-btn">✨ Créer une Salle Multi-Mobile</button>
-            </form>
-
-            <div class="divider-text"><span>OU</span></div>
-            <button id="btn-go-local-mode" class="secondary-btn full-width">
-              📴 Jouer à plusieurs sur 1 seul téléphone (Mode Local)
+            <p class="helper-text">Créez une salle et invitez les autres téléphones avec le QR Code ou le code à 4 lettres :</p>
+            <button id="btn-create-online-room" class="primary-btn full-width lg-btn mt-16">
+              ✨ Ouvrir une Salle Multi-Mobile
             </button>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ==================== ÉCRAN 1 : SALON D'ATTENTE MULTI-TÉLÉPHONES (LOBBY) ==================== -->
+    <!-- ==================== ÉCRAN 1 : CONFIGURATION DES JOUEURS, PHOTOS & CATÉGORIES (OFFLINE & ONLINE) ==================== -->
     <section id="screen-lobby" class="screen">
       <div class="setup-grid">
-        <!-- Colonne Gauche : Code, QR Code & Joueurs connectés -->
+        <!-- Colonne Gauche : Joueurs avec leurs Photos (+ Code Salle si Online) -->
         <div class="glass-card">
-          <div class="room-invite-banner">
+          <!-- Bannière Code Salle & QR Code (affichée uniquement en mode Online) -->
+          <div id="online-invite-banner" class="room-invite-banner hidden">
             <div>
               <span class="invite-label">CODE DE LA SALLE :</span>
               <div class="big-room-code" id="lobby-room-code">----</div>
-              <p class="invite-url" id="lobby-join-url">Chargement du lien mobile...</p>
-              <button id="btn-copy-link" class="secondary-btn sm-btn mt-8">📋 Copier le lien d'invitation</button>
+              <p class="invite-url" id="lobby-join-url"></p>
+              <button id="btn-copy-link" class="secondary-btn sm-btn mt-8">📋 Copier le lien</button>
             </div>
             <div class="qr-box">
-              <img id="lobby-qr-img" alt="QR Code pour rejoindre" src="" />
-              <small>Scannez avec votre téléphone</small>
+              <img id="lobby-qr-img" alt="QR Code" src="" />
+              <small>Scanner sur mobile</small>
             </div>
           </div>
 
-          <div class="card-header mt-16">
-            <h2>📱 Téléphones connectés (<span id="lobby-player-count">0</span>)</h2>
+          <div class="card-header mt-12">
+            <h2>👥 Les Participants (<span id="lobby-player-count">0</span>)</h2>
+            <span id="lobby-mode-pill" class="category-pill">Mode Offline</span>
           </div>
 
-          <div id="lobby-players-list" class="chips-container"></div>
+          <!-- Génération rapide par nombre de personnes (Mode Offline) -->
+          <div id="offline-quick-count-box" class="quick-number-box mb-12">
+            <label>Générer automatiquement selon le nombre de personnes :</label>
+            <div class="input-row">
+              <input type="number" id="input-quick-count" min="2" max="50" value="6" />
+              <button type="button" id="btn-generate-by-count" class="secondary-btn">⚡ Générer avec Photos</button>
+            </div>
+          </div>
 
-          <!-- Ajout manuel de personnes si quelqu'un n'a pas de batterie/téléphone -->
-          <div id="host-add-guest-box" class="quick-number-box mt-16">
-            <label>Ajouter une personne qui n'a pas de téléphone :</label>
-            <form id="form-add-guest" class="input-row">
-              <input type="text" id="input-guest-name" placeholder="Prénom supplémentaire..." />
-              <button type="submit" class="secondary-btn">+ Ajouter</button>
+          <!-- Ajouter une personne avec son nom et sa photo -->
+          <div id="add-player-with-photo-box" class="quick-number-box">
+            <label>Ajouter une personne avec sa Photo :</label>
+            <form id="form-add-player-photo" class="add-player-photo-row">
+              <div class="mini-photo-picker">
+                <img id="new-player-photo-preview" src="https://api.dicebear.com/9.x/adventurer/png?seed=Amine" alt="Avatar" class="avatar-md" />
+                <button type="button" id="btn-cycle-new-avatar" class="mini-cycle-btn" title="Autre avatar">🔄</button>
+                <label for="input-upload-player-photo" class="mini-upload-btn" title="Photo caméra/galerie">📷</label>
+                <input type="file" id="input-upload-player-photo" accept="image/*" class="hidden" />
+              </div>
+              <input type="text" id="input-new-player-name" placeholder="Prénom du joueur..." autocomplete="off" />
+              <button type="submit" class="primary-btn">+ Ajouter</button>
             </form>
           </div>
+
+          <!-- Liste des personnes avec leurs photos -->
+          <div id="lobby-players-list" class="photo-chips-container mt-16"></div>
         </div>
 
-        <!-- Colonne Droite : Paramètres de division des équipes (Hôte) -->
+        <!-- Colonne Droite : Catégories, Division des Teams & Règles -->
         <div class="glass-card">
-          <h2>⚙️ Division des Équipes & Règles</h2>
+          <h2>⚙️ Catégories & Division en Teams</h2>
           <p id="guest-waiting-msg" class="secret-warning hidden">
-            ⏳ En attente que l'hôte configure et divise les équipes...
+            ⏳ En attente que l'hôte configure les catégories et divise les équipes...
           </p>
 
           <div id="host-settings-panel">
+            <!-- Choix des catégories dans le salon -->
+            <div class="setting-group">
+              <label>🗂️ Catégories de mots actives :</label>
+              <div id="lobby-categories-container" class="categories-chips-grid compact-cats"></div>
+            </div>
+
             <div class="setting-group">
               <label>Comment diviser les personnes en Teams ?</label>
               <div class="segmented-control">
@@ -159,11 +224,11 @@
             <div class="timers-grid">
               <div class="setting-group">
                 <label for="input-main-timer">⏱️ Temps du groupe (sec)</label>
-                <input type="number" id="input-main-timer" min="15" max="300" value="60" />
+                <input type="number" id="input-main-timer" min="10" max="300" value="60" />
               </div>
               <div class="setting-group">
                 <label for="input-steal-timer">⚡ Délai autre Team (sec)</label>
-                <input type="number" id="input-steal-timer" min="10" max="120" value="20" />
+                <input type="number" id="input-steal-timer" min="5" max="120" value="20" />
               </div>
             </div>
 
@@ -176,20 +241,11 @@
               🎲 Diviser les personnes en Teams
             </button>
           </div>
-
-          <div class="rules-summary mt-16">
-            <h4>📱 Comment ça marche sur chaque téléphone ?</h4>
-            <ul>
-              <li><strong>Téléphone de l'Explicateur :</strong> Reçoit le mot secret en <strong>Arabe, Français et Anglais</strong> et l'explique sans le dire.</li>
-              <li><strong>Téléphones de son Groupe :</strong> Peuvent taper le mot sur leur écran (en FR, AR ou EN) ou le dire à l'oral pour gagner <strong>+1 point</strong>.</li>
-              <li><strong>Téléphones de l'autre Team :</strong> Si le groupe ne sait pas ou que le chrono finit, leurs téléphones se débloquent avec un <strong>délai bonus</strong> pour deviner et voler le point (<strong>+1 pt</strong>) !</li>
-            </ul>
-          </div>
         </div>
       </div>
     </section>
 
-    <!-- ==================== ÉCRAN 2 : APERÇU DES ÉQUIPES SUR CHAQUE TÉLÉPHONE ==================== -->
+    <!-- ==================== ÉCRAN 2 : APERÇU DES ÉQUIPES AVEC PHOTOS ==================== -->
     <section id="screen-teams" class="screen">
       <div class="section-title-bar">
         <div>
@@ -197,55 +253,59 @@
           <p id="my-team-highlight-banner" class="helper-text"></p>
         </div>
         <div id="host-teams-actions" class="action-row">
-          <button id="btn-back-lobby" class="secondary-btn">← Salon</button>
-          <button id="btn-reshuffle-teams" class="secondary-btn">🔀 Mélanger à nouveau</button>
-          <button id="btn-start-match" class="cta-btn">🚀 Lancer la Partie sur tous les téléphones !</button>
+          <button id="btn-back-lobby" class="secondary-btn">← Joueurs & Catégories</button>
+          <button id="btn-reshuffle-teams" class="secondary-btn">🔀 Mélanger</button>
+          <button id="btn-start-match" class="cta-btn">🚀 Lancer la Partie !</button>
         </div>
       </div>
 
       <div id="teams-preview-grid" class="teams-grid"></div>
     </section>
 
-    <!-- ==================== ÉCRAN 3 : PLATEAU DE JEU MULTI-TÉLÉPHONES ==================== -->
+    <!-- ==================== ÉCRAN 3 : PLATEAU DE JEU ==================== -->
     <section id="screen-game" class="screen">
       <!-- Tableau des scores en haut -->
       <div id="scoreboard-bar" class="scoreboard-bar"></div>
 
-      <!-- Barre d'identité du téléphone courant -->
+      <!-- Barre d'identité -->
       <div id="my-phone-identity" class="my-phone-bar"></div>
 
       <!-- Zone centrale du tour -->
       <div class="game-stage">
 
-        <!-- ÉTAT A : PRÊT À JOUER -->
+        <!-- ÉTAT A : PRÊT À JOUER (AVEC GRANDE PHOTO DE L'EXPLICATEUR) -->
         <div id="state-ready" class="game-state active">
           <div class="turn-badge" id="ready-team-badge">Tour de Team 1</div>
+          <div class="explainer-hero-box">
+            <img id="ready-explainer-photo" src="" alt="Photo Explicateur" class="avatar-xl" />
+          </div>
           <h2 class="explainer-prompt" id="ready-main-heading">
-            C'est au tour de <span id="ready-explainer-name" class="highlight-name">Joueur</span> d'expliquer !
+            C'est au tour de <span id="ready-explainer-name" class="highlight-name">Joueur</span> !
           </h2>
           <p class="ready-instruction" id="ready-role-instruction"></p>
 
-          <!-- Bouton visible uniquement sur le téléphone de l'explicateur (ou de l'hôte) -->
           <div id="ready-explainer-actions" class="hidden">
             <button id="btn-start-turn" class="cta-btn lg-btn">
-              👁️ Afficher mon Mot Secret & Lancer le Chrono
+              👁️ Voir le Mot (FR / AR / EN) & Démarrer le Chrono
             </button>
           </div>
 
           <div id="ready-waiting-notice" class="secret-warning hidden">
-            📱 Regardez votre téléphone : dès que <strong id="waiting-explainer-name"></strong> lance le chrono, vous pourrez deviner !
+            📱 Dès que <strong id="waiting-explainer-name"></strong> lance le chrono, vous pourrez deviner !
           </div>
         </div>
 
-        <!-- ÉTAT B : EXPLICATION EN COURS OU DÉLAI DE VOL (SYNCHRONISÉ SUR CHAQUE MOBILE) -->
+        <!-- ÉTAT B : EXPLICATION EN COURS OU DÉLAI DE VOL -->
         <div id="state-playing" class="game-state">
-          <!-- Bannière d'état -->
           <div id="phase-banner" class="phase-banner normal-phase">
-            <span id="phase-title">🎤 Team 1 essaie de deviner !</span>
+            <div class="phase-left-with-photo">
+              <img id="playing-explainer-photo" src="" alt="" class="avatar-sm" />
+              <span id="phase-title">🎤 Team 1 essaie de deviner !</span>
+            </div>
             <span id="phase-subtitle">Expliqué par : Joueur</span>
           </div>
 
-          <!-- Chronomètre synchronisé -->
+          <!-- Chronomètre -->
           <div class="timer-wrapper">
             <div class="timer-circle" id="timer-circle">
               <span id="timer-seconds">60</span>
@@ -256,16 +316,18 @@
             </div>
           </div>
 
-          <!-- 1) VUE SUR LE TÉLÉPHONE DE L'EXPLICATEUR : CARTE DU MOT TRILINGUE -->
+          <!-- 1) VUE EXPLICATEUR (OU MODE OFFLINE 1 TÉLÉPHONE) : CARTE DU MOT TRILINGUE -->
           <div id="view-explainer-phone" class="role-view hidden">
-            <div class="role-pill explainer-pill">🎙️ VOUS ÊTES L'EXPLICATEUR : Faites deviner ce mot sans le dire !</div>
             <div class="word-card">
               <div class="word-card-top">
                 <span id="word-category" class="category-pill">Catégorie</span>
-                <button id="btn-change-word" class="ghost-btn sm-btn">🔄 Changer de mot</button>
+                <div class="action-row">
+                  <button id="btn-toggle-hide-word" class="ghost-btn sm-btn">🙈 Masquer</button>
+                  <button id="btn-change-word" class="ghost-btn sm-btn">🔄 Autre mot</button>
+                </div>
               </div>
 
-              <div class="trilingual-box">
+              <div id="trilingual-word-box" class="trilingual-box">
                 <div class="lang-item lang-ar" dir="rtl">
                   <span class="lang-tag">العربية</span>
                   <div class="word-text" id="word-ar">أسد</div>
@@ -282,23 +344,26 @@
                 </div>
               </div>
 
+              <div id="word-hidden-box" class="spectator-box hidden">
+                <p>🔒 Mot masqué ! Cliquez sur "Afficher" pour le revoir.</p>
+              </div>
+
               <div class="forbidden-box">
                 <span class="forbidden-label">🚫 Interdit de prononcer le mot (ni en AR, FR, EN) !</span>
               </div>
             </div>
 
-            <!-- Contrôles sur le téléphone de l'explicateur -->
             <div id="explainer-normal-controls" class="game-controls">
               <button id="btn-team-found-oral" class="success-btn lg-btn">
-                ✅ Mon groupe a trouvé à l'oral ! (+1 pt)
+                ✅ Trouvé par notre groupe ! (+1 pt)
               </button>
               <button id="btn-team-dont-know" class="warning-btn lg-btn">
-                ❓ Mon groupe ne sait pas ➡️ Donner le délai à l'autre Team
+                ❓ Ne sait pas ➡️ Donner un délai à l'autre Team
               </button>
             </div>
 
             <div id="explainer-steal-controls" class="game-controls hidden">
-              <p class="steal-prompt">⚡ L'autre Team essaie de deviner sur son téléphone ou à l'oral :</p>
+              <p class="steal-prompt">⚡ L'autre Team a un délai pour deviner le mot et prendre +1 point :</p>
               <div id="explainer-steal-buttons" class="steal-buttons-container"></div>
               <button id="btn-nobody-found" class="danger-btn">
                 ❌ Personne n'a trouvé (0 point)
@@ -306,14 +371,14 @@
             </div>
           </div>
 
-          <!-- 2) VUE SUR LES TÉLÉPHONES DES JOUEURS QUI DOIVENT DEVINER (GROUPE ACTIF OU AUTRE TEAM EN DÉLAI DE VOL) -->
+          <!-- 2) VUE SUR LES TÉLÉPHONES DES JOUEURS QUI DOIVENT DEVINER (MODE ONLINE) -->
           <div id="view-guesser-phone" class="role-view hidden">
             <div id="guesser-role-banner" class="role-pill guesser-pill">
               🧠 Écoutez l'explication et tapez le mot (en Français, Arabe ou Anglais) !
             </div>
 
             <div class="category-hint-box">
-              Indice de catégorie : <strong id="guesser-category-hint">...</strong>
+              Catégorie : <strong id="guesser-category-hint">...</strong>
             </div>
 
             <form id="form-submit-guess" class="guess-form">
@@ -326,33 +391,30 @@
               <button type="submit" class="cta-btn">Envoyer 🎯</button>
             </form>
 
-            <!-- Si c'est le tour normal du groupe, ils peuvent aussi passer à l'autre team s'ils ne savent pas -->
             <button id="btn-guesser-give-up" class="warning-btn full-width mt-12">
               ❓ On ne sait pas ➡️ Passer le délai à l'autre Team
             </button>
           </div>
 
-          <!-- 3) VUE SUR LES TÉLÉPHONES EN ATTENTE (L'AUTRE TEAM PENDANT LE TOUR NORMAL, OU LE GROUPE INITIAL PENDANT LE VOL) -->
+          <!-- 3) VUE SUR LES TÉLÉPHONES EN ATTENTE (MODE ONLINE) -->
           <div id="view-spectator-phone" class="role-view hidden">
             <div class="spectator-box">
               <div class="spectator-icon">👀</div>
               <h3 id="spectator-title">L'autre équipe est en train de jouer...</h3>
               <p id="spectator-subtitle" class="helper-text">
-                Préparez-vous ! S'ils ne trouvent pas le mot, votre téléphone se débloquera avec un délai bonus pour voler le point !
+                S'ils ne trouvent pas le mot, votre téléphone se débloquera avec un délai bonus pour voler le point !
               </p>
             </div>
           </div>
 
-          <!-- FIL EN DIRECT DES RÉPONSES TENTÉES SUR LES TÉLÉPHONES -->
-          <div class="live-guesses-box">
-            <h4>💬 Propositions en direct des téléphones :</h4>
-            <div id="live-guesses-list" class="live-guesses-list">
-              <span class="empty-guesses">Aucune proposition envoyée pour l'instant...</span>
-            </div>
+          <!-- FIL EN DIRECT DES RÉPONSES (MODE ONLINE) -->
+          <div id="live-guesses-container" class="live-guesses-box">
+            <h4>💬 Propositions en direct :</h4>
+            <div id="live-guesses-list" class="live-guesses-list"></div>
           </div>
         </div>
 
-        <!-- ÉTAT C : RÉSULTAT DU TOUR SUR TOUS LES TÉLÉPHONES -->
+        <!-- ÉTAT C : RÉSULTAT DU TOUR -->
         <div id="state-round-result" class="game-state">
           <div id="round-result-icon" class="result-big-icon">🎉</div>
           <h2 id="round-result-title">Point remporté !</h2>
@@ -377,18 +439,18 @@
       <div class="glass-card victory-card">
         <div class="trophy-anim">🏆</div>
         <h2 id="victory-team-name">Team 1 Gagne !</h2>
+        <div id="victory-members-photos" class="victory-photos-row"></div>
         <p id="victory-members" class="victory-members"></p>
 
         <div id="final-leaderboard" class="final-leaderboard"></div>
 
         <div class="action-row center-row mt-20">
-          <button id="btn-play-again" class="cta-btn">🔄 Rejouer une partie</button>
+          <button id="btn-play-again" class="cta-btn">🔄 Rejouer avec les mêmes Teams</button>
         </div>
       </div>
     </section>
   </div>
 
-  <!-- Socket.IO client servi automatiquement par le backend Node.js -->
   <script src="socket.io.min.js"></script>
   <script src="words.js"></script>
   <script src="app.js"></script>

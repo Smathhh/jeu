@@ -127,10 +127,18 @@ function isGuessCorrect(guessStr, wordObj) {
 }
 
 function drawWordForRoom(room) {
-  if (room.usedWordIds.size >= WORD_DATABASE.length) {
+  const selectedCats = room.settings?.categories;
+  const pool =
+    Array.isArray(selectedCats) && selectedCats.length > 0
+      ? WORD_DATABASE.filter((w) => selectedCats.includes(w.category))
+      : WORD_DATABASE;
+  const effectivePool = pool.length > 0 ? pool : WORD_DATABASE;
+
+  let available = effectivePool.filter((w) => !room.usedWordIds.has(w.id));
+  if (available.length === 0) {
     room.usedWordIds.clear();
+    available = effectivePool;
   }
-  const available = WORD_DATABASE.filter((w) => !room.usedWordIds.has(w.id));
   const picked = available[Math.floor(Math.random() * available.length)];
   room.usedWordIds.add(picked.id);
   room.currentWord = picked;
@@ -214,6 +222,7 @@ function buildSanitizedStateForPlayer(room, playerId) {
     players: room.players.map((p) => ({
       id: p.id,
       name: p.name,
+      photo: p.photo || null,
       connected: p.connected,
       teamId: p.teamId
     })),
@@ -225,7 +234,7 @@ function buildSanitizedStateForPlayer(room, playerId) {
       members: t.memberIds
         .map((mid) => room.players.find((p) => p.id === mid))
         .filter(Boolean)
-        .map((p) => ({ id: p.id, name: p.name, connected: p.connected }))
+        .map((p) => ({ id: p.id, name: p.name, photo: p.photo || null, connected: p.connected }))
     })),
     currentTeamIdx: room.currentTeamIdx,
     activeTeamId: activeTeam ? activeTeam.id : null,
@@ -233,6 +242,7 @@ function buildSanitizedStateForPlayer(room, playerId) {
     activeTeamColor: activeTeam ? activeTeam.color : "#6366f1",
     explainerId,
     explainerName: explainerPlayer ? explainerPlayer.name : "Joueur",
+    explainerPhoto: explainerPlayer ? explainerPlayer.photo || null : null,
     myPlayerId: playerId,
     myName: playerObj ? playerObj.name : "",
     myTeamId: myTeam ? myTeam.id : null,
@@ -355,10 +365,11 @@ function advanceTurnPointers(room) {
 // ==================== SOCKET.IO EVENTS ====================
 io.on("connection", (socket) => {
   // Créer une nouvelle salle (Room)
-  socket.on("create_room", ({ playerName, playerId, settings }, callback) => {
+  socket.on("create_room", ({ playerName, playerId, playerPhoto, settings }, callback) => {
     const cleanName = (playerName || "Hôte").trim().slice(0, 25);
     const pid = playerId || `p_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
     const code = generateRoomCode();
+    const defaultPhoto = playerPhoto || `https://api.dicebear.com/9.x/adventurer/png?seed=${encodeURIComponent(cleanName)}`;
 
     const room = {
       code,
@@ -370,12 +381,14 @@ io.on("connection", (socket) => {
         playersPerTeam: parseInt(settings?.playersPerTeam, 10) || 2,
         mainTimerSec: Math.max(10, parseInt(settings?.mainTimerSec, 10) || 60),
         stealTimerSec: Math.max(5, parseInt(settings?.stealTimerSec, 10) || 20),
-        winningScore: Math.max(1, parseInt(settings?.winningScore, 10) || 10)
+        winningScore: Math.max(1, parseInt(settings?.winningScore, 10) || 10),
+        categories: Array.isArray(settings?.categories) ? settings.categories : []
       },
       players: [
         {
           id: pid,
           name: cleanName,
+          photo: defaultPhoto,
           socketId: socket.id,
           connected: true,
           teamId: null
@@ -402,7 +415,7 @@ io.on("connection", (socket) => {
   });
 
   // Rejoindre une salle existante depuis son téléphone
-  socket.on("join_room", ({ roomCode, playerName, playerId }, callback) => {
+  socket.on("join_room", ({ roomCode, playerName, playerId, playerPhoto }, callback) => {
     const code = (roomCode || "").toUpperCase().trim();
     const room = rooms.get(code);
     if (!room) {
@@ -411,11 +424,11 @@ io.on("connection", (socket) => {
     }
 
     const cleanName = (playerName || "Joueur").trim().slice(0, 25);
+    const defaultPhoto = playerPhoto || `https://api.dicebear.com/9.x/adventurer/png?seed=${encodeURIComponent(cleanName)}`;
     let pid = playerId;
     let existing = pid ? room.players.find((p) => p.id === pid) : null;
 
     if (!existing) {
-      // Chercher aussi par nom si déconnecté
       existing = room.players.find((p) => p.name.toLowerCase() === cleanName.toLowerCase());
     }
 
@@ -423,12 +436,14 @@ io.on("connection", (socket) => {
       existing.socketId = socket.id;
       existing.connected = true;
       existing.name = cleanName || existing.name;
+      if (playerPhoto) existing.photo = playerPhoto;
       pid = existing.id;
     } else {
       pid = pid || `p_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
       const newPlayer = {
         id: pid,
         name: cleanName,
+        photo: defaultPhoto,
         socketId: socket.id,
         connected: true,
         teamId: null
@@ -461,19 +476,22 @@ io.on("connection", (socket) => {
       playersPerTeam: Math.max(1, parseInt(newSettings.playersPerTeam, 10) || 2),
       mainTimerSec: Math.max(10, parseInt(newSettings.mainTimerSec, 10) || 60),
       stealTimerSec: Math.max(5, parseInt(newSettings.stealTimerSec, 10) || 20),
-      winningScore: Math.max(1, parseInt(newSettings.winningScore, 10) || 10)
+      winningScore: Math.max(1, parseInt(newSettings.winningScore, 10) || 10),
+      categories: Array.isArray(newSettings.categories) ? newSettings.categories : room.settings.categories || []
     };
     broadcastRoomState(room);
   });
 
   // Ajouter des joueurs/bots ou personnes supplémentaires depuis le téléphone de l'hôte si certains n'ont pas de téléphone
-  socket.on("add_guest_player", ({ name }) => {
+  socket.on("add_guest_player", ({ name, photo }) => {
     const room = rooms.get(socket.data.roomCode);
     if (!room || !name) return;
+    const cleanName = name.trim().slice(0, 25);
     const pid = `guest_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
     room.players.push({
       id: pid,
-      name: name.trim().slice(0, 25),
+      name: cleanName,
+      photo: photo || `https://api.dicebear.com/9.x/adventurer/png?seed=${encodeURIComponent(cleanName)}`,
       socketId: null,
       connected: true,
       teamId: null

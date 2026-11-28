@@ -1,9 +1,70 @@
-// ==================== CLIENT MULTI-MOBILE (SOCKET.IO) + FALLBACK LOCAL ====================
+// ==================== KALIMAPLAY : MENU PRINCIPAL, PHOTOS, CATÉGORIES, OFFLINE & ONLINE ====================
 const PLAYER_ID_KEY = "kalimaplay_player_id";
 const PLAYER_NAME_KEY = "kalimaplay_player_name";
+const PLAYER_PHOTO_KEY = "kalimaplay_player_photo";
 const SERVER_URL_KEY = "kalimaplay_backend_url";
 
-// Permet à l'application mobile native (Android APK / iOS IPA) de se connecter au serveur backend
+const ALL_CATEGORIES = Object.keys(RAW_WORD_CATEGORIES);
+const TEAM_COLORS = ["#6366f1", "#ec4899", "#10b981", "#f59e0b", "#06b6d4", "#a855f7", "#ef4444", "#84cc16"];
+const PHOTO_SEEDS = ["Yassine", "Sarah", "Amine", "Lina", "Karim", "Nour", "Mehdi", "Ines", "Omar", "Salma", "Zayd", "Aya"];
+
+function getAvatarUrl(seed) {
+  return `https://api.dicebear.com/9.x/adventurer/png?seed=${encodeURIComponent(seed)}&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf`;
+}
+
+function getOrCreatePlayerId() {
+  let pid = localStorage.getItem(PLAYER_ID_KEY);
+  if (!pid) {
+    pid = "p_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7);
+    localStorage.setItem(PLAYER_ID_KEY, pid);
+  }
+  return pid;
+}
+
+const appState = {
+  mode: "OFFLINE", // 'OFFLINE' (1 téléphone) | 'ONLINE' (multi-téléphones)
+  playerId: getOrCreatePlayerId(),
+  playerName: localStorage.getItem(PLAYER_NAME_KEY) || "Yassine",
+  playerPhoto: localStorage.getItem(PLAYER_PHOTO_KEY) || getAvatarUrl("Yassine"),
+  selectedCategories: [...ALL_CATEGORIES],
+  soundEnabled: true,
+  serverBaseUrl: window.location.origin,
+
+  // État pour l'ajout d'un joueur avec photo
+  newPlayerAvatarIdx: 2,
+  newPlayerCustomPhoto: null,
+
+  // Paramètres de partie
+  divisionMode: "numTeams",
+  numTeams: 2,
+  playersPerTeam: 2,
+  mainTimerSec: 60,
+  stealTimerSec: 20,
+  winningScore: 10,
+
+  // État Mode Offline (1 seul téléphone)
+  offlinePlayers: [
+    { id: "p1", name: "Yassine", photo: getAvatarUrl("Yassine") },
+    { id: "p2", name: "Sarah", photo: getAvatarUrl("Sarah") },
+    { id: "p3", name: "Amine", photo: getAvatarUrl("Amine") },
+    { id: "p4", name: "Lina", photo: getAvatarUrl("Lina") }
+  ],
+  offlineTeams: [],
+  offlineTeamIdx: 0,
+  offlineStatus: "lobby", // 'lobby' | 'teams_preview' | 'ready' | 'playing' | 'steal' | 'round_result' | 'victory'
+  offlineWord: null,
+  offlineUsedWordIds: new Set(),
+  offlineWordHidden: false,
+  offlineTimerInterval: null,
+  offlineRemainingSec: 60,
+  offlineTotalPhaseSec: 60,
+  offlineLastResult: null,
+
+  // État Mode Online (reçu via Socket.IO)
+  room: null
+};
+
+// ==================== CONNEXION SOCKET.IO & PWA ====================
 const savedBackendUrl = localStorage.getItem(SERVER_URL_KEY) || "";
 let socket = null;
 
@@ -14,13 +75,10 @@ function connectSocket(customUrl) {
       const targetUrl = customUrl || savedBackendUrl || undefined;
       socket = targetUrl ? io(targetUrl, { transports: ["websocket", "polling"] }) : io();
     }
-  } catch (e) {
-    console.warn("Socket.IO non disponible, mode local uniquement.");
-  }
+  } catch (e) {}
 }
 connectSocket();
 
-// Enregistrement du Service Worker pour installation mobile iOS & Android (PWA)
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
     navigator.serviceWorker.register("/sw.js").catch(() => {});
@@ -35,32 +93,12 @@ window.addEventListener("beforeinstallprompt", (e) => {
   if (installBtn) installBtn.classList.remove("hidden");
 });
 
-function getOrCreatePlayerId() {
-  let pid = localStorage.getItem(PLAYER_ID_KEY);
-  if (!pid) {
-    pid = "p_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7);
-    localStorage.setItem(PLAYER_ID_KEY, pid);
-  }
-  return pid;
-}
-
-const clientState = {
-  playerId: getOrCreatePlayerId(),
-  playerName: localStorage.getItem(PLAYER_NAME_KEY) || "",
-  roomCode: null,
-  soundEnabled: true,
-  serverBaseUrl: window.location.origin,
-  room: null // Dernier état reçu du serveur
-};
-
-// ==================== SYNTHÉTISEUR AUDIO ====================
+// ==================== AUDIO ====================
 let audioCtx = null;
 function playTone(freq = 440, duration = 0.12, type = "sine") {
-  if (!clientState.soundEnabled) return;
+  if (!appState.soundEnabled) return;
   try {
-    if (!audioCtx) {
-      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    }
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     const osc = audioCtx.createOscillator();
     const gain = audioCtx.createGain();
     osc.type = type;
@@ -79,68 +117,250 @@ function playSoundSuccess() {
   setTimeout(() => playTone(659.25, 0.1, "triangle"), 100);
   setTimeout(() => playTone(783.99, 0.22, "triangle"), 200);
 }
-
 function playSoundAlert() {
   playTone(300, 0.18, "sawtooth");
   setTimeout(() => playTone(240, 0.25, "sawtooth"), 180);
 }
-
 function playSoundTick() {
   playTone(800, 0.05, "sine");
 }
 
 // ==================== INITIALISATION ====================
 document.addEventListener("DOMContentLoaded", async () => {
-  // Pré-remplir le prénom sauvegardé
-  if (clientState.playerName) {
-    document.getElementById("join-player-name").value = clientState.playerName;
-    document.getElementById("create-player-name").value = clientState.playerName;
-  }
+  document.getElementById("menu-my-name").value = appState.playerName;
+  document.getElementById("menu-my-avatar-img").src = appState.playerPhoto;
 
-  // Si l'URL contient ?room=ABCD (via QR Code ou lien partagé)
-  const params = new URLSearchParams(window.location.search);
-  const urlRoom = params.get("room");
-  if (urlRoom) {
-    document.getElementById("join-room-code").value = urlRoom.toUpperCase();
-    document.getElementById("join-player-name").focus();
-  }
+  renderMenuAvatarGallery();
+  renderCategoriesEverywhere();
 
-  // Récupérer l'adresse IP locale Wi-Fi du serveur pour générer un QR code accessible par les téléphones
   try {
     const res = await fetch("/api/server-info");
     if (res.ok) {
       const info = await res.json();
       if (info.suggestedUrl && window.location.hostname === "localhost") {
-        clientState.serverBaseUrl = info.suggestedUrl;
+        appState.serverBaseUrl = info.suggestedUrl;
       }
     }
   } catch (e) {}
 
-  bindHomeEvents();
+  bindHeaderAndMenuEvents();
   bindLobbyEvents();
   bindTeamsEvents();
   bindGameEvents();
   bindSocketEvents();
+
+  // Si l'URL contient ?room=ABCD, ouvrir directement l'écran Online
+  const params = new URLSearchParams(window.location.search);
+  const urlRoom = params.get("room");
+  if (urlRoom) {
+    appState.mode = "ONLINE";
+    document.getElementById("join-room-code").value = urlRoom.toUpperCase();
+    showScreen("screen-online-auth");
+  }
 });
 
 function showScreen(screenId) {
   document.querySelectorAll(".screen").forEach((s) => s.classList.remove("active"));
   document.getElementById(screenId).classList.add("active");
 
-  const leaveBtn = document.getElementById("btn-leave-room");
+  const backMenuBtn = document.getElementById("btn-back-main-menu");
   const roomPill = document.getElementById("room-code-header-pill");
-  if (screenId === "screen-home") {
-    leaveBtn.classList.add("hidden");
+  if (screenId === "screen-main-menu") {
+    backMenuBtn.classList.add("hidden");
     roomPill.classList.add("hidden");
   } else {
-    leaveBtn.classList.remove("hidden");
-    roomPill.classList.remove("hidden");
+    backMenuBtn.classList.remove("hidden");
+    if (appState.mode === "ONLINE" && appState.room) {
+      roomPill.classList.remove("hidden");
+    } else {
+      roomPill.classList.add("hidden");
+    }
   }
 }
 
-// ==================== ÉVÉNEMENTS ACCUEIL ====================
-function bindHomeEvents() {
-  // Bouton d'installation de l'application sur iOS / Android
+// ==================== GALERIE PHOTOS & UPLOAD CAMÉRA ====================
+function renderMenuAvatarGallery() {
+  const container = document.getElementById("menu-avatar-gallery");
+  container.innerHTML = "";
+  PHOTO_SEEDS.forEach((seed) => {
+    const url = getAvatarUrl(seed);
+    const img = document.createElement("img");
+    img.src = url;
+    img.className = `avatar-choice-item ${appState.playerPhoto === url ? "selected" : ""}`;
+    img.addEventListener("click", () => {
+      appState.playerPhoto = url;
+      localStorage.setItem(PLAYER_PHOTO_KEY, url);
+      document.getElementById("menu-my-avatar-img").src = url;
+      renderMenuAvatarGallery();
+    });
+    container.appendChild(img);
+  });
+}
+
+function readImageFileAsDataUrl(file, callback) {
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    const img = new Image();
+    img.onload = () => {
+      // Redimensionner en carré 160x160 pour être léger en mémoire et sur Socket.IO
+      const canvas = document.createElement("canvas");
+      canvas.width = 160;
+      canvas.height = 160;
+      const ctx = canvas.getContext("2d");
+      const minSide = Math.min(img.width, img.height);
+      const sx = (img.width - minSide) / 2;
+      const sy = (img.height - minSide) / 2;
+      ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, 160, 160);
+      callback(canvas.toDataURL("image/jpeg", 0.82));
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+// ==================== CATÉGORIES DE MOTS ====================
+function renderCategoriesEverywhere() {
+  const countEl = document.getElementById("menu-cat-count");
+  if (countEl) {
+    countEl.textContent = `${appState.selectedCategories.length}/${ALL_CATEGORIES.length}`;
+  }
+
+  ["menu-categories-container", "lobby-categories-container"].forEach((containerId) => {
+    const container = document.getElementById(containerId);
+    if (!container) return;
+    container.innerHTML = "";
+    ALL_CATEGORIES.forEach((cat) => {
+      const isSelected = appState.selectedCategories.includes(cat);
+      const chip = document.createElement("div");
+      chip.className = `cat-select-chip ${isSelected ? "active" : ""}`;
+      chip.textContent = `${isSelected ? "✅" : "⬜"} ${cat}`;
+      chip.addEventListener("click", () => {
+        if (isSelected) {
+          if (appState.selectedCategories.length <= 1) {
+            alert("Gardez au moins une catégorie sélectionnée !");
+            return;
+          }
+          appState.selectedCategories = appState.selectedCategories.filter((c) => c !== cat);
+        } else {
+          appState.selectedCategories.push(cat);
+        }
+        renderCategoriesEverywhere();
+        if (appState.mode === "ONLINE") emitOnlineSettings();
+      });
+      container.appendChild(chip);
+    });
+  });
+}
+
+// ==================== ÉVÉNEMENTS MENU PRINCIPAL & HEADER ====================
+function bindHeaderAndMenuEvents() {
+  const goMainMenu = () => {
+    stopOfflineTimer();
+    showScreen("screen-main-menu");
+  };
+
+  document.getElementById("btn-brand-home").addEventListener("click", goMainMenu);
+  document.getElementById("btn-back-main-menu").addEventListener("click", goMainMenu);
+
+  document.getElementById("btn-sound-toggle").addEventListener("click", () => {
+    appState.soundEnabled = !appState.soundEnabled;
+    document.getElementById("btn-sound-toggle").textContent = appState.soundEnabled ? "🔊" : "🔇";
+  });
+
+  // Sauvegarder le nom du profil
+  document.getElementById("menu-my-name").addEventListener("input", (e) => {
+    appState.playerName = e.target.value.trim() || "Joueur";
+    localStorage.setItem(PLAYER_NAME_KEY, appState.playerName);
+  });
+
+  // Upload d'une vraie photo pour mon profil
+  document.getElementById("input-upload-my-photo").addEventListener("change", (e) => {
+    const file = e.target.files?.[0];
+    readImageFileAsDataUrl(file, (dataUrl) => {
+      appState.playerPhoto = dataUrl;
+      localStorage.setItem(PLAYER_PHOTO_KEY, dataUrl);
+      document.getElementById("menu-my-avatar-img").src = dataUrl;
+      renderMenuAvatarGallery();
+    });
+  });
+
+  // Tout cocher / réduire les catégories
+  document.getElementById("btn-toggle-all-cats").addEventListener("click", () => {
+    if (appState.selectedCategories.length === ALL_CATEGORIES.length) {
+      appState.selectedCategories = [ALL_CATEGORIES[0]];
+    } else {
+      appState.selectedCategories = [...ALL_CATEGORIES];
+    }
+    renderCategoriesEverywhere();
+  });
+
+  // CHOIX MODE 1 : OFFLINE (1 SEUL TÉLÉPHONE)
+  document.getElementById("card-choose-offline").addEventListener("click", () => {
+    appState.mode = "OFFLINE";
+    // Mettre à jour le 1er joueur avec le profil choisi au menu principal
+    if (appState.offlinePlayers.length > 0) {
+      appState.offlinePlayers[0].name = appState.playerName;
+      appState.offlinePlayers[0].photo = appState.playerPhoto;
+    }
+    renderOfflineLobby();
+    showScreen("screen-lobby");
+  });
+
+  // CHOIX MODE 2 : ONLINE (MULTI-TÉLÉPHONES)
+  document.getElementById("card-choose-online").addEventListener("click", () => {
+    appState.mode = "ONLINE";
+    showScreen("screen-online-auth");
+  });
+
+  // Créer une salle Online
+  document.getElementById("btn-create-online-room").addEventListener("click", () => {
+    if (!socket || !socket.connected) {
+      alert("Le serveur Backend n'est pas connecté. Vérifiez l'adresse avec le bouton 🌐 ou utilisez le Mode Offline (1 seul téléphone) !");
+      return;
+    }
+    socket.emit("create_room", {
+      playerName: appState.playerName,
+      playerId: appState.playerId,
+      playerPhoto: appState.playerPhoto,
+      settings: {
+        divisionMode: appState.divisionMode,
+        numTeams: appState.numTeams,
+        playersPerTeam: appState.playersPerTeam,
+        mainTimerSec: appState.mainTimerSec,
+        stealTimerSec: appState.stealTimerSec,
+        winningScore: appState.winningScore,
+        categories: appState.selectedCategories
+      }
+    });
+  });
+
+  // Rejoindre une salle Online
+  document.getElementById("form-join-room").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const code = document.getElementById("join-room-code").value.trim().toUpperCase();
+    if (!code) return;
+    if (!socket || !socket.connected) {
+      alert("Serveur Backend non connecté. Cliquez sur 🌐 en haut pour vérifier l'adresse IP.");
+      return;
+    }
+    socket.emit(
+      "join_room",
+      {
+        roomCode: code,
+        playerName: appState.playerName,
+        playerId: appState.playerId,
+        playerPhoto: appState.playerPhoto
+      },
+      (res) => {
+        if (!res || !res.ok) {
+          alert(res?.error || "Salle introuvable.");
+        }
+      }
+    );
+  });
+
+  // Bouton d'installation PWA
   const btnInstall = document.getElementById("btn-install-pwa");
   if (btnInstall) {
     btnInstall.addEventListener("click", async () => {
@@ -149,235 +369,591 @@ function bindHomeEvents() {
         await deferredInstallPrompt.userChoice;
         deferredInstallPrompt = null;
         btnInstall.classList.add("hidden");
-      } else {
-        alert("📱 Pour installer sur iPhone (iOS) : appuyez sur le bouton 'Partager' de Safari puis 'Sur l'écran d'accueil'.\n📱 Sur Android : menu Chrome (⋮) puis 'Installer l'application'.");
       }
     });
   }
 
-  // Configuration de l'URL du serveur Backend (pour l'application compilée iOS / Android)
-  const btnServerConfig = document.getElementById("btn-server-config");
-  if (btnServerConfig) {
-    btnServerConfig.addEventListener("click", () => {
-      const current = localStorage.getItem(SERVER_URL_KEY) || clientState.serverBaseUrl;
-      const input = prompt(
-        "🌐 Adresse du serveur Backend KalimaPlay (ex: http://192.168.1.15:3000 ou votre URL cloud) :",
-        current
-      );
-      if (input !== null) {
-        const cleaned = input.trim().replace(/\/$/, "");
-        if (cleaned) {
-          localStorage.setItem(SERVER_URL_KEY, cleaned);
-          clientState.serverBaseUrl = cleaned;
-          connectSocket(cleaned);
-          bindSocketEvents();
-          alert("✅ Connecté au serveur : " + cleaned);
-        } else {
-          localStorage.removeItem(SERVER_URL_KEY);
-          window.location.reload();
-        }
+  // Configuration de l'URL du serveur Backend
+  document.getElementById("btn-server-config").addEventListener("click", () => {
+    const current = localStorage.getItem(SERVER_URL_KEY) || appState.serverBaseUrl;
+    const input = prompt("🌐 Adresse du serveur Backend KalimaPlay (ex: http://192.168.11.107:3000) :", current);
+    if (input !== null) {
+      const cleaned = input.trim().replace(/\/$/, "");
+      if (cleaned) {
+        localStorage.setItem(SERVER_URL_KEY, cleaned);
+        appState.serverBaseUrl = cleaned;
+        connectSocket(cleaned);
+        bindSocketEvents();
+        alert("✅ Connecté à : " + cleaned);
       }
-    });
-  }
-
-  document.getElementById("btn-sound-toggle").addEventListener("click", () => {
-    clientState.soundEnabled = !clientState.soundEnabled;
-    document.getElementById("btn-sound-toggle").textContent = clientState.soundEnabled ? "🔊" : "🔇";
-  });
-
-  document.getElementById("btn-leave-room").addEventListener("click", () => {
-    window.location.href = window.location.pathname;
-  });
-
-  // Créer une salle Multi-Mobile
-  document.getElementById("form-create-room").addEventListener("submit", (e) => {
-    e.preventDefault();
-    const name = document.getElementById("create-player-name").value.trim();
-    if (!name) return;
-    localStorage.setItem(PLAYER_NAME_KEY, name);
-    clientState.playerName = name;
-
-    if (!socket || !socket.connected) {
-      alert("Serveur temps réel non détecté. Lancement en mode local !");
-      startLocalModeWithHost(name);
-      return;
-    }
-
-    socket.emit(
-      "create_room",
-      {
-        playerName: name,
-        playerId: clientState.playerId
-      },
-      (res) => {
-        if (res && res.ok) {
-          clientState.roomCode = res.roomCode;
-        }
-      }
-    );
-  });
-
-  // Rejoindre une salle depuis son téléphone
-  document.getElementById("form-join-room").addEventListener("submit", (e) => {
-    e.preventDefault();
-    const name = document.getElementById("join-player-name").value.trim();
-    const code = document.getElementById("join-room-code").value.trim().toUpperCase();
-    if (!name || !code) return;
-
-    localStorage.setItem(PLAYER_NAME_KEY, name);
-    clientState.playerName = name;
-
-    if (!socket || !socket.connected) {
-      alert("Impossible de rejoindre : le serveur Node.js n'est pas connecté.");
-      return;
-    }
-
-    socket.emit(
-      "join_room",
-      {
-        roomCode: code,
-        playerName: name,
-        playerId: clientState.playerId
-      },
-      (res) => {
-        if (!res || !res.ok) {
-          alert(res?.error || "Salle introuvable.");
-        } else {
-          clientState.roomCode = res.roomCode;
-        }
-      }
-    );
-  });
-
-  // Mode 1 seul téléphone (Hôte crée une salle et ajoute directement tous les prénoms dessus)
-  document.getElementById("btn-go-local-mode").addEventListener("click", () => {
-    const hostName = document.getElementById("create-player-name").value.trim() || "Joueur 1";
-    if (socket && socket.connected) {
-      socket.emit("create_room", { playerName: hostName, playerId: clientState.playerId }, (res) => {
-        if (res && res.ok) {
-          ["Joueur 2", "Joueur 3", "Joueur 4"].forEach((g) => {
-            socket.emit("add_guest_player", { name: g });
-          });
-        }
-      });
-    } else {
-      startLocalModeWithHost(hostName);
     }
   });
 }
 
-// ==================== ÉVÉNEMENTS LOBBY ====================
+// ==================== ÉVÉNEMENTS SALON (OFFLINE & ONLINE) ====================
 function bindLobbyEvents() {
-  // Copier le lien d'invitation pour WhatsApp / SMS
+  // Changer d'avatar pour le nouveau joueur à ajouter
+  document.getElementById("btn-cycle-new-avatar").addEventListener("click", () => {
+    appState.newPlayerCustomPhoto = null;
+    appState.newPlayerAvatarIdx = (appState.newPlayerAvatarIdx + 1) % PHOTO_SEEDS.length;
+    document.getElementById("new-player-photo-preview").src = getAvatarUrl(PHOTO_SEEDS[appState.newPlayerAvatarIdx]);
+  });
+
+  // Upload d'une photo depuis le téléphone pour un joueur ajouté
+  document.getElementById("input-upload-player-photo").addEventListener("change", (e) => {
+    const file = e.target.files?.[0];
+    readImageFileAsDataUrl(file, (dataUrl) => {
+      appState.newPlayerCustomPhoto = dataUrl;
+      document.getElementById("new-player-photo-preview").src = dataUrl;
+    });
+  });
+
+  // Générer N personnes avec leurs photos (Mode Offline)
+  document.getElementById("btn-generate-by-count").addEventListener("click", () => {
+    const count = parseInt(document.getElementById("input-quick-count").value, 10);
+    if (isNaN(count) || count < 2) {
+      alert("Entrez au moins 2 personnes.");
+      return;
+    }
+    appState.offlinePlayers = [];
+    for (let i = 1; i <= count; i++) {
+      const seed = PHOTO_SEEDS[(i - 1) % PHOTO_SEEDS.length] + "_" + i;
+      appState.offlinePlayers.push({
+        id: "p_" + i + "_" + Date.now(),
+        name: i === 1 ? appState.playerName : `Personne ${i}`,
+        photo: i === 1 ? appState.playerPhoto : getAvatarUrl(seed)
+      });
+    }
+    renderOfflineLobby();
+  });
+
+  // Ajouter un joueur avec son nom et sa photo
+  document.getElementById("form-add-player-photo").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const input = document.getElementById("input-new-player-name");
+    const name = input.value.trim();
+    if (!name) return;
+
+    const photoUrl =
+      appState.newPlayerCustomPhoto ||
+      getAvatarUrl(PHOTO_SEEDS[appState.newPlayerAvatarIdx % PHOTO_SEEDS.length] + "_" + name);
+
+    if (appState.mode === "OFFLINE") {
+      appState.offlinePlayers.push({
+        id: "p_" + Date.now(),
+        name,
+        photo: photoUrl
+      });
+      renderOfflineLobby();
+    } else if (socket) {
+      socket.emit("add_guest_player", { name, photo: photoUrl });
+    }
+
+    input.value = "";
+    appState.newPlayerCustomPhoto = null;
+    appState.newPlayerAvatarIdx = (appState.newPlayerAvatarIdx + 1) % PHOTO_SEEDS.length;
+    document.getElementById("new-player-photo-preview").src = getAvatarUrl(PHOTO_SEEDS[appState.newPlayerAvatarIdx]);
+  });
+
+  // Copier le lien d'invitation (Online)
   document.getElementById("btn-copy-link").addEventListener("click", () => {
     const url = document.getElementById("lobby-join-url").textContent;
     navigator.clipboard?.writeText(url);
     const btn = document.getElementById("btn-copy-link");
-    btn.textContent = "✅ Lien copié !";
-    setTimeout(() => (btn.textContent = "📋 Copier le lien d'invitation"), 2000);
+    btn.textContent = "✅ Copié !";
+    setTimeout(() => (btn.textContent = "📋 Copier le lien"), 2000);
   });
 
-  // Ajouter un invité sans téléphone
-  document.getElementById("form-add-guest").addEventListener("submit", (e) => {
-    e.preventDefault();
-    const input = document.getElementById("input-guest-name");
-    const name = input.value.trim();
-    if (!name) return;
-    socket.emit("add_guest_player", { name });
-    input.value = "";
-  });
-
-  // Choix du mode de division
+  // Mode de division
   document.querySelectorAll(".seg-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
       document.querySelectorAll(".seg-btn").forEach((b) => b.classList.remove("active"));
       btn.classList.add("active");
-      const mode = btn.dataset.mode;
-      if (mode === "numTeams") {
+      appState.divisionMode = btn.dataset.mode;
+      if (appState.divisionMode === "numTeams") {
         document.getElementById("group-num-teams").classList.remove("hidden");
         document.getElementById("group-players-per-team").classList.add("hidden");
       } else {
         document.getElementById("group-num-teams").classList.add("hidden");
         document.getElementById("group-players-per-team").classList.remove("hidden");
       }
-      emitHostSettings();
+      if (appState.mode === "ONLINE") emitOnlineSettings();
     });
   });
 
-  // Boutons + / -
+  // Steppers + / -
   document.querySelectorAll(".stepper-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
       const targetId = btn.dataset.target;
       const step = parseInt(btn.dataset.step, 10);
       const input = document.getElementById(targetId);
-      const min = parseInt(input.min, 10);
-      const max = parseInt(input.max, 10);
       const val = parseInt(input.value, 10) + step;
-      if (val >= min && val <= max) {
+      if (val >= parseInt(input.min, 10) && val <= parseInt(input.max, 10)) {
         input.value = val;
-        emitHostSettings();
+        if (appState.mode === "ONLINE") emitOnlineSettings();
       }
     });
   });
 
-  ["input-main-timer", "input-steal-timer", "input-winning-score"].forEach((id) => {
-    document.getElementById(id).addEventListener("change", emitHostSettings);
-  });
-
-  // Diviser en Teams
+  // Bouton Diviser en Teams
   document.getElementById("btn-host-divide-teams").addEventListener("click", () => {
-    if (clientState.room && clientState.room.players.length < 2) {
-      alert("Il faut au moins 2 personnes connectées (ou ajoutées) pour former des Teams !");
-      return;
+    readSettingsFromInputs();
+    if (appState.mode === "OFFLINE") {
+      if (appState.offlinePlayers.length < 2) {
+        alert("Ajoutez au moins 2 personnes !");
+        return;
+      }
+      divideOfflinePlayersIntoTeams();
+      renderOfflineTeamsPreview();
+      showScreen("screen-teams");
+    } else {
+      if (appState.room && appState.room.players.length < 2) {
+        alert("Il faut au moins 2 personnes pour former des Teams !");
+        return;
+      }
+      emitOnlineSettings();
+      socket.emit("generate_teams");
     }
-    emitHostSettings();
-    socket.emit("generate_teams");
   });
 }
 
-function emitHostSettings() {
-  if (!socket || !clientState.room || !clientState.room.isHost) return;
+function readSettingsFromInputs() {
   const activeModeBtn = document.querySelector(".seg-btn.active");
+  appState.divisionMode = activeModeBtn ? activeModeBtn.dataset.mode : "numTeams";
+  appState.numTeams = parseInt(document.getElementById("input-num-teams").value, 10) || 2;
+  appState.playersPerTeam = parseInt(document.getElementById("input-players-per-team").value, 10) || 2;
+  appState.mainTimerSec = Math.max(10, parseInt(document.getElementById("input-main-timer").value, 10) || 60);
+  appState.stealTimerSec = Math.max(5, parseInt(document.getElementById("input-steal-timer").value, 10) || 20);
+  appState.winningScore = Math.max(1, parseInt(document.getElementById("input-winning-score").value, 10) || 10);
+}
+
+function emitOnlineSettings() {
+  if (!socket || appState.mode !== "ONLINE" || !appState.room?.isHost) return;
+  readSettingsFromInputs();
   socket.emit("update_settings", {
-    divisionMode: activeModeBtn ? activeModeBtn.dataset.mode : "numTeams",
-    numTeams: parseInt(document.getElementById("input-num-teams").value, 10) || 2,
-    playersPerTeam: parseInt(document.getElementById("input-players-per-team").value, 10) || 2,
-    mainTimerSec: parseInt(document.getElementById("input-main-timer").value, 10) || 60,
-    stealTimerSec: parseInt(document.getElementById("input-steal-timer").value, 10) || 20,
-    winningScore: parseInt(document.getElementById("input-winning-score").value, 10) || 10
+    divisionMode: appState.divisionMode,
+    numTeams: appState.numTeams,
+    playersPerTeam: appState.playersPerTeam,
+    mainTimerSec: appState.mainTimerSec,
+    stealTimerSec: appState.stealTimerSec,
+    winningScore: appState.winningScore,
+    categories: appState.selectedCategories
   });
 }
 
-// ==================== ÉVÉNEMENTS ÉQUIPES & JEU ====================
+// ==================== LOGIQUE MODE OFFLINE (1 SEUL TÉLÉPHONE) ====================
+function renderOfflineLobby() {
+  document.getElementById("online-invite-banner").classList.add("hidden");
+  document.getElementById("offline-quick-count-box").classList.remove("hidden");
+  document.getElementById("host-settings-panel").classList.remove("hidden");
+  document.getElementById("guest-waiting-msg").classList.add("hidden");
+  document.getElementById("lobby-mode-pill").textContent = "📱 Mode Offline (1 Téléphone)";
+  document.getElementById("lobby-player-count").textContent = appState.offlinePlayers.length;
+
+  const list = document.getElementById("lobby-players-list");
+  list.innerHTML = "";
+  appState.offlinePlayers.forEach((p, idx) => {
+    const card = document.createElement("div");
+    card.className = "player-photo-card";
+    card.innerHTML = `
+      <img src="${p.photo}" alt="${escapeHtml(p.name)}" class="avatar-sm" />
+      <span>${escapeHtml(p.name)}</span>
+      <button type="button" style="background:none;color:#fda4af;font-size:1.1rem">×</button>
+    `;
+    card.querySelector("button").addEventListener("click", () => {
+      appState.offlinePlayers.splice(idx, 1);
+      renderOfflineLobby();
+    });
+    list.appendChild(card);
+  });
+}
+
+function divideOfflinePlayersIntoTeams() {
+  const shuffled = [...appState.offlinePlayers];
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
+
+  let teamCount = 2;
+  if (appState.divisionMode === "numTeams") {
+    teamCount = Math.max(2, Math.min(appState.numTeams, shuffled.length));
+  } else {
+    teamCount = Math.max(2, Math.ceil(shuffled.length / Math.max(1, appState.playersPerTeam)));
+  }
+
+  appState.offlineTeams = Array.from({ length: teamCount }, (_, i) => ({
+    id: i + 1,
+    name: `Team ${i + 1}`,
+    color: TEAM_COLORS[i % TEAM_COLORS.length],
+    members: [],
+    score: 0,
+    explainerIdx: 0
+  }));
+
+  shuffled.forEach((p, idx) => {
+    appState.offlineTeams[idx % teamCount].members.push(p);
+  });
+}
+
+function renderOfflineTeamsPreview() {
+  document.getElementById("my-team-highlight-banner").textContent =
+    "📱 Mode 1 Seul Téléphone : Voici les équipes formées avec leurs photos !";
+  document.getElementById("host-teams-actions").classList.remove("hidden");
+
+  const grid = document.getElementById("teams-preview-grid");
+  grid.innerHTML = "";
+
+  appState.offlineTeams.forEach((team) => {
+    const card = document.createElement("div");
+    card.className = "team-card";
+    card.style.borderTop = `5px solid ${team.color}`;
+
+    const membersHtml = team.members
+      .map(
+        (m, idx) => `
+        <li class="team-member-item">
+          <div style="display:flex;align-items:center;gap:10px">
+            <img src="${m.photo}" alt="" class="avatar-sm" />
+            <span>${idx + 1}. ${escapeHtml(m.name)}</span>
+          </div>
+        </li>
+      `
+      )
+      .join("");
+
+    card.innerHTML = `
+      <div class="team-card-header">
+        <input type="text" class="team-name-input" value="${escapeHtml(team.name)}" />
+        <span class="category-pill" style="background:${team.color}33; border-color:${team.color}; color:#fff;">
+          ${team.members.length} pers.
+        </span>
+      </div>
+      <ul class="team-member-list">${membersHtml}</ul>
+    `;
+
+    card.querySelector(".team-name-input").addEventListener("input", (e) => {
+      team.name = e.target.value.trim() || `Team ${team.id}`;
+    });
+
+    grid.appendChild(card);
+  });
+}
+
+function drawOfflineWord() {
+  const pool = WORD_DATABASE.filter((w) => appState.selectedCategories.includes(w.category));
+  const effectivePool = pool.length > 0 ? pool : WORD_DATABASE;
+  let available = effectivePool.filter((w) => !appState.offlineUsedWordIds.has(w.id));
+  if (available.length === 0) {
+    appState.offlineUsedWordIds.clear();
+    available = effectivePool;
+  }
+  const picked = available[Math.floor(Math.random() * available.length)];
+  appState.offlineUsedWordIds.add(picked.id);
+  appState.offlineWord = picked;
+  appState.offlineWordHidden = false;
+  return picked;
+}
+
+function stopOfflineTimer() {
+  if (appState.offlineTimerInterval) {
+    clearInterval(appState.offlineTimerInterval);
+    appState.offlineTimerInterval = null;
+  }
+}
+
+function startOfflineCountdown(seconds, onExpire) {
+  stopOfflineTimer();
+  appState.offlineTotalPhaseSec = seconds;
+  appState.offlineRemainingSec = seconds;
+  updateTimerDisplay(seconds, seconds);
+
+  appState.offlineTimerInterval = setInterval(() => {
+    appState.offlineRemainingSec--;
+    updateTimerDisplay(appState.offlineRemainingSec, appState.offlineTotalPhaseSec);
+    if (appState.offlineRemainingSec <= 5 && appState.offlineRemainingSec > 0) {
+      playSoundTick();
+    }
+    if (appState.offlineRemainingSec <= 0) {
+      stopOfflineTimer();
+      playSoundAlert();
+      onExpire();
+    }
+  }, 1000);
+}
+
+function prepareOfflineTurn() {
+  stopOfflineTimer();
+  appState.offlineStatus = "ready";
+  renderOfflineGameScreen();
+}
+
+function startOfflinePlaying() {
+  drawOfflineWord();
+  appState.offlineStatus = "playing";
+  renderOfflineGameScreen();
+  startOfflineCountdown(appState.mainTimerSec, () => {
+    triggerOfflineSteal();
+  });
+}
+
+function triggerOfflineSteal() {
+  stopOfflineTimer();
+  playSoundAlert();
+  appState.offlineStatus = "steal";
+  renderOfflineGameScreen();
+  startOfflineCountdown(appState.stealTimerSec, () => {
+    finishOfflineRound(null, false, "⏰ Le délai de l'autre Team est écoulé ! Aucun point.");
+  });
+}
+
+function finishOfflineRound(winningTeam, wasStolen, customReason) {
+  stopOfflineTimer();
+  if (winningTeam) {
+    playSoundSuccess();
+    winningTeam.score += 1;
+  }
+
+  const activeTeam = appState.offlineTeams[appState.offlineTeamIdx];
+  if (activeTeam && activeTeam.members.length > 0) {
+    activeTeam.explainerIdx = (activeTeam.explainerIdx + 1) % activeTeam.members.length;
+  }
+  appState.offlineTeamIdx = (appState.offlineTeamIdx + 1) % appState.offlineTeams.length;
+
+  if (winningTeam && winningTeam.score >= appState.winningScore) {
+    appState.offlineStatus = "victory";
+    renderOfflineVictory();
+    showScreen("screen-victory");
+    return;
+  }
+
+  appState.offlineLastResult = winningTeam
+    ? {
+        icon: wasStolen ? "⚡🎯" : "🎉",
+        title: wasStolen ? `Point volé par ${winningTeam.name} ! (+1 pt)` : `Bravo ${winningTeam.name} ! (+1 pt)`,
+        description: wasStolen
+          ? `${winningTeam.name} a trouvé le mot pendant le délai bonus !`
+          : `Le groupe a deviné le mot dans le temps imparti !`
+      }
+    : {
+        icon: "😅",
+        title: "Aucun point ce tour-ci",
+        description: customReason || "Personne n'a trouvé le mot."
+      };
+
+  appState.offlineStatus = "round_result";
+  renderOfflineGameScreen();
+}
+
+function renderOfflineGameScreen() {
+  const activeTeam = appState.offlineTeams[appState.offlineTeamIdx];
+  const explainer =
+    activeTeam && activeTeam.members.length > 0
+      ? activeTeam.members[activeTeam.explainerIdx % activeTeam.members.length]
+      : { name: "Joueur", photo: getAvatarUrl("Joueur") };
+
+  // Scoreboard
+  const bar = document.getElementById("scoreboard-bar");
+  bar.innerHTML = "";
+  appState.offlineTeams.forEach((team, idx) => {
+    let extraClass = "";
+    if (appState.offlineStatus === "playing" && idx === appState.offlineTeamIdx) extraClass = "active-turn";
+    if (appState.offlineStatus === "steal" && idx !== appState.offlineTeamIdx) extraClass = "steal-turn";
+    const pill = document.createElement("div");
+    pill.className = `score-pill ${extraClass}`;
+    pill.style.borderLeft = `6px solid ${team.color}`;
+    pill.innerHTML = `
+      <div class="score-team-info">
+        <span class="score-team-name">${escapeHtml(team.name)}</span>
+        <span class="score-team-sub">${team.members.map((m) => escapeHtml(m.name)).join(", ")}</span>
+      </div>
+      <div class="score-points">${team.score} <small style="font-size:0.75rem;color:#94a3b8">/ ${appState.winningScore}</small></div>
+    `;
+    bar.appendChild(pill);
+  });
+
+  document.getElementById("my-phone-identity").innerHTML = `
+    <span>📱 <strong>Mode Offline (1 Seul Téléphone)</strong></span>
+    <span style="color:#6ee7b7;font-weight:700">Passez le téléphone à l'explicateur du tour !</span>
+  `;
+
+  document.querySelectorAll(".game-state").forEach((el) => el.classList.remove("active"));
+
+  if (appState.offlineStatus === "ready") {
+    document.getElementById("state-ready").classList.add("active");
+    document.getElementById("ready-team-badge").textContent = `Tour de : ${activeTeam.name}`;
+    document.getElementById("ready-explainer-photo").src = explainer.photo;
+    document.getElementById("ready-explainer-name").textContent = explainer.name;
+    document.getElementById("ready-role-instruction").textContent =
+      `Passez le téléphone à ${explainer.name} ! Il/elle va voir le mot en Arabe, Français et Anglais et devra l'expliquer à son groupe sans le dire.`;
+    document.getElementById("ready-explainer-actions").classList.remove("hidden");
+    document.getElementById("ready-waiting-notice").classList.add("hidden");
+  } else if (appState.offlineStatus === "playing" || appState.offlineStatus === "steal") {
+    document.getElementById("state-playing").classList.add("active");
+    document.getElementById("playing-explainer-photo").src = explainer.photo;
+
+    const banner = document.getElementById("phase-banner");
+    if (appState.offlineStatus === "playing") {
+      banner.className = "phase-banner normal-phase";
+      document.getElementById("phase-title").textContent = `🎤 ${activeTeam.name} essaie de deviner !`;
+      document.getElementById("phase-subtitle").textContent = `Expliqué par : ${explainer.name}`;
+    } else {
+      banner.className = "phase-banner steal-phase";
+      document.getElementById("phase-title").textContent = `⚡ DÉLAI BONUS POUR L'AUTRE TEAM !`;
+      document.getElementById("phase-subtitle").textContent = `${appState.stealTimerSec}s pour deviner et voler +1 point !`;
+    }
+
+    document.getElementById("view-explainer-phone").classList.remove("hidden");
+    document.getElementById("view-guesser-phone").classList.add("hidden");
+    document.getElementById("view-spectator-phone").classList.add("hidden");
+    document.getElementById("live-guesses-container").classList.add("hidden");
+
+    if (appState.offlineWord) {
+      document.getElementById("word-category").textContent = appState.offlineWord.category;
+      document.getElementById("word-ar").textContent = appState.offlineWord.ar;
+      document.getElementById("word-fr").textContent = appState.offlineWord.fr;
+      document.getElementById("word-en").textContent = appState.offlineWord.en;
+    }
+
+    if (appState.offlineStatus === "playing") {
+      document.getElementById("explainer-normal-controls").classList.remove("hidden");
+      document.getElementById("explainer-steal-controls").classList.add("hidden");
+    } else {
+      document.getElementById("explainer-normal-controls").classList.add("hidden");
+      document.getElementById("explainer-steal-controls").classList.remove("hidden");
+      const container = document.getElementById("explainer-steal-buttons");
+      container.innerHTML = "";
+      appState.offlineTeams
+        .filter((_, idx) => idx !== appState.offlineTeamIdx)
+        .forEach((oTeam) => {
+          const btn = document.createElement("button");
+          btn.className = "success-btn";
+          btn.textContent = `✅ ${oTeam.name} a deviné juste ! (+1 pt)`;
+          btn.addEventListener("click", () => finishOfflineRound(oTeam, true));
+          container.appendChild(btn);
+        });
+    }
+  } else if (appState.offlineStatus === "round_result") {
+    document.getElementById("state-round-result").classList.add("active");
+    const res = appState.offlineLastResult || {};
+    document.getElementById("round-result-icon").textContent = res.icon || "🎉";
+    document.getElementById("round-result-title").textContent = res.title || "";
+    document.getElementById("round-result-desc").textContent = res.description || "";
+    if (appState.offlineWord) {
+      document.getElementById("recap-ar").textContent = `العربية : ${appState.offlineWord.ar}`;
+      document.getElementById("recap-fr").textContent = `FR : ${appState.offlineWord.fr}`;
+      document.getElementById("recap-en").textContent = `EN : ${appState.offlineWord.en}`;
+    }
+  }
+}
+
+function renderOfflineVictory() {
+  const sorted = [...appState.offlineTeams].sort((a, b) => b.score - a.score);
+  const winner = sorted[0];
+  if (winner) {
+    document.getElementById("victory-team-name").textContent = `🏆 ${winner.name} remporte la partie !`;
+    document.getElementById("victory-members").textContent = `Membres : ${winner.members.map((m) => m.name).join(" • ")}`;
+    document.getElementById("victory-members-photos").innerHTML = winner.members
+      .map((m) => `<img src="${m.photo}" alt="" class="avatar-md" />`)
+      .join("");
+  }
+  const lb = document.getElementById("final-leaderboard");
+  lb.innerHTML = sorted
+    .map(
+      (t, i) => `
+      <div class="leaderboard-row" style="border-left: 5px solid ${t.color}">
+        <div>
+          <strong>#${i + 1} ${escapeHtml(t.name)}</strong>
+          <div style="font-size:0.82rem;color:#94a3b8">${t.members.map((m) => escapeHtml(m.name)).join(", ")}</div>
+        </div>
+        <div style="font-size:1.3rem;font-weight:900">${t.score} pts</div>
+      </div>
+    `
+    )
+    .join("");
+}
+
+// ==================== ÉVÉNEMENTS ÉQUIPES & JEU (OFFLINE + ONLINE) ====================
 function bindTeamsEvents() {
   document.getElementById("btn-back-lobby").addEventListener("click", () => {
-    socket.emit("back_to_lobby");
+    if (appState.mode === "OFFLINE") {
+      showScreen("screen-lobby");
+    } else {
+      socket.emit("back_to_lobby");
+    }
   });
 
   document.getElementById("btn-reshuffle-teams").addEventListener("click", () => {
-    socket.emit("generate_teams");
+    if (appState.mode === "OFFLINE") {
+      divideOfflinePlayersIntoTeams();
+      renderOfflineTeamsPreview();
+    } else {
+      socket.emit("generate_teams");
+    }
   });
 
   document.getElementById("btn-start-match").addEventListener("click", () => {
-    socket.emit("start_match");
+    if (appState.mode === "OFFLINE") {
+      appState.offlineTeams.forEach((t) => {
+        t.score = 0;
+        t.explainerIdx = 0;
+      });
+      appState.offlineTeamIdx = 0;
+      showScreen("screen-game");
+      prepareOfflineTurn();
+    } else {
+      socket.emit("start_match");
+    }
   });
 }
 
 function bindGameEvents() {
   document.getElementById("btn-start-turn").addEventListener("click", () => {
-    socket.emit("start_turn");
+    if (appState.mode === "OFFLINE") {
+      startOfflinePlaying();
+    } else {
+      socket.emit("start_turn");
+    }
+  });
+
+  document.getElementById("btn-toggle-hide-word").addEventListener("click", () => {
+    const wordBox = document.getElementById("trilingual-word-box");
+    const hiddenBox = document.getElementById("word-hidden-box");
+    const btn = document.getElementById("btn-toggle-hide-word");
+    if (wordBox.classList.contains("hidden")) {
+      wordBox.classList.remove("hidden");
+      hiddenBox.classList.add("hidden");
+      btn.textContent = "🙈 Masquer";
+    } else {
+      wordBox.classList.add("hidden");
+      hiddenBox.classList.remove("hidden");
+      btn.textContent = "👁️ Afficher";
+    }
   });
 
   document.getElementById("btn-change-word").addEventListener("click", () => {
-    socket.emit("change_word");
+    if (appState.mode === "OFFLINE") {
+      drawOfflineWord();
+      renderOfflineGameScreen();
+    } else {
+      socket.emit("change_word");
+    }
   });
 
   document.getElementById("btn-team-found-oral").addEventListener("click", () => {
-    socket.emit("team_found_oral");
+    if (appState.mode === "OFFLINE") {
+      finishOfflineRound(appState.offlineTeams[appState.offlineTeamIdx], false);
+    } else {
+      socket.emit("team_found_oral");
+    }
   });
 
   document.getElementById("btn-team-dont-know").addEventListener("click", () => {
-    socket.emit("team_dont_know");
+    if (appState.mode === "OFFLINE") {
+      triggerOfflineSteal();
+    } else {
+      socket.emit("team_dont_know");
+    }
   });
 
   document.getElementById("btn-guesser-give-up").addEventListener("click", () => {
@@ -385,10 +961,13 @@ function bindGameEvents() {
   });
 
   document.getElementById("btn-nobody-found").addEventListener("click", () => {
-    socket.emit("nobody_found");
+    if (appState.mode === "OFFLINE") {
+      finishOfflineRound(null, false, "Aucune équipe n'a trouvé le mot.");
+    } else {
+      socket.emit("nobody_found");
+    }
   });
 
-  // Soumettre une proposition de mot depuis son téléphone !
   document.getElementById("form-submit-guess").addEventListener("submit", (e) => {
     e.preventDefault();
     const input = document.getElementById("input-phone-guess");
@@ -400,73 +979,82 @@ function bindGameEvents() {
   });
 
   document.getElementById("btn-next-turn").addEventListener("click", () => {
-    socket.emit("next_turn");
+    if (appState.mode === "OFFLINE") {
+      prepareOfflineTurn();
+    } else {
+      socket.emit("next_turn");
+    }
   });
 
   document.getElementById("btn-play-again").addEventListener("click", () => {
-    socket.emit("play_again");
+    if (appState.mode === "OFFLINE") {
+      appState.offlineTeams.forEach((t) => {
+        t.score = 0;
+        t.explainerIdx = 0;
+      });
+      appState.offlineTeamIdx = 0;
+      showScreen("screen-game");
+      prepareOfflineTurn();
+    } else {
+      socket.emit("play_again");
+    }
   });
 }
 
-// ==================== RÉCEPTION TEMPS RÉEL SOCKET.IO ====================
+// ==================== RÉCEPTION TEMPS RÉEL SOCKET.IO (MODE ONLINE) ====================
 function bindSocketEvents() {
   if (!socket) return;
 
   socket.on("room_state", (room) => {
-    const prevStatus = clientState.room ? clientState.room.status : null;
-    clientState.room = room;
-    clientState.roomCode = room.code;
+    appState.mode = "ONLINE";
+    const prevStatus = appState.room ? appState.room.status : null;
+    appState.room = room;
 
-    // Effets sonores lors des changements de phase
     if (prevStatus !== room.status) {
-      if (room.status === "steal") {
-        playSoundAlert();
-      } else if (room.status === "round_result" && room.lastRoundResult?.winningTeamId) {
-        playSoundSuccess();
-      } else if (room.status === "victory") {
-        playSoundSuccess();
-      }
+      if (room.status === "steal") playSoundAlert();
+      else if (room.status === "round_result" && room.lastRoundResult?.winningTeamId) playSoundSuccess();
+      else if (room.status === "victory") playSoundSuccess();
     }
 
-    renderFullRoomState(room);
+    renderOnlineRoomState(room);
   });
 
   socket.on("timer_tick", ({ remainingSec, totalPhaseSec }) => {
-    updateTimerDisplay(remainingSec, totalPhaseSec);
-    if (remainingSec <= 5 && remainingSec > 0) {
-      playSoundTick();
+    if (appState.mode === "ONLINE") {
+      updateTimerDisplay(remainingSec, totalPhaseSec);
+      if (remainingSec <= 5 && remainingSec > 0) playSoundTick();
     }
   });
 }
 
-// ==================== RENDU DE L'INTERFACE SELON L'ÉTAT DU SERVEUR ====================
-function renderFullRoomState(room) {
+function renderOnlineRoomState(room) {
   document.getElementById("header-room-code").textContent = room.code;
 
   if (room.status === "lobby") {
     showScreen("screen-lobby");
-    renderLobby(room);
+    renderOnlineLobby(room);
   } else if (room.status === "teams_preview") {
     showScreen("screen-teams");
-    renderTeamsPreview(room);
+    renderOnlineTeamsPreview(room);
   } else if (room.status === "ready" || room.status === "playing" || room.status === "steal" || room.status === "round_result") {
     showScreen("screen-game");
-    renderGameScreen(room);
+    renderOnlineGameScreen(room);
   } else if (room.status === "victory") {
     showScreen("screen-victory");
-    renderVictoryScreen(room);
+    renderOnlineVictory(room);
   }
 }
 
-function renderLobby(room) {
+function renderOnlineLobby(room) {
+  document.getElementById("online-invite-banner").classList.remove("hidden");
+  document.getElementById("offline-quick-count-box").classList.add("hidden");
+  document.getElementById("lobby-mode-pill").textContent = "🌐 Mode Online (Multi-Téléphones)";
   document.getElementById("lobby-room-code").textContent = room.code;
-  const joinUrl = `${clientState.serverBaseUrl}/?room=${room.code}`;
-  document.getElementById("lobby-join-url").textContent = joinUrl;
 
-  // Générer le QR Code pointant vers l'URL de la salle
-  const qrImg = document.getElementById("lobby-qr-img");
-  const encodedUrl = encodeURIComponent(joinUrl);
-  qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodedUrl}`;
+  const joinUrl = `${appState.serverBaseUrl}/?room=${room.code}`;
+  document.getElementById("lobby-join-url").textContent = joinUrl;
+  document.getElementById("lobby-qr-img").src =
+    `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(joinUrl)}`;
 
   document.getElementById("lobby-player-count").textContent = room.players.length;
 
@@ -475,47 +1063,41 @@ function renderLobby(room) {
   room.players.forEach((p) => {
     const isMe = p.id === room.myPlayerId;
     const isHostPlayer = p.id === room.hostId;
-    const chip = document.createElement("div");
-    chip.className = `player-chip ${isMe ? "me-chip" : ""}`;
-    chip.innerHTML = `
-      <span>${isHostPlayer ? "👑" : "📱"} ${escapeHtml(p.name)} ${isMe ? "(Moi)" : ""}</span>
-      ${room.isHost && !isHostPlayer ? `<button type="button" title="Retirer">×</button>` : ""}
+    const photo = p.photo || getAvatarUrl(p.name);
+    const card = document.createElement("div");
+    card.className = `player-photo-card ${isMe ? "me-card" : ""}`;
+    card.innerHTML = `
+      <img src="${photo}" alt="" class="avatar-sm" />
+      <span>${isHostPlayer ? "👑 " : ""}${escapeHtml(p.name)} ${isMe ? "(Moi)" : ""}</span>
+      ${room.isHost && !isHostPlayer ? `<button type="button" style="background:none;color:#fda4af;font-size:1.1rem">×</button>` : ""}
     `;
-    const btn = chip.querySelector("button");
+    const btn = card.querySelector("button");
     if (btn) {
-      btn.addEventListener("click", () => {
-        socket.emit("remove_player", { targetPlayerId: p.id });
-      });
+      btn.addEventListener("click", () => socket.emit("remove_player", { targetPlayerId: p.id }));
     }
-    list.appendChild(chip);
+    list.appendChild(card);
   });
 
-  // Affichage Hôte vs Joueur invité
   if (room.isHost) {
     document.getElementById("host-settings-panel").classList.remove("hidden");
-    document.getElementById("host-add-guest-box").classList.remove("hidden");
+    document.getElementById("add-player-with-photo-box").classList.remove("hidden");
     document.getElementById("guest-waiting-msg").classList.add("hidden");
   } else {
     document.getElementById("host-settings-panel").classList.add("hidden");
-    document.getElementById("host-add-guest-box").classList.add("hidden");
+    document.getElementById("add-player-with-photo-box").classList.add("hidden");
     document.getElementById("guest-waiting-msg").classList.remove("hidden");
   }
 }
 
-function renderTeamsPreview(room) {
+function renderOnlineTeamsPreview(room) {
   const banner = document.getElementById("my-team-highlight-banner");
-  if (room.myTeamName) {
-    banner.innerHTML = `📱 <strong>${escapeHtml(room.myName)}</strong>, vous êtes dans <strong>${escapeHtml(room.myTeamName)}</strong> !`;
-  } else {
-    banner.textContent = "Voici les équipes formées :";
-  }
+  banner.innerHTML = room.myTeamName
+    ? `📱 <strong>${escapeHtml(room.myName)}</strong>, vous êtes dans <strong>${escapeHtml(room.myTeamName)}</strong> !`
+    : "Voici les équipes formées :";
 
   const actions = document.getElementById("host-teams-actions");
-  if (room.isHost) {
-    actions.classList.remove("hidden");
-  } else {
-    actions.classList.add("hidden");
-  }
+  if (room.isHost) actions.classList.remove("hidden");
+  else actions.classList.add("hidden");
 
   const grid = document.getElementById("teams-preview-grid");
   grid.innerHTML = "";
@@ -525,15 +1107,15 @@ function renderTeamsPreview(room) {
     const card = document.createElement("div");
     card.className = "team-card";
     card.style.borderTop = `5px solid ${team.color}`;
-    if (isMyTeam) {
-      card.style.boxShadow = `0 0 24px ${team.color}55`;
-    }
 
     const membersHtml = team.members
       .map(
         (m, idx) => `
         <li class="team-member-item">
-          <span>${idx + 1}. ${escapeHtml(m.name)} ${m.id === room.myPlayerId ? "<strong>(Vous)</strong>" : ""}</span>
+          <div style="display:flex;align-items:center;gap:10px">
+            <img src="${m.photo || getAvatarUrl(m.name)}" alt="" class="avatar-sm" />
+            <span>${idx + 1}. ${escapeHtml(m.name)} ${m.id === room.myPlayerId ? "<strong>(Vous)</strong>" : ""}</span>
+          </div>
           <span>${m.connected ? "🟢" : "⚪"}</span>
         </li>
       `
@@ -550,8 +1132,7 @@ function renderTeamsPreview(room) {
       <ul class="team-member-list">${membersHtml}</ul>
     `;
 
-    const nameInput = card.querySelector(".team-name-input");
-    nameInput.addEventListener("change", (e) => {
+    card.querySelector(".team-name-input").addEventListener("change", (e) => {
       socket.emit("rename_team", { teamId: team.id, newName: e.target.value });
     });
 
@@ -559,17 +1140,13 @@ function renderTeamsPreview(room) {
   });
 }
 
-function renderGameScreen(room) {
-  // 1. Scoreboard
+function renderOnlineGameScreen(room) {
   const bar = document.getElementById("scoreboard-bar");
   bar.innerHTML = "";
   room.teams.forEach((team) => {
     let extraClass = "";
-    if (room.status === "playing" && team.id === room.activeTeamId) {
-      extraClass = "active-turn";
-    } else if (room.status === "steal" && team.id !== room.activeTeamId) {
-      extraClass = "steal-turn";
-    }
+    if (room.status === "playing" && team.id === room.activeTeamId) extraClass = "active-turn";
+    else if (room.status === "steal" && team.id !== room.activeTeamId) extraClass = "steal-turn";
     const pill = document.createElement("div");
     pill.className = `score-pill ${extraClass}`;
     pill.style.borderLeft = `6px solid ${team.color}`;
@@ -583,57 +1160,109 @@ function renderGameScreen(room) {
     bar.appendChild(pill);
   });
 
-  // 2. Barre d'identité du téléphone
-  const roleLabels = {
-    explainer: "🎙️ Rôle sur ce tour : EXPLICATEUR (Vous avez le mot secret !)",
-    guesser: "🧠 Rôle sur ce tour : DEVINEUR (Écoutez et tapez le mot sur votre téléphone !)",
-    opponent: room.status === "steal"
-      ? "⚡ DÉLAI BONUS : C'est à VOTRE TEAM de deviner sur votre téléphone pour voler le point !"
-      : "👀 Rôle : Équipe adverse (Attendez un éventuel délai bonus si l'autre groupe ne sait pas)",
-    spectator: "👀 Spectateur"
-  };
   document.getElementById("my-phone-identity").innerHTML = `
-    <span>📱 Téléphone de : <strong>${escapeHtml(room.myName)}</strong> (${escapeHtml(room.myTeamName || "Sans équipe")})</span>
-    <span style="color:#f472b6;font-weight:700">${roleLabels[room.myRole] || ""}</span>
+    <span>📱 Téléphone de : <strong>${escapeHtml(room.myName)}</strong> (${escapeHtml(room.myTeamName || "")})</span>
+    <span style="color:#f472b6;font-weight:700">${room.myRole === "explainer" ? "🎙️ EXPLICATEUR" : room.myRole === "guesser" ? "🧠 DEVINEUR" : "👀 ÉQUIPE ADVERSE"}</span>
   `;
 
-  // Activer la sous-vue correspondante
   document.querySelectorAll(".game-state").forEach((el) => el.classList.remove("active"));
+  const explainerPhoto = room.explainerPhoto || getAvatarUrl(room.explainerName);
 
   if (room.status === "ready") {
     document.getElementById("state-ready").classList.add("active");
-    const badge = document.getElementById("ready-team-badge");
-    badge.textContent = `Tour de : ${room.activeTeamName}`;
-    badge.style.borderColor = room.activeTeamColor;
-
+    document.getElementById("ready-team-badge").textContent = `Tour de : ${room.activeTeamName}`;
+    document.getElementById("ready-explainer-photo").src = explainerPhoto;
     document.getElementById("ready-explainer-name").textContent = room.explainerName;
     document.getElementById("waiting-explainer-name").textContent = room.explainerName;
 
     if (room.myRole === "explainer" || room.isHost) {
       document.getElementById("ready-role-instruction").textContent =
-        room.myRole === "explainer"
-          ? "C'est à VOUS de faire deviner le mot à votre groupe ! Le mot en Arabe, Français et Anglais va s'afficher uniquement sur votre téléphone."
-          : `En tant qu'hôte, vous pouvez aussi lancer le chrono pour ${room.explainerName}.`;
+        "C'est à VOUS de faire deviner le mot en Arabe, Français et Anglais à votre groupe !";
       document.getElementById("ready-explainer-actions").classList.remove("hidden");
       document.getElementById("ready-waiting-notice").classList.add("hidden");
     } else {
       document.getElementById("ready-role-instruction").textContent =
-        room.myRole === "guesser"
-          ? `${room.explainerName} est dans votre groupe et va vous expliquer le mot ! Préparez-vous à taper la réponse sur votre téléphone.`
-          : `C'est le tour de ${room.activeTeamName}. S'ils ne trouvent pas, votre téléphone se débloquera pour voler le point !`;
+        `${room.explainerName} va faire deviner le mot !`;
       document.getElementById("ready-explainer-actions").classList.add("hidden");
       document.getElementById("ready-waiting-notice").classList.remove("hidden");
     }
   } else if (room.status === "playing" || room.status === "steal") {
     document.getElementById("state-playing").classList.add("active");
-    renderPlayingOrStealState(room);
+    document.getElementById("playing-explainer-photo").src = explainerPhoto;
+    document.getElementById("live-guesses-container").classList.remove("hidden");
+
+    const banner = document.getElementById("phase-banner");
+    if (room.status === "playing") {
+      banner.className = "phase-banner normal-phase";
+      document.getElementById("phase-title").textContent = `🎤 ${room.activeTeamName} essaie de deviner !`;
+      document.getElementById("phase-subtitle").textContent = `Expliqué par : ${room.explainerName}`;
+    } else {
+      banner.className = "phase-banner steal-phase";
+      document.getElementById("phase-title").textContent = `⚡ DÉLAI BONUS POUR L'AUTRE TEAM !`;
+      document.getElementById("phase-subtitle").textContent = `Tapez le mot pour voler +1 point !`;
+    }
+
+    updateTimerDisplay(room.remainingSec, room.totalPhaseSec);
+
+    const viewExplainer = document.getElementById("view-explainer-phone");
+    const viewGuesser = document.getElementById("view-guesser-phone");
+    const viewSpectator = document.getElementById("view-spectator-phone");
+    viewExplainer.classList.add("hidden");
+    viewGuesser.classList.add("hidden");
+    viewSpectator.classList.add("hidden");
+
+    if (room.myRole === "explainer") {
+      viewExplainer.classList.remove("hidden");
+      if (room.secretWord) {
+        document.getElementById("word-category").textContent = room.secretWord.category;
+        document.getElementById("word-ar").textContent = room.secretWord.ar;
+        document.getElementById("word-fr").textContent = room.secretWord.fr;
+        document.getElementById("word-en").textContent = room.secretWord.en;
+      }
+      if (room.status === "playing") {
+        document.getElementById("explainer-normal-controls").classList.remove("hidden");
+        document.getElementById("explainer-steal-controls").classList.add("hidden");
+      } else {
+        document.getElementById("explainer-normal-controls").classList.add("hidden");
+        document.getElementById("explainer-steal-controls").classList.remove("hidden");
+        const container = document.getElementById("explainer-steal-buttons");
+        container.innerHTML = "";
+        room.teams
+          .filter((t) => t.id !== room.activeTeamId)
+          .forEach((oTeam) => {
+            const btn = document.createElement("button");
+            btn.className = "success-btn";
+            btn.textContent = `✅ ${oTeam.name} a trouvé à l'oral ! (+1 pt)`;
+            btn.addEventListener("click", () => socket.emit("other_team_stole_oral", { winningTeamId: oTeam.id }));
+            container.appendChild(btn);
+          });
+      }
+    } else if ((room.status === "playing" && room.myRole === "guesser") || (room.status === "steal" && room.myRole === "opponent")) {
+      viewGuesser.classList.remove("hidden");
+      document.getElementById("guesser-category-hint").textContent = room.wordCategory || "Mot Mystère";
+      document.getElementById("btn-guesser-give-up").classList.toggle("hidden", room.status !== "playing");
+    } else {
+      viewSpectator.classList.remove("hidden");
+    }
+
+    const feed = document.getElementById("live-guesses-list");
+    if (!room.recentGuesses || room.recentGuesses.length === 0) {
+      feed.innerHTML = `<span class="empty-guesses">Aucune proposition envoyée pour l'instant...</span>`;
+    } else {
+      feed.innerHTML = room.recentGuesses
+        .map((g) =>
+          g.system
+            ? `<div class="guess-bubble system-msg">${escapeHtml(g.text)}</div>`
+            : `<div class="guess-bubble" style="border-left-color:${g.teamColor || "#6366f1"}"><strong>${escapeHtml(g.playerName)} :</strong> ${escapeHtml(g.text)} ${g.correct ? "✅" : "❌"}</div>`
+        )
+        .join("");
+    }
   } else if (room.status === "round_result") {
     document.getElementById("state-round-result").classList.add("active");
     const res = room.lastRoundResult || {};
     document.getElementById("round-result-icon").textContent = res.icon || "🎉";
-    document.getElementById("round-result-title").textContent = res.title || "Fin du tour";
+    document.getElementById("round-result-title").textContent = res.title || "";
     document.getElementById("round-result-desc").textContent = res.description || "";
-
     if (room.secretWord) {
       document.getElementById("recap-ar").textContent = `العربية : ${room.secretWord.ar}`;
       document.getElementById("recap-fr").textContent = `FR : ${room.secretWord.fr}`;
@@ -642,136 +1271,16 @@ function renderGameScreen(room) {
   }
 }
 
-function renderPlayingOrStealState(room) {
-  const banner = document.getElementById("phase-banner");
-  if (room.status === "playing") {
-    banner.className = "phase-banner normal-phase";
-    document.getElementById("phase-title").textContent = `🎤 ${room.activeTeamName} essaie de deviner !`;
-    document.getElementById("phase-subtitle").textContent = `Expliqué par : ${room.explainerName}`;
-  } else {
-    banner.className = "phase-banner steal-phase";
-    document.getElementById("phase-title").textContent = `⚡ DÉLAI BONUS POUR L'AUTRE TEAM !`;
-    document.getElementById("phase-subtitle").textContent = `Devinez sur votre téléphone pour voler +1 point !`;
-  }
-
-  updateTimerDisplay(room.remainingSec, room.totalPhaseSec);
-
-  // Masquer les 3 vues de rôles puis afficher celle qui correspond au téléphone courant
-  const viewExplainer = document.getElementById("view-explainer-phone");
-  const viewGuesser = document.getElementById("view-guesser-phone");
-  const viewSpectator = document.getElementById("view-spectator-phone");
-  viewExplainer.classList.add("hidden");
-  viewGuesser.classList.add("hidden");
-  viewSpectator.classList.add("hidden");
-
-  if (room.myRole === "explainer") {
-    // 1. Téléphone de l'Explicateur : voit le mot trilingue
-    viewExplainer.classList.remove("hidden");
-    if (room.secretWord) {
-      document.getElementById("word-category").textContent = room.secretWord.category;
-      document.getElementById("word-ar").textContent = room.secretWord.ar;
-      document.getElementById("word-fr").textContent = room.secretWord.fr;
-      document.getElementById("word-en").textContent = room.secretWord.en;
-    }
-
-    if (room.status === "playing") {
-      document.getElementById("explainer-normal-controls").classList.remove("hidden");
-      document.getElementById("explainer-steal-controls").classList.add("hidden");
-    } else {
-      document.getElementById("explainer-normal-controls").classList.add("hidden");
-      document.getElementById("explainer-steal-controls").classList.remove("hidden");
-
-      const container = document.getElementById("explainer-steal-buttons");
-      container.innerHTML = "";
-      room.teams
-        .filter((t) => t.id !== room.activeTeamId)
-        .forEach((oTeam) => {
-          const btn = document.createElement("button");
-          btn.className = "success-btn";
-          btn.textContent = `✅ ${oTeam.name} a trouvé à l'oral ! (+1 pt)`;
-          btn.addEventListener("click", () => {
-            socket.emit("other_team_stole_oral", { winningTeamId: oTeam.id });
-          });
-          container.appendChild(btn);
-        });
-    }
-  } else if (
-    (room.status === "playing" && room.myRole === "guesser") ||
-    (room.status === "steal" && room.myRole === "opponent")
-  ) {
-    // 2. Téléphone d'un joueur qui doit deviner maintenant !
-    viewGuesser.classList.remove("hidden");
-    document.getElementById("guesser-category-hint").textContent = room.wordCategory || "Mot Mystère";
-
-    const roleBanner = document.getElementById("guesser-role-banner");
-    const giveUpBtn = document.getElementById("btn-guesser-give-up");
-
-    if (room.status === "playing") {
-      roleBanner.textContent = `🧠 ${room.explainerName} vous explique le mot ! Tapez la réponse en FR, العربية ou EN :`;
-      giveUpBtn.classList.remove("hidden");
-    } else {
-      roleBanner.textContent = `⚡ DÉLAI BONUS POUR VOTRE TEAM ! Tapez le mot sur votre téléphone pour voler +1 point :`;
-      giveUpBtn.classList.add("hidden");
-    }
-  } else {
-    // 3. Téléphone en attente
-    viewSpectator.classList.remove("hidden");
-    if (room.status === "playing") {
-      document.getElementById("spectator-title").textContent = `🎤 ${room.activeTeamName} essaie de deviner...`;
-      document.getElementById("spectator-subtitle").textContent =
-        "Attention ! S'ils ne savent pas ou que le chrono expire, VOTRE téléphone va se débloquer avec un délai bonus pour voler le point !";
-    } else {
-      document.getElementById("spectator-title").textContent = `⚡ L'autre Team tente de voler le point !`;
-      document.getElementById("spectator-subtitle").textContent =
-        "Votre temps est écoulé, voyons si l'autre équipe arrive à trouver pendant son délai...";
-    }
-  }
-
-  // Fil en direct des propositions tapées sur les téléphones
-  const feed = document.getElementById("live-guesses-list");
-  if (!room.recentGuesses || room.recentGuesses.length === 0) {
-    feed.innerHTML = `<span class="empty-guesses">Aucune proposition envoyée pour l'instant...</span>`;
-  } else {
-    feed.innerHTML = room.recentGuesses
-      .map((g) => {
-        if (g.system) {
-          return `<div class="guess-bubble system-msg">${escapeHtml(g.text)}</div>`;
-        }
-        return `
-          <div class="guess-bubble" style="border-left-color:${g.teamColor || "#6366f1"}">
-            <strong>${escapeHtml(g.playerName)} :</strong> ${escapeHtml(g.text)} ${g.correct ? "✅" : "❌"}
-          </div>
-        `;
-      })
-      .join("");
-  }
-}
-
-function updateTimerDisplay(remainingSec, totalPhaseSec) {
-  const secEl = document.getElementById("timer-seconds");
-  const circleEl = document.getElementById("timer-circle");
-  const barEl = document.getElementById("timer-progress-bar");
-
-  secEl.textContent = Math.max(0, remainingSec);
-  const pct = totalPhaseSec > 0 ? Math.max(0, (remainingSec / totalPhaseSec) * 100) : 0;
-  barEl.style.width = `${pct}%`;
-
-  if (remainingSec <= 5) {
-    circleEl.classList.add("urgent");
-  } else {
-    circleEl.classList.remove("urgent");
-  }
-}
-
-function renderVictoryScreen(room) {
+function renderOnlineVictory(room) {
   const sorted = [...room.teams].sort((a, b) => b.score - a.score);
   const winner = sorted[0];
-
   if (winner) {
     document.getElementById("victory-team-name").textContent = `🏆 ${winner.name} remporte la partie !`;
     document.getElementById("victory-members").textContent = `Membres : ${winner.members.map((m) => m.name).join(" • ")}`;
+    document.getElementById("victory-members-photos").innerHTML = winner.members
+      .map((m) => `<img src="${m.photo || getAvatarUrl(m.name)}" alt="" class="avatar-md" />`)
+      .join("");
   }
-
   const lb = document.getElementById("final-leaderboard");
   lb.innerHTML = sorted
     .map(
@@ -786,6 +1295,16 @@ function renderVictoryScreen(room) {
     `
     )
     .join("");
+}
+
+function updateTimerDisplay(remainingSec, totalPhaseSec) {
+  const secEl = document.getElementById("timer-seconds");
+  const circleEl = document.getElementById("timer-circle");
+  const barEl = document.getElementById("timer-progress-bar");
+  secEl.textContent = Math.max(0, remainingSec);
+  const pct = totalPhaseSec > 0 ? Math.max(0, (remainingSec / totalPhaseSec) * 100) : 0;
+  barEl.style.width = `${pct}%`;
+  circleEl.classList.toggle("urgent", remainingSec <= 5);
 }
 
 function escapeHtml(str) {

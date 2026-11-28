@@ -118,9 +118,10 @@ app.post("/api/join-room", (req, res) => {
   }
 
   const cleanName = (playerName || "Joueur").trim().slice(0, 25);
-  const defaultPhoto = playerPhoto || `https://api.dicebear.com/9.x/adventurer/png?seed=${encodeURIComponent(cleanName)}`;
+  const defaultPhoto = playerPhoto || `https://api.dicebear.com/9.x/adventurer/png?seed=${encodeURIComponent(cleanName + "_" + Date.now())}`;
   let pid = playerId || `p_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
-  let existing = room.players.find((p) => p.id === pid || p.name.toLowerCase() === cleanName.toLowerCase());
+  // Important : chercher uniquement par ID unique du téléphone (playerId), jamais par prénom pour ne pas écraser un autre joueur !
+  let existing = room.players.find((p) => p.id === pid);
 
   if (existing) {
     existing.connected = true;
@@ -147,6 +148,18 @@ app.post("/api/join-room", (req, res) => {
   broadcastRoomState(room);
   const personalState = buildSanitizedStateForPlayer(room, pid);
   res.json({ ok: true, roomCode: code, playerId: pid, roomState: personalState });
+});
+
+// Endpoint HTTP de synchronisation d'état en temps réel (garantit que l'hôte et tous les joueurs voient les nouveaux arrivants même si WebSocket est filtré)
+app.get("/api/room-state", (req, res) => {
+  const code = (req.query.code || "").toUpperCase().trim();
+  const pid = req.query.playerId;
+  const room = rooms.get(code);
+  if (!room) {
+    return res.status(404).json({ ok: false, error: "Salle introuvable" });
+  }
+  const personalState = buildSanitizedStateForPlayer(room, pid);
+  res.json({ ok: true, roomState: personalState });
 });
 
 function generateRoomCode() {
@@ -514,11 +527,8 @@ io.on("connection", (socket) => {
     const cleanName = (playerName || "Joueur").trim().slice(0, 25);
     const defaultPhoto = playerPhoto || `https://api.dicebear.com/9.x/adventurer/png?seed=${encodeURIComponent(cleanName)}`;
     let pid = playerId;
+    // Chercher uniquement par playerId unique, jamais par nom !
     let existing = pid ? room.players.find((p) => p.id === pid) : null;
-
-    if (!existing) {
-      existing = room.players.find((p) => p.name.toLowerCase() === cleanName.toLowerCase());
-    }
 
     if (existing) {
       existing.socketId = socket.id;

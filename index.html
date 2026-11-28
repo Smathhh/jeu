@@ -107,8 +107,12 @@
           <!-- Rejoindre -->
           <div class="action-box">
             <h3>📲 Rejoindre une Salle</h3>
-            <p class="helper-text">Vous rejoindrez avec votre nom et votre photo choisis au Menu Principal :</p>
+            <p class="helper-text">Entrez votre prénom et le code de la salle :</p>
             <form id="form-join-room">
+              <div class="setting-group">
+                <label>Votre Prénom :</label>
+                <input type="text" id="join-player-name" placeholder="Ex: Sarah, Amine, Karim..." required maxlength="22" autocomplete="off" />
+              </div>
               <div class="setting-group">
                 <label>Code de la Salle (4 lettres) :</label>
                 <input type="text" id="join-room-code" class="code-input" placeholder="AB12" required maxlength="4" autocomplete="off" />
@@ -120,8 +124,12 @@
           <!-- Créer -->
           <div class="action-box">
             <h3>👑 Créer une Nouvelle Salle</h3>
-            <p class="helper-text">Créez une salle et invitez les autres téléphones avec le QR Code ou le code à 4 lettres :</p>
-            <button id="btn-create-online-room" class="primary-btn full-width lg-btn mt-16">
+            <p class="helper-text">Créez une salle et invitez les autres téléphones avec le QR Code ou le lien :</p>
+            <div class="setting-group">
+              <label>Votre Prénom (Hôte) :</label>
+              <input type="text" id="create-host-name" placeholder="Ex: Yassine..." maxlength="22" autocomplete="off" />
+            </div>
+            <button id="btn-create-online-room" class="primary-btn full-width lg-btn mt-12">
               ✨ Ouvrir une Salle Multi-Mobile
             </button>
           </div>
@@ -452,7 +460,7 @@
   </div>
 
   <script src="/socket.io/socket.io.js"></script>
-  <script src="words.js?v=5"></script>
-  <script src="app.js?v=5"></script>
+  <script src="words.js?v=6"></script>
+  <script src="app.js?v=6"></script>
 </body>
 </html>

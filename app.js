@@ -13,10 +13,11 @@ function getAvatarUrl(seed) {
 }
 
 function getOrCreatePlayerId() {
-  let pid = localStorage.getItem(PLAYER_ID_KEY);
+  // Utiliser sessionStorage en priorité pour que 2 onglets sur le même téléphone/PC aient 2 IDs différents lors des tests !
+  let pid = sessionStorage.getItem(PLAYER_ID_KEY);
   if (!pid) {
     pid = "p_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7);
-    localStorage.setItem(PLAYER_ID_KEY, pid);
+    sessionStorage.setItem(PLAYER_ID_KEY, pid);
   }
   return pid;
 }
@@ -173,14 +174,44 @@ document.addEventListener("DOMContentLoaded", async () => {
   bindGameEvents();
   connectSocket();
 
-  // Si l'URL contient ?room=ABCD, ouvrir directement l'écran Online
+  // Si l'URL contient ?room=ABCD, ouvrir directement l'écran Online et demander le prénom
   const params = new URLSearchParams(window.location.search);
   const urlRoom = params.get("room");
   if (urlRoom) {
     appState.mode = "ONLINE";
     document.getElementById("join-room-code").value = urlRoom.toUpperCase();
+    const joinNameInput = document.getElementById("join-player-name");
+    if (joinNameInput) {
+      joinNameInput.value = localStorage.getItem(PLAYER_NAME_KEY) || "";
+      setTimeout(() => joinNameInput.focus(), 100);
+    }
     showScreen("screen-online-auth");
   }
+
+  // Synchronisation automatique toutes les 1.5s en mode Online (complète Socket.IO pour garantir l'affichage instantané des nouveaux joueurs)
+  setInterval(async () => {
+    if (appState.mode === "ONLINE" && appState.room && appState.room.code) {
+      try {
+        const res = await fetch(
+          `${getApiBaseUrl()}/api/room-state?code=${encodeURIComponent(appState.room.code)}&playerId=${encodeURIComponent(appState.playerId)}`
+        );
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.ok && data.roomState) {
+            const oldPlayersCount = appState.room.players ? appState.room.players.length : 0;
+            const newPlayersCount = data.roomState.players ? data.roomState.players.length : 0;
+            const statusChanged = appState.room.status !== data.roomState.status;
+            const guessesChanged =
+              (appState.room.recentGuesses?.length || 0) !== (data.roomState.recentGuesses?.length || 0);
+            if (oldPlayersCount !== newPlayersCount || statusChanged || guessesChanged) {
+              appState.room = data.roomState;
+              renderOnlineRoomState(data.roomState);
+            }
+          }
+        }
+      } catch (e) {}
+    }
+  }, 1500);
 });
 
 function showScreen(screenId) {
@@ -334,11 +365,21 @@ function bindHeaderAndMenuEvents() {
   // CHOIX MODE 2 : ONLINE (MULTI-TÉLÉPHONES)
   document.getElementById("card-choose-online").addEventListener("click", () => {
     appState.mode = "ONLINE";
+    const createHostInput = document.getElementById("create-host-name");
+    const joinNameInput = document.getElementById("join-player-name");
+    if (createHostInput) createHostInput.value = appState.playerName;
+    if (joinNameInput && !joinNameInput.value) joinNameInput.value = appState.playerName;
     showScreen("screen-online-auth");
   });
 
   // Créer une salle Online (via HTTP + synchronisation Socket.IO immédiate)
   document.getElementById("btn-create-online-room").addEventListener("click", async () => {
+    const createHostInput = document.getElementById("create-host-name");
+    if (createHostInput && createHostInput.value.trim()) {
+      appState.playerName = createHostInput.value.trim();
+      localStorage.setItem(PLAYER_NAME_KEY, appState.playerName);
+    }
+
     const btn = document.getElementById("btn-create-online-room");
     const originalText = btn.textContent;
     btn.textContent = "⏳ Création de la salle...";
@@ -384,7 +425,6 @@ function bindHeaderAndMenuEvents() {
         alert("Erreur lors de la création de la salle.");
       }
     } catch (err) {
-      // Fallback pur Socket.IO si fetch échoue
       if (!socket) connectSocket();
       if (socket) {
         socket.emit("create_room", payload);
@@ -400,6 +440,19 @@ function bindHeaderAndMenuEvents() {
   // Rejoindre une salle Online (via HTTP + synchronisation Socket.IO immédiate)
   document.getElementById("form-join-room").addEventListener("submit", async (e) => {
     e.preventDefault();
+    const joinNameInput = document.getElementById("join-player-name");
+    const enteredName = joinNameInput ? joinNameInput.value.trim() : appState.playerName;
+    if (!enteredName) {
+      alert("Veuillez entrer votre prénom !");
+      return;
+    }
+    appState.playerName = enteredName;
+    localStorage.setItem(PLAYER_NAME_KEY, enteredName);
+    // Générer un avatar associé au prénom si la personne n'a pas changé sa photo par défaut
+    if (appState.playerPhoto.includes("seed=Yassine") && enteredName.toLowerCase() !== "yassine") {
+      appState.playerPhoto = getAvatarUrl(enteredName);
+    }
+
     const code = document.getElementById("join-room-code").value.trim().toUpperCase();
     if (!code) return;
 

@@ -3,6 +3,7 @@ const PLAYER_ID_KEY = "kalimaplay_player_id";
 const PLAYER_NAME_KEY = "kalimaplay_player_name";
 const PLAYER_PHOTO_KEY = "kalimaplay_player_photo";
 const SERVER_URL_KEY = "kalimaplay_backend_url";
+const ACTIVE_SESSION_KEY = "kalimaplay_active_session_v1";
 
 const ALL_CATEGORIES = Object.keys(RAW_WORD_CATEGORIES);
 const TEAM_COLORS = ["#6366f1", "#ec4899", "#10b981", "#f59e0b", "#06b6d4", "#a855f7", "#ef4444", "#84cc16"];
@@ -174,18 +175,21 @@ document.addEventListener("DOMContentLoaded", async () => {
   bindGameEvents();
   connectSocket();
 
-  // Si l'URL contient ?room=ABCD, ouvrir directement l'écran Online et demander le prénom
+  // Si l'URL contient ?room=ABCD, vérifier d'abord si ce joueur est DÉJÀ dans cette salle (pour rester dans la salle au reload F5)
   const params = new URLSearchParams(window.location.search);
-  const urlRoom = params.get("room");
-  if (urlRoom) {
+  const urlRoom = params.get("room") ? params.get("room").toUpperCase().trim() : null;
+
+  const restored = await restoreSessionOnReload(urlRoom);
+
+  if (!restored && urlRoom) {
     appState.mode = "ONLINE";
-    document.getElementById("join-room-code").value = urlRoom.toUpperCase();
+    document.getElementById("join-room-code").value = urlRoom;
     const joinNameInput = document.getElementById("join-player-name");
     if (joinNameInput) {
       joinNameInput.value = localStorage.getItem(PLAYER_NAME_KEY) || "";
       setTimeout(() => joinNameInput.focus(), 100);
     }
-    showScreen("screen-online-auth");
+    showScreen("screen-online-auth", false);
   }
 
   // Synchronisation automatique toutes les 1.5s en mode Online (complète Socket.IO pour garantir l'affichage instantané des nouveaux joueurs)
@@ -214,7 +218,133 @@ document.addEventListener("DOMContentLoaded", async () => {
   }, 1500);
 });
 
-function showScreen(screenId) {
+function saveActiveSession(screenId) {
+  try {
+    const currentScreen =
+      screenId ||
+      document.querySelector(".screen.active")?.id ||
+      "screen-main-menu";
+    const sessionData = {
+      screenId: currentScreen,
+      mode: appState.mode,
+      roomCode: appState.room ? appState.room.code : null,
+      playerId: appState.playerId,
+      playerName: appState.playerName,
+      playerPhoto: appState.playerPhoto,
+      selectedCategories: appState.selectedCategories,
+      divisionMode: appState.divisionMode,
+      numTeams: appState.numTeams,
+      playersPerTeam: appState.playersPerTeam,
+      mainTimerSec: appState.mainTimerSec,
+      stealTimerSec: appState.stealTimerSec,
+      winningScore: appState.winningScore,
+      offlinePlayers: appState.offlinePlayers,
+      offlineTeams: appState.offlineTeams,
+      offlineTeamIdx: appState.offlineTeamIdx,
+      offlineStatus: appState.offlineStatus,
+      offlineWord: appState.offlineWord,
+      offlineLastResult: appState.offlineLastResult
+    };
+    sessionStorage.setItem(ACTIVE_SESSION_KEY, JSON.stringify(sessionData));
+  } catch (e) {}
+}
+
+async function restoreSessionOnReload(urlRoomCode) {
+  try {
+    const raw = sessionStorage.getItem(ACTIVE_SESSION_KEY);
+    if (!raw && !urlRoomCode) return false;
+    const saved = raw ? JSON.parse(raw) : null;
+
+    // 1. Si l'utilisateur était dans une salle ONLINE (ou recharge une URL ?room=XXXX où il est déjà présent)
+    const targetRoomCode = urlRoomCode || (saved && saved.mode === "ONLINE" ? saved.roomCode : null);
+    if (targetRoomCode && (!saved || saved.screenId !== "screen-main-menu")) {
+      const res = await fetch(
+        `${getApiBaseUrl()}/api/room-state?code=${encodeURIComponent(targetRoomCode)}&playerId=${encodeURIComponent(appState.playerId)}`
+      );
+      if (res.ok) {
+        const data = await res.json();
+        // Vérifier que le joueur fait bien déjà partie de cette salle
+        const isAlreadyInRoom =
+          data?.ok &&
+          data?.roomState?.players?.some((p) => p.id === appState.playerId);
+        if (isAlreadyInRoom) {
+          appState.mode = "ONLINE";
+          appState.room = data.roomState;
+          renderOnlineRoomState(data.roomState);
+          if (!socket) connectSocket();
+          if (socket) {
+            socket.emit("join_room", {
+              roomCode: targetRoomCode,
+              playerName: appState.playerName,
+              playerId: appState.playerId,
+              playerPhoto: appState.playerPhoto
+            });
+          }
+          return true;
+        }
+      }
+    }
+
+    if (!saved || !saved.screenId || saved.screenId === "screen-main-menu") {
+      return false;
+    }
+
+    // 2. Si l'utilisateur était sur l'écran de choix Online (screen-online-auth)
+    if (saved.screenId === "screen-online-auth") {
+      appState.mode = "ONLINE";
+      showScreen("screen-online-auth");
+      return true;
+    }
+
+    // 3. Si l'utilisateur était en mode OFFLINE (Salon, Équipes, Plateau de jeu, Victoire)
+    if (saved.mode === "OFFLINE") {
+      appState.mode = "OFFLINE";
+      if (Array.isArray(saved.selectedCategories) && saved.selectedCategories.length > 0) {
+        appState.selectedCategories = saved.selectedCategories;
+      }
+      if (Array.isArray(saved.offlinePlayers) && saved.offlinePlayers.length > 0) {
+        appState.offlinePlayers = saved.offlinePlayers;
+      }
+      if (Array.isArray(saved.offlineTeams)) {
+        appState.offlineTeams = saved.offlineTeams;
+      }
+      appState.offlineTeamIdx = saved.offlineTeamIdx || 0;
+      appState.offlineStatus = saved.offlineStatus || "lobby";
+      appState.offlineWord = saved.offlineWord || null;
+      appState.offlineLastResult = saved.offlineLastResult || null;
+      appState.mainTimerSec = saved.mainTimerSec || 60;
+      appState.stealTimerSec = saved.stealTimerSec || 20;
+      appState.winningScore = saved.winningScore || 10;
+
+      renderCategoriesEverywhere();
+
+      if (saved.screenId === "screen-lobby") {
+        renderOfflineLobby();
+        showScreen("screen-lobby");
+        return true;
+      } else if (saved.screenId === "screen-teams" && appState.offlineTeams.length > 0) {
+        renderOfflineTeamsPreview();
+        showScreen("screen-teams");
+        return true;
+      } else if (saved.screenId === "screen-game" && appState.offlineTeams.length > 0) {
+        // Si on recharge pendant le chrono, revenir à l'état du tour en cours
+        if (appState.offlineStatus === "playing" || appState.offlineStatus === "steal") {
+          appState.offlineStatus = "ready";
+        }
+        showScreen("screen-game");
+        renderOfflineGameScreen();
+        return true;
+      } else if (saved.screenId === "screen-victory" && appState.offlineTeams.length > 0) {
+        renderOfflineVictory();
+        showScreen("screen-victory");
+        return true;
+      }
+    }
+  } catch (e) {}
+  return false;
+}
+
+function showScreen(screenId, persist = true) {
   document.querySelectorAll(".screen").forEach((s) => s.classList.remove("active"));
   document.getElementById(screenId).classList.add("active");
 
@@ -223,13 +353,26 @@ function showScreen(screenId) {
   if (screenId === "screen-main-menu") {
     backMenuBtn.classList.add("hidden");
     roomPill.classList.add("hidden");
+    // Effacer?room= de l'URL quand on retourne volontairement au menu principal
+    if (window.location.search.includes("room=")) {
+      window.history.replaceState({}, "", window.location.pathname);
+    }
   } else {
     backMenuBtn.classList.remove("hidden");
     if (appState.mode === "ONLINE" && appState.room) {
       roomPill.classList.remove("hidden");
+      // Mettre à jour l'URL avec ?room=CODE pour que F5 garde toujours le code de salle
+      const expectedSearch = `?room=${appState.room.code}`;
+      if (window.location.search !== expectedSearch) {
+        window.history.replaceState({}, "", `${window.location.pathname}${expectedSearch}`);
+      }
     } else {
       roomPill.classList.add("hidden");
     }
+  }
+
+  if (persist) {
+    saveActiveSession(screenId);
   }
 }
 
@@ -708,6 +851,7 @@ function renderOfflineLobby() {
     });
     list.appendChild(card);
   });
+  saveActiveSession("screen-lobby");
 }
 
 function divideOfflinePlayersIntoTeams() {
@@ -780,6 +924,7 @@ function renderOfflineTeamsPreview() {
 
     grid.appendChild(card);
   });
+  saveActiveSession("screen-teams");
 }
 
 function drawOfflineWord() {
@@ -920,6 +1065,7 @@ function renderOfflineGameScreen() {
   `;
 
   document.querySelectorAll(".game-state").forEach((el) => el.classList.remove("active"));
+  saveActiveSession("screen-game");
 
   if (appState.offlineStatus === "ready") {
     document.getElementById("state-ready").classList.add("active");
@@ -1280,6 +1426,7 @@ function renderOnlineTeamsPreview(room) {
 
     grid.appendChild(card);
   });
+  saveActiveSession("screen-teams");
 }
 
 function renderOnlineGameScreen(room) {
@@ -1308,6 +1455,7 @@ function renderOnlineGameScreen(room) {
   `;
 
   document.querySelectorAll(".game-state").forEach((el) => el.classList.remove("active"));
+  saveActiveSession("screen-game");
   const explainerPhoto = room.explainerPhoto || getAvatarUrl(room.explainerName);
 
   if (room.status === "ready") {

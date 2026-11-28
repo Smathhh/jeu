@@ -162,8 +162,20 @@ app.get("/api/room-state", (req, res) => {
   res.json({ ok: true, roomState: personalState });
 });
 
+// Endpoint HTTP pour exporter un mot trilingue frais depuis les APIs externes (utilisable aussi en mode 1 seul téléphone)
+app.get("/api/next-word", async (req, res) => {
+  try {
+    const rawCats = req.query.categories ? String(req.query.categories).split("|").filter(Boolean) : [];
+    const word = await getNextTrilingualWord(rawCats, null);
+    res.json({ ok: true, word });
+  } catch (e) {
+    const fallback = WORD_DATABASE[Math.floor(Math.random() * WORD_DATABASE.length)];
+    res.json({ ok: true, word: fallback });
+  }
+});
+
 // Endpoint HTTP universel pour les actions de jeu (garantit que "Voir le mot", "Trouvé", "Ne sait pas", etc. fonctionnent toujours sur mobile même si WebSocket coupe)
-app.post("/api/room-action", (req, res) => {
+app.post("/api/room-action", async (req, res) => {
   const { roomCode, playerId, action, payload } = req.body || {};
   const code = (roomCode || "").toUpperCase().trim();
   const room = rooms.get(code);
@@ -175,7 +187,7 @@ app.post("/api/room-action", (req, res) => {
 
   if (action === "start_turn") {
     if (room.status === "ready" && (playerId === explainerId || playerId === room.hostId)) {
-      drawWordForRoom(room);
+      await drawWordForRoom(room);
       room.status = "playing";
       room.recentGuesses = [];
       const activeTeam = getCurrentActiveTeam(room);
@@ -186,7 +198,7 @@ app.post("/api/room-action", (req, res) => {
     }
   } else if (action === "change_word") {
     if (room.status === "playing" && (playerId === explainerId || playerId === room.hostId)) {
-      drawWordForRoom(room);
+      await drawWordForRoom(room);
       broadcastRoomState(room);
     }
   } else if (action === "team_found_oral") {
@@ -324,21 +336,163 @@ function isGuessCorrect(guessStr, wordObj) {
   return acceptable.includes(normGuess) || (withoutArt.length >= 2 && acceptable.includes(withoutArt));
 }
 
-function drawWordForRoom(room) {
-  const selectedCats = room.settings?.categories;
-  const pool =
-    Array.isArray(selectedCats) && selectedCats.length > 0
-      ? WORD_DATABASE.filter((w) => selectedCats.includes(w.category))
-      : WORD_DATABASE;
-  const effectivePool = pool.length > 0 ? pool : WORD_DATABASE;
+// ==================== API EXTERNE DE MOTS + TRADUCTION TRILINGUE (ZERO RÉPÉTITION) ====================
+const CATEGORY_API_SEEDS = {
+  "Animaux 🐾": ["elephant", "safari", "aquarium", "bird", "insect", "pet", "ocean"],
+  "Objets & Maison 📦": ["kitchen", "furniture", "bedroom", "tools", "office", "backpack", "bathroom"],
+  "Nourriture & Boissons 🍕": ["fruit", "vegetable", "dessert", "breakfast", "bakery", "drink", "pizza"],
+  "Métiers & Rôles 👨‍⚕️": ["doctor", "profession", "artist", "craftsman", "pilot", "chef", "teacher"],
+  "Lieux, Villes & Nature 🌍": ["mountain", "beach", "city", "weather", "building", "forest", "desert"],
+  "Sports, Loisirs & Culture ⚽": ["sport", "music", "cinema", "game", "hobby", "instrument", "dance"],
+  "Transports, Tech & Corps Humain 🚀": ["vehicle", "computer", "science", "anatomy", "space", "clothes", "gadget"]
+};
 
-  let available = effectivePool.filter((w) => !room.usedWordIds.has(w.id));
+const externalWordQueue = new Map(); // category -> Array<{id, category, fr, ar, en, source}>
+const globalUsedExternalEn = new Set(WORD_DATABASE.map((w) => w.en.toLowerCase()));
+let externalWordIdCounter = 10000;
+
+function capitalizeFirst(str) {
+  if (!str) return "";
+  return str.charAt(0).toUpperCase() + str.slice(1);
+}
+
+async function fetchWithTimeout(url, timeoutMs = 2000) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const res = await fetch(url, { signal: controller.signal });
+    clearTimeout(timer);
+    return res;
+  } catch (err) {
+    clearTimeout(timer);
+    throw err;
+  }
+}
+
+async function translateEnToLang(enWord, targetLang) {
+  try {
+    const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=${targetLang}&dt=t&q=${encodeURIComponent(enWord)}`;
+    const res = await fetchWithTimeout(url, 1800);
+    if (res.ok) {
+      const data = await res.json();
+      const translated = data?.[0]?.[0]?.[0];
+      if (translated && translated.trim()) {
+        return translated.trim();
+      }
+    }
+  } catch (e) {}
+
+  // Fallback MyMemory API
+  try {
+    const url2 = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(enWord)}&langpair=en|${targetLang}`;
+    const res2 = await fetchWithTimeout(url2, 1800);
+    if (res2.ok) {
+      const data2 = await res2.json();
+      const t2 = data2?.responseData?.translatedText;
+      if (t2 && t2.trim() && !t2.includes("MYMEMORY WARNING")) {
+        return t2.trim();
+      }
+    }
+  } catch (e) {}
+
+  return null;
+}
+
+async function fetchExternalWordsForCategory(category, count = 4) {
+  const seeds = CATEGORY_API_SEEDS[category] || ["object", "nature", "food", "sport"];
+  const seed = seeds[Math.floor(Math.random() * seeds.length)];
+
+  try {
+    const res = await fetchWithTimeout(
+      `https://api.datamuse.com/words?ml=${encodeURIComponent(seed)}&md=pf&max=80`,
+      2000
+    );
+    if (!res.ok) return [];
+    const items = await res.json();
+    if (!Array.isArray(items)) return [];
+
+    // Filtrer : noms communs fréquents (f >= 2.0), 3 à 16 lettres, pas encore utilisés
+    const candidates = items
+      .filter((item) => {
+        if (!item.word || !Array.isArray(item.tags)) return false;
+        if (!item.tags.includes("n")) return false;
+        if (!/^[a-zA-Z]{3,16}$/.test(item.word)) return false;
+        const freqTag = item.tags.find((t) => t.startsWith("f:"));
+        const freq = freqTag ? parseFloat(freqTag.slice(2)) : 0;
+        if (freq < 2.0) return false;
+        return !globalUsedExternalEn.has(item.word.toLowerCase());
+      })
+      .sort(() => Math.random() - 0.5)
+      .slice(0, count);
+
+    const results = [];
+    await Promise.all(
+      candidates.map(async (c) => {
+        const enClean = capitalizeFirst(c.word.toLowerCase());
+        globalUsedExternalEn.add(c.word.toLowerCase());
+        const [frRaw, arRaw] = await Promise.all([
+          translateEnToLang(c.word, "fr"),
+          translateEnToLang(c.word, "ar")
+        ]);
+        if (frRaw && arRaw) {
+          results.push({
+            id: externalWordIdCounter++,
+            category,
+            fr: capitalizeFirst(frRaw),
+            ar: arRaw,
+            en: enClean,
+            source: "external-api"
+          });
+        }
+      })
+    );
+
+    if (!externalWordQueue.has(category)) externalWordQueue.set(category, []);
+    externalWordQueue.get(category).push(...results);
+    return results;
+  } catch (e) {
+    return [];
+  }
+}
+
+async function getNextTrilingualWord(selectedCats, usedIdSet) {
+  const allCats = Object.keys(CATEGORY_API_SEEDS);
+  const cats = Array.isArray(selectedCats) && selectedCats.length > 0 ? selectedCats : allCats;
+  const chosenCat = cats[Math.floor(Math.random() * cats.length)];
+
+  // 1. Vérifier le buffer pré-chargé depuis les APIs externes
+  let queue = externalWordQueue.get(chosenCat) || [];
+  if (queue.length === 0) {
+    await fetchExternalWordsForCategory(chosenCat, 3);
+    queue = externalWordQueue.get(chosenCat) || [];
+  } else if (queue.length <= 2) {
+    // Pré-charger en arrière-plan sans bloquer le joueur
+    fetchExternalWordsForCategory(chosenCat, 4).catch(() => {});
+  }
+
+  while (queue.length > 0) {
+    const candidate = queue.shift();
+    if (!usedIdSet || !usedIdSet.has(candidate.id)) {
+      if (usedIdSet) usedIdSet.add(candidate.id);
+      return candidate;
+    }
+  }
+
+  // 2. Fallback sur la base locale (365+ mots) si l'API externe est indisponible
+  const pool = WORD_DATABASE.filter((w) => cats.includes(w.category));
+  const effectivePool = pool.length > 0 ? pool : WORD_DATABASE;
+  let available = usedIdSet ? effectivePool.filter((w) => !usedIdSet.has(w.id)) : effectivePool;
   if (available.length === 0) {
-    room.usedWordIds.clear();
+    if (usedIdSet) usedIdSet.clear();
     available = effectivePool;
   }
   const picked = available[Math.floor(Math.random() * available.length)];
-  room.usedWordIds.add(picked.id);
+  if (usedIdSet) usedIdSet.add(picked.id);
+  return picked;
+}
+
+async function drawWordForRoom(room) {
+  const picked = await getNextTrilingualWord(room.settings?.categories, room.usedWordIds);
   room.currentWord = picked;
   return picked;
 }
@@ -752,13 +906,13 @@ io.on("connection", (socket) => {
   });
 
   // L'explicateur (ou l'hôte) clique sur "Voir mon mot & Lancer le chrono"
-  socket.on("start_turn", () => {
+  socket.on("start_turn", async () => {
     const room = rooms.get(socket.data.roomCode);
     if (!room || room.status !== "ready") return;
     const explainerId = getCurrentExplainerId(room);
     if (socket.data.playerId !== explainerId && socket.data.playerId !== room.hostId) return;
 
-    drawWordForRoom(room);
+    await drawWordForRoom(room);
     room.status = "playing";
     room.recentGuesses = [];
     broadcastRoomState(room);
@@ -770,13 +924,13 @@ io.on("connection", (socket) => {
   });
 
   // Changer de mot si déjà connu
-  socket.on("change_word", () => {
+  socket.on("change_word", async () => {
     const room = rooms.get(socket.data.roomCode);
     if (!room || room.status !== "playing") return;
     const explainerId = getCurrentExplainerId(room);
     if (socket.data.playerId !== explainerId && socket.data.playerId !== room.hostId) return;
 
-    drawWordForRoom(room);
+    await drawWordForRoom(room);
     broadcastRoomState(room);
   });
 

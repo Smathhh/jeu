@@ -1172,7 +1172,28 @@ function renderOfflineTeamsPreview() {
   saveActiveSession("screen-teams");
 }
 
-function drawOfflineWord() {
+async function drawOfflineWord() {
+  // Essayer d'abord d'importer un mot frais depuis les APIs externes via /api/next-word (si connecté)
+  try {
+    const catsParam = encodeURIComponent(appState.selectedCategories.join("|"));
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 1600);
+    const res = await fetch(`${getApiBaseUrl()}/api/next-word?categories=${catsParam}`, {
+      signal: controller.signal
+    });
+    clearTimeout(timer);
+    if (res.ok) {
+      const data = await res.json();
+      if (data && data.ok && data.word && !appState.offlineUsedWordIds.has(data.word.id)) {
+        appState.offlineUsedWordIds.add(data.word.id);
+        appState.offlineWord = data.word;
+        appState.offlineWordHidden = false;
+        return data.word;
+      }
+    }
+  } catch (e) {}
+
+  // Fallback local hors-ligne si pas d'internet
   const pool = WORD_DATABASE.filter((w) => appState.selectedCategories.includes(w.category));
   const effectivePool = pool.length > 0 ? pool : WORD_DATABASE;
   let available = effectivePool.filter((w) => !appState.offlineUsedWordIds.has(w.id));
@@ -1220,8 +1241,8 @@ function prepareOfflineTurn() {
   renderOfflineGameScreen();
 }
 
-function startOfflinePlaying() {
-  drawOfflineWord();
+async function startOfflinePlaying() {
+  await drawOfflineWord();
   appState.offlineStatus = "playing";
   renderOfflineGameScreen();
   startOfflineCountdown(appState.mainTimerSec, () => {
@@ -1493,9 +1514,9 @@ function bindGameEvents() {
     }
   });
 
-  document.getElementById("btn-change-word").addEventListener("click", () => {
+  document.getElementById("btn-change-word").addEventListener("click", async () => {
     if (appState.mode === "OFFLINE") {
-      drawOfflineWord();
+      await drawOfflineWord();
       renderOfflineGameScreen();
     } else {
       sendOnlineRoomAction("change_word");

@@ -1360,7 +1360,6 @@ function renderOfflineGameScreen() {
     document.getElementById("view-explainer-phone").classList.remove("hidden");
     document.getElementById("view-guesser-phone").classList.add("hidden");
     document.getElementById("view-spectator-phone").classList.add("hidden");
-    document.getElementById("live-guesses-container").classList.add("hidden");
 
     if (appState.offlineWord) {
       document.getElementById("word-category").textContent = appState.offlineWord.category;
@@ -1539,26 +1538,12 @@ function bindGameEvents() {
     }
   });
 
-  document.getElementById("btn-guesser-give-up").addEventListener("click", () => {
-    sendOnlineRoomAction("team_dont_know");
-  });
-
   document.getElementById("btn-nobody-found").addEventListener("click", () => {
     if (appState.mode === "OFFLINE") {
       finishOfflineRound(null, false, "Aucune équipe n'a trouvé le mot.");
     } else {
       sendOnlineRoomAction("nobody_found");
     }
-  });
-
-  document.getElementById("form-submit-guess").addEventListener("submit", (e) => {
-    e.preventDefault();
-    const input = document.getElementById("input-phone-guess");
-    const guess = input.value.trim();
-    if (!guess) return;
-    sendOnlineRoomAction("submit_guess", { guess });
-    input.value = "";
-    input.focus();
   });
 
   document.getElementById("btn-next-turn").addEventListener("click", () => {
@@ -1774,7 +1759,6 @@ function renderOnlineGameScreen(room) {
   } else if (room.status === "playing" || room.status === "steal") {
     document.getElementById("state-playing").classList.add("active");
     document.getElementById("playing-explainer-photo").src = explainerPhoto;
-    document.getElementById("live-guesses-container").classList.remove("hidden");
 
     const banner = document.getElementById("phase-banner");
     if (room.status === "playing") {
@@ -1784,7 +1768,7 @@ function renderOnlineGameScreen(room) {
     } else {
       banner.className = "phase-banner steal-phase";
       document.getElementById("phase-title").textContent = `⚡ DÉLAI BONUS POUR L'AUTRE TEAM !`;
-      document.getElementById("phase-subtitle").textContent = `Tapez le mot pour voler +1 point !`;
+      document.getElementById("phase-subtitle").textContent = `Devinez à l'oral pour voler +1 point !`;
     }
 
     updateTimerDisplay(room.remainingSec, room.totalPhaseSec);
@@ -1817,7 +1801,7 @@ function renderOnlineGameScreen(room) {
           .forEach((oTeam) => {
             const btn = document.createElement("button");
             btn.className = "success-btn";
-            btn.textContent = `✅ ${oTeam.name} a trouvé à l'oral ! (+1 pt)`;
+            btn.textContent = `✅ ${oTeam.name} a deviné juste ! (+1 pt)`;
             btn.addEventListener("click", () => sendOnlineRoomAction("other_team_stole_oral", { winningTeamId: oTeam.id }));
             container.appendChild(btn);
           });
@@ -1825,22 +1809,29 @@ function renderOnlineGameScreen(room) {
     } else if ((room.status === "playing" && room.myRole === "guesser") || (room.status === "steal" && room.myRole === "opponent")) {
       viewGuesser.classList.remove("hidden");
       document.getElementById("guesser-category-hint").textContent = room.wordCategory || "Mot Mystère";
-      document.getElementById("btn-guesser-give-up").classList.toggle("hidden", room.status !== "playing");
+      const bannerEl = document.getElementById("guesser-role-banner");
+      const titleEl = document.getElementById("guesser-oral-title");
+      const descEl = document.getElementById("guesser-oral-desc");
+      if (room.status === "playing") {
+        bannerEl.textContent = `🗣️ ${room.explainerName} vous explique le mot à voix haute !`;
+        titleEl.textContent = "Devinez à l'oral avec votre groupe !";
+        descEl.textContent = `Seul(e) ${room.explainerName} peut valider sur son téléphone si votre équipe a trouvé.`;
+      } else {
+        bannerEl.textContent = `⚡ DÉLAI BONUS ! C'est à votre Team de deviner à l'oral !`;
+        titleEl.textContent = "Tentez de voler le point !";
+        descEl.textContent = `Dites votre réponse à voix haute ! ${room.explainerName} validera si vous avez juste.`;
+      }
     } else {
       viewSpectator.classList.remove("hidden");
-    }
-
-    const feed = document.getElementById("live-guesses-list");
-    if (!room.recentGuesses || room.recentGuesses.length === 0) {
-      feed.innerHTML = `<span class="empty-guesses">Aucune proposition envoyée pour l'instant...</span>`;
-    } else {
-      feed.innerHTML = room.recentGuesses
-        .map((g) =>
-          g.system
-            ? `<div class="guess-bubble system-msg">${escapeHtml(g.text)}</div>`
-            : `<div class="guess-bubble" style="border-left-color:${g.teamColor || "#6366f1"}"><strong>${escapeHtml(g.playerName)} :</strong> ${escapeHtml(g.text)} ${g.correct ? "✅" : "❌"}</div>`
-        )
-        .join("");
+      const specTitle = document.getElementById("spectator-title");
+      const specSub = document.getElementById("spectator-subtitle");
+      if (room.status === "playing") {
+        specTitle.textContent = `${room.activeTeamName} essaie de deviner à l'oral...`;
+        specSub.textContent = "Écoutez bien ! S'ils ne savent pas ou que le chrono finit, votre équipe aura un délai bonus pour répondre !";
+      } else {
+        specTitle.textContent = "L'autre équipe tente de voler le point !";
+        specSub.textContent = `${room.explainerName} validera si l'autre équipe trouve le mot.`;
+      }
     }
   } else if (room.status === "round_result") {
     document.getElementById("state-round-result").classList.add("active");

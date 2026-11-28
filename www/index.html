@@ -551,46 +551,33 @@
             </div>
           </div>
 
-          <!-- 2) VUE SUR LES TÉLÉPHONES DES JOUEURS QUI DOIVENT DEVINER (MODE ONLINE) -->
+          <!-- 2) VUE SUR LES TÉLÉPHONES DES COÉQUIPIERS (JEU À L'ORAL EN PRÉSENTIEL) -->
           <div id="view-guesser-phone" class="role-view hidden">
             <div id="guesser-role-banner" class="role-pill guesser-pill">
-              🧠 Écoutez l'explication et tapez le mot (en Français, Arabe ou Anglais) !
+              🗣️ Écoutez l'explication à voix haute et devinez en parlant avec votre groupe !
             </div>
 
-            <div class="category-hint-box">
-              Catégorie : <strong id="guesser-category-hint">...</strong>
+            <div class="spectator-box">
+              <div class="spectator-icon">🗣️</div>
+              <h3 id="guesser-oral-title">Devinez à l'oral !</h3>
+              <p id="guesser-oral-desc" class="helper-text">
+                Seule la personne qui explique valide sur son téléphone si votre groupe a trouvé le mot.
+              </p>
+              <div class="category-hint-box mt-12">
+                Catégorie : <strong id="guesser-category-hint">...</strong>
+              </div>
             </div>
-
-            <form id="form-submit-guess" class="guess-form">
-              <input
-                type="text"
-                id="input-phone-guess"
-                placeholder="Tapez votre réponse ici (FR / العربية / EN)..."
-                autocomplete="off"
-              />
-              <button type="submit" class="cta-btn">Envoyer 🎯</button>
-            </form>
-
-            <button id="btn-guesser-give-up" class="warning-btn full-width mt-12">
-              ❓ On ne sait pas ➡️ Passer le délai à l'autre Team
-            </button>
           </div>
 
-          <!-- 3) VUE SUR LES TÉLÉPHONES EN ATTENTE (MODE ONLINE) -->
+          <!-- 3) VUE SUR LES TÉLÉPHONES DE L'AUTRE TEAM -->
           <div id="view-spectator-phone" class="role-view hidden">
             <div class="spectator-box">
               <div class="spectator-icon">👀</div>
               <h3 id="spectator-title">L'autre équipe est en train de jouer...</h3>
               <p id="spectator-subtitle" class="helper-text">
-                S'ils ne trouvent pas le mot, votre téléphone se débloquera avec un délai bonus pour voler le point !
+                Écoutez bien ! S'ils ne trouvent pas le mot, votre équipe aura un délai bonus pour répondre à l'oral et voler le point !
               </p>
             </div>
-          </div>
-
-          <!-- FIL EN DIRECT DES RÉPONSES (MODE ONLINE) -->
-          <div id="live-guesses-container" class="live-guesses-box">
-            <h4>💬 Propositions en direct :</h4>
-            <div id="live-guesses-list" class="live-guesses-list"></div>
           </div>
         </div>
 
@@ -632,7 +619,7 @@
   </div>
 
   <script src="socket.io.min.js"></script>
-  <script src="words.js?v=9"></script>
-  <script src="app.js?v=9"></script>
+  <script src="words.js?v=10"></script>
+  <script src="app.js?v=10"></script>
 </body>
 </html>

@@ -207,17 +207,17 @@ app.post("/api/room-action", async (req, res) => {
       if (activeTeam) awardPointAndEndRound(room, activeTeam, null, false);
     }
   } else if (action === "team_dont_know") {
-    if (room.status === "playing") {
+    if (room.status === "playing" && (playerId === explainerId || playerId === room.hostId)) {
       const activeTeam = getCurrentActiveTeam(room);
       triggerStealPhase(room, `❓ ${activeTeam ? activeTeam.name : "Le groupe"} ne sait pas !`);
     }
   } else if (action === "other_team_stole_oral") {
-    if (room.status === "steal" && payload?.winningTeamId) {
+    if (room.status === "steal" && (playerId === explainerId || playerId === room.hostId) && payload?.winningTeamId) {
       const team = room.teams.find((t) => t.id === payload.winningTeamId);
       if (team) awardPointAndEndRound(room, team, null, true);
     }
   } else if (action === "nobody_found") {
-    if (room.status === "steal") {
+    if (room.status === "steal" && (playerId === explainerId || playerId === room.hostId)) {
       finishRoundWithoutPoint(room, "Aucune équipe n'a trouvé le mot.");
     }
   } else if (action === "next_turn") {

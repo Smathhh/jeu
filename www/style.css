@@ -1803,6 +1803,14 @@ body {
   font-weight: 700;
 }
 
+[hidden] {
+  display: none !important;
+}
+
+.room-pill {
+  white-space: nowrap;
+}
+
 /* Miroir RTL pour icônes directionnelles */
 [dir="rtl"] .icon-directional {
   transform: scaleX(-1);

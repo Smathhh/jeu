@@ -386,11 +386,15 @@ document.addEventListener("DOMContentLoaded", async () => {
             const oldPlayersCount = appState.room.players ? appState.room.players.length : 0;
             const newPlayersCount = data.roomState.players ? data.roomState.players.length : 0;
             const statusChanged = appState.room.status !== data.roomState.status;
+            const wordChanged =
+              (appState.room.secretWord?.id || null) !== (data.roomState.secretWord?.id || null);
             const guessesChanged =
               (appState.room.recentGuesses?.length || 0) !== (data.roomState.recentGuesses?.length || 0);
-            if (oldPlayersCount !== newPlayersCount || statusChanged || guessesChanged) {
+            if (oldPlayersCount !== newPlayersCount || statusChanged || wordChanged || guessesChanged) {
               appState.room = data.roomState;
               renderOnlineRoomState(data.roomState);
+            } else if (data.roomState.status === "playing" || data.roomState.status === "steal") {
+              updateTimerDisplay(data.roomState.remainingSec, data.roomState.totalPhaseSec);
             }
           }
         }
@@ -1436,12 +1440,41 @@ function bindTeamsEvents() {
   });
 }
 
+async function sendOnlineRoomAction(action, payload = {}) {
+  if (!appState.room || !appState.room.code) return;
+  try {
+    const res = await fetch(`${getApiBaseUrl()}/api/room-action`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        roomCode: appState.room.code,
+        playerId: appState.playerId,
+        action,
+        payload
+      })
+    });
+    if (res.ok) {
+      const data = await res.json();
+      if (data && data.ok && data.roomState) {
+        appState.room = data.roomState;
+        renderOnlineRoomState(data.roomState);
+        return;
+      }
+    }
+  } catch (e) {}
+
+  // Fallback Socket.IO
+  if (socket) {
+    socket.emit(action, payload);
+  }
+}
+
 function bindGameEvents() {
   document.getElementById("btn-start-turn").addEventListener("click", () => {
     if (appState.mode === "OFFLINE") {
       startOfflinePlaying();
     } else {
-      socket.emit("start_turn");
+      sendOnlineRoomAction("start_turn");
     }
   });
 
@@ -1465,7 +1498,7 @@ function bindGameEvents() {
       drawOfflineWord();
       renderOfflineGameScreen();
     } else {
-      socket.emit("change_word");
+      sendOnlineRoomAction("change_word");
     }
   });
 
@@ -1473,7 +1506,7 @@ function bindGameEvents() {
     if (appState.mode === "OFFLINE") {
       finishOfflineRound(appState.offlineTeams[appState.offlineTeamIdx], false);
     } else {
-      socket.emit("team_found_oral");
+      sendOnlineRoomAction("team_found_oral");
     }
   });
 
@@ -1481,19 +1514,19 @@ function bindGameEvents() {
     if (appState.mode === "OFFLINE") {
       triggerOfflineSteal();
     } else {
-      socket.emit("team_dont_know");
+      sendOnlineRoomAction("team_dont_know");
     }
   });
 
   document.getElementById("btn-guesser-give-up").addEventListener("click", () => {
-    socket.emit("team_dont_know");
+    sendOnlineRoomAction("team_dont_know");
   });
 
   document.getElementById("btn-nobody-found").addEventListener("click", () => {
     if (appState.mode === "OFFLINE") {
       finishOfflineRound(null, false, "Aucune équipe n'a trouvé le mot.");
     } else {
-      socket.emit("nobody_found");
+      sendOnlineRoomAction("nobody_found");
     }
   });
 
@@ -1502,7 +1535,7 @@ function bindGameEvents() {
     const input = document.getElementById("input-phone-guess");
     const guess = input.value.trim();
     if (!guess) return;
-    socket.emit("submit_guess", { guess });
+    sendOnlineRoomAction("submit_guess", { guess });
     input.value = "";
     input.focus();
   });
@@ -1511,7 +1544,7 @@ function bindGameEvents() {
     if (appState.mode === "OFFLINE") {
       prepareOfflineTurn();
     } else {
-      socket.emit("next_turn");
+      sendOnlineRoomAction("next_turn");
     }
   });
 
@@ -1525,7 +1558,7 @@ function bindGameEvents() {
       showScreen("screen-game");
       prepareOfflineTurn();
     } else {
-      socket.emit("play_again");
+      sendOnlineRoomAction("play_again");
     }
   });
 }
@@ -1764,7 +1797,7 @@ function renderOnlineGameScreen(room) {
             const btn = document.createElement("button");
             btn.className = "success-btn";
             btn.textContent = `✅ ${oTeam.name} a trouvé à l'oral ! (+1 pt)`;
-            btn.addEventListener("click", () => socket.emit("other_team_stole_oral", { winningTeamId: oTeam.id }));
+            btn.addEventListener("click", () => sendOnlineRoomAction("other_team_stole_oral", { winningTeamId: oTeam.id }));
             container.appendChild(btn);
           });
       }

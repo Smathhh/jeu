@@ -162,6 +162,103 @@ app.get("/api/room-state", (req, res) => {
   res.json({ ok: true, roomState: personalState });
 });
 
+// Endpoint HTTP universel pour les actions de jeu (garantit que "Voir le mot", "Trouvé", "Ne sait pas", etc. fonctionnent toujours sur mobile même si WebSocket coupe)
+app.post("/api/room-action", (req, res) => {
+  const { roomCode, playerId, action, payload } = req.body || {};
+  const code = (roomCode || "").toUpperCase().trim();
+  const room = rooms.get(code);
+  if (!room) {
+    return res.status(404).json({ ok: false, error: "Salle introuvable" });
+  }
+
+  const explainerId = getCurrentExplainerId(room);
+
+  if (action === "start_turn") {
+    if (room.status === "ready" && (playerId === explainerId || playerId === room.hostId)) {
+      drawWordForRoom(room);
+      room.status = "playing";
+      room.recentGuesses = [];
+      const activeTeam = getCurrentActiveTeam(room);
+      startRoomCountdown(room, room.settings.mainTimerSec, () => {
+        triggerStealPhase(room, `⏰ Temps écoulé pour ${activeTeam ? activeTeam.name : "le groupe"} !`);
+      });
+      broadcastRoomState(room);
+    }
+  } else if (action === "change_word") {
+    if (room.status === "playing" && (playerId === explainerId || playerId === room.hostId)) {
+      drawWordForRoom(room);
+      broadcastRoomState(room);
+    }
+  } else if (action === "team_found_oral") {
+    if (room.status === "playing" && (playerId === explainerId || playerId === room.hostId)) {
+      const activeTeam = getCurrentActiveTeam(room);
+      if (activeTeam) awardPointAndEndRound(room, activeTeam, null, false);
+    }
+  } else if (action === "team_dont_know") {
+    if (room.status === "playing") {
+      const activeTeam = getCurrentActiveTeam(room);
+      triggerStealPhase(room, `❓ ${activeTeam ? activeTeam.name : "Le groupe"} ne sait pas !`);
+    }
+  } else if (action === "other_team_stole_oral") {
+    if (room.status === "steal" && payload?.winningTeamId) {
+      const team = room.teams.find((t) => t.id === payload.winningTeamId);
+      if (team) awardPointAndEndRound(room, team, null, true);
+    }
+  } else if (action === "nobody_found") {
+    if (room.status === "steal") {
+      finishRoundWithoutPoint(room, "Aucune équipe n'a trouvé le mot.");
+    }
+  } else if (action === "next_turn") {
+    if (room.status === "round_result") {
+      room.status = "ready";
+      room.recentGuesses = [];
+      broadcastRoomState(room);
+    }
+  } else if (action === "play_again") {
+    room.teams.forEach((t) => {
+      t.score = 0;
+      t.currentExplainerIdx = 0;
+    });
+    room.currentTeamIdx = 0;
+    room.recentGuesses = [];
+    room.status = "ready";
+    broadcastRoomState(room);
+  } else if (action === "submit_guess" && payload?.guess) {
+    if (room.status === "playing" || room.status === "steal") {
+      const player = room.players.find((p) => p.id === playerId);
+      const activeTeam = getCurrentActiveTeam(room);
+      const playerTeam = player ? room.teams.find((t) => t.memberIds.includes(player.id)) : null;
+      if (
+        player &&
+        playerTeam &&
+        activeTeam &&
+        player.id !== explainerId &&
+        ((room.status === "playing" && playerTeam.id === activeTeam.id) ||
+          (room.status === "steal" && playerTeam.id !== activeTeam.id))
+      ) {
+        const cleanGuess = String(payload.guess).trim().slice(0, 40);
+        if (cleanGuess) {
+          const correct = isGuessCorrect(cleanGuess, room.currentWord);
+          room.recentGuesses.push({
+            playerName: player.name,
+            teamName: playerTeam.name,
+            teamColor: playerTeam.color,
+            text: cleanGuess,
+            correct
+          });
+          if (correct) {
+            awardPointAndEndRound(room, playerTeam, player.name, room.status === "steal");
+          } else {
+            broadcastRoomState(room);
+          }
+        }
+      }
+    }
+  }
+
+  return res.json({ ok: true, roomState: buildSanitizedStateForPlayer(room, playerId) });
+});
+
 function generateRoomCode() {
   const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
   let code = "";

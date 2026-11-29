@@ -1,197 +1,279 @@
 <!DOCTYPE html>
-<html lang="fr" dir="ltr">
+<html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>KalimaPlay — FR / العربية / EN</title>
-  <meta name="theme-color" content="#090d1e" />
+  <title>KalimaPlay — لعبة السهرة مع العائلة والصحاب</title>
+  <meta name="theme-color" content="#FFF4E0" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="KalimaPlay" />
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/svg+xml" href="icon.svg" />
   <link rel="apple-touch-icon" href="icon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800;900&family=Fredoka:wght@600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=9" />
+  <!-- Typographie chaleureuse & ludique : Baloo Bhaijaan 2 + Changa pour les titres, Tajawal + Cairo pour le corps -->
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@600;700;800&family=Cairo:wght@600;700;800;900&family=Changa:wght@700;800&family=Tajawal:wght@500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=14" />
 </head>
 <body>
-  <div class="bg-orb orb-1"></div>
-  <div class="bg-orb orb-2"></div>
-  <div class="bg-orb orb-3"></div>
+  <!-- Lettres de calligraphie arabe flottantes décoratives (style fait-main) -->
+  <div class="floating-calligraphy" aria-hidden="true">
+    <span class="cali-letter cali-1">ك</span>
+    <span class="cali-letter cali-2">ل</span>
+    <span class="cali-letter cali-3">م</span>
+    <span class="cali-letter cali-4">ة</span>
+    <span class="cali-letter cali-5">؟</span>
+  </div>
 
   <div class="app-container">
     <!-- BANNIÈRE D'INSTALLATION DISCRÈTE & DISMISSABLE -->
     <aside id="install-banner" class="install-banner hidden" aria-label="Installation de l'application">
       <div class="install-banner-left">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M12 3v12" />
           <path d="m7 10 5 5 5-5" />
           <path d="M5 21h14" />
         </svg>
-        <span data-i18n="installText">Installer KalimaPlay sur votre mobile</span>
+        <span data-i18n="installText">ثبّت KalimaPlay على تيليفونك</span>
       </div>
       <div class="install-banner-actions">
-        <button type="button" id="btn-install-pwa" class="install-action-btn" data-i18n="installBtn">Installer</button>
-        <button type="button" id="btn-dismiss-install" class="dismiss-btn" aria-label="Fermer la bannière d'installation" data-i18n-aria="dismissInstallAria">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M18 6 6 18" />
-            <path d="m6 6 12 12" />
-          </svg>
-        </button>
+        <button type="button" id="btn-install-pwa" class="install-action-btn" data-i18n="installBtn">تثبيت</button>
+        <button type="button" id="btn-dismiss-install" class="dismiss-btn" aria-label="Fermer">✕</button>
       </div>
     </aside>
 
-    <!-- HEADER COMPACT : Logo + Nom, Sélecteur de langue (FR | العربية | EN), Son accessible -->
+    <!-- TOP BAR : Logo wordmark "KalimaPlay" avec bulle dessinée à la main + sélecteur AR / FR / EN en pilules -->
     <header class="top-bar">
       <div class="brand" id="btn-brand-home" style="cursor:pointer">
-        <span class="brand-logo" aria-hidden="true">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="9" />
-            <circle cx="12" cy="12" r="4" />
-            <path d="M12 3v2M12 19v2M3 12h2M19 12h2" />
+        <span class="brand-speech-icon" aria-hidden="true">
+          <!-- Icône bulle de BD dessinée à la main -->
+          <svg width="42" height="42" viewBox="0 0 48 48" fill="none">
+            <path d="M8 12C8 7.58172 11.5817 4 16 4H34C38.4183 4 42 7.58172 42 12V26C42 30.4183 38.4183 34 34 34H22L12 42V34H16C11.5817 34 8 30.4183 8 26V12Z" fill="#F4A226" stroke="#0F4C5C" stroke-width="3.5" stroke-linejoin="round"/>
+            <path d="M18 17H32M18 24H26" stroke="#0F4C5C" stroke-width="3.5" stroke-linecap="round"/>
+            <circle cx="35" cy="10" r="5" fill="#E04F33" stroke="#0F4C5C" stroke-width="2.5"/>
           </svg>
         </span>
-        <div>
-          <h1>Kalima<span>Play</span></h1>
-        </div>
+        <span class="brand-wordmark">Kalima<span>Play</span></span>
       </div>
 
       <div class="header-actions">
-        <div class="lang-segmented" role="group" aria-label="Choix de la langue" data-i18n-aria="langGroupAria">
-          <button type="button" class="lang-btn" data-lang="fr" aria-pressed="true">FR</button>
-          <button type="button" class="lang-btn" data-lang="ar" aria-pressed="false">العربية</button>
+        <div class="lang-segmented" role="group" aria-label="Choix de la langue">
+          <button type="button" class="lang-btn" data-lang="ar" aria-pressed="true">AR</button>
+          <button type="button" class="lang-btn" data-lang="fr" aria-pressed="false">FR</button>
           <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
         </div>
 
-        <span id="room-code-header-pill" class="room-pill hidden">SALLE : <strong id="header-room-code">----</strong></span>
+        <span id="room-code-header-pill" class="room-pill hidden">CODE : <strong id="header-room-code">----</strong></span>
 
-        <button id="btn-sound-toggle" class="icon-btn" aria-pressed="true" aria-label="Son activé" data-i18n-aria="soundOnAria">
-          <svg id="icon-sound-on" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <button id="btn-theme-toggle" class="icon-btn" title="Mode Jour / Nuit" aria-label="Changer le thème">🌙</button>
+
+        <button id="btn-sound-toggle" class="icon-btn" aria-pressed="true" aria-label="Son activé">
+          <svg id="icon-sound-on" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
             <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
-            <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
           </svg>
-          <svg id="icon-sound-off" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+          <svg id="icon-sound-off" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
             <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
             <line x1="22" y1="9" x2="16" y2="15" />
             <line x1="16" y1="9" x2="22" y2="15" />
           </svg>
-          <span class="sr-only" id="sound-sr-label" data-i18n="soundOnAria">Son activé</span>
+          <span class="sr-only" id="sound-sr-label">Son activé</span>
         </button>
 
-        <button id="btn-server-config" class="icon-btn" title="Adresse du serveur Backend (Mode Online)" aria-label="Configuration serveur">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="12" cy="12" r="10" />
-            <path d="M2 12h20" />
-            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
-          </svg>
-        </button>
-
-        <button id="btn-back-main-menu" class="secondary-btn sm-btn hidden" data-i18n="menuBtn">Accueil</button>
+        <button id="btn-server-config" class="icon-btn hidden" title="Serveur" aria-label="Serveur">🌐</button>
+        <button id="btn-back-main-menu" class="secondary-btn sm-btn hidden" data-i18n="menuBtn">الرئيسية</button>
       </div>
     </header>
 
-    <!-- ==================== ÉCRAN 0-A : MENU PRINCIPAL SÉPARANT LES 2 JEUX ==================== -->
+    <!-- ==================== ÉCRAN 0-A : LANDING CHALEUREUX (SOIRÉE JEUX ENTRE AMIS) ==================== -->
     <section id="screen-games-hub" class="screen active">
-      <div class="hero-redesigned">
-        <svg class="hero-mascot" viewBox="0 0 80 80" fill="none" aria-hidden="true">
-          <defs>
-            <linearGradient id="hubGrad" x1="0" y1="0" x2="80" y2="80" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#7c3aed" />
-              <stop offset="100%" stop-color="#ec4899" />
-            </linearGradient>
-          </defs>
-          <rect x="8" y="10" width="64" height="54" rx="22" fill="url(#hubGrad)" />
-          <path d="M26 62 L20 72 L36 64 Z" fill="#ec4899" />
-          <circle cx="30" cy="36" r="5" fill="#ffffff" />
-          <circle cx="50" cy="36" r="5" fill="#ffffff" />
-          <circle cx="31" cy="36" r="2.2" fill="#090d1e" />
-          <circle cx="51" cy="36" r="2.2" fill="#090d1e" />
-          <path d="M32 47 Q40 54 48 47" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" fill="none" />
-        </svg>
-        <div class="hero-copy">
-          <h2 class="hero-title" data-i18n="hubTitle">Choisissez votre Jeu !</h2>
-          <p class="hero-slogan" data-i18n="hubSlogan">2 jeux de soirée trilingues (FR • العربية • EN) sur 1 ou plusieurs téléphones.</p>
+      <!-- SALUTATION CHALEUREUSE + AVATAR CLIQUABLE -->
+      <div class="warm-greeting-bar">
+        <div class="greeting-text-wrap">
+          <p class="greeting-eyebrow" data-i18n="greetingEyebrow">سهرة النشاط والضحك 🍵</p>
+          <h1 class="greeting-headline" id="greeting-headline-text">
+            Salam <span id="hub-player-name-display" class="greeting-name-highlight">smath</span> 👋 <span data-i18n="greetingQuestion">واش نلعبو؟</span>
+          </h1>
         </div>
+
+        <button type="button" id="btn-open-profile-sheet-hub" class="greeting-avatar-btn" title="Modifier mon profil" aria-label="Modifier mon profil">
+          <img id="hub-my-avatar-img" src="https://api.dicebear.com/9.x/adventurer/png?seed=smath" alt="Mon avatar" class="greeting-avatar-img" />
+          <span class="greeting-avatar-edit-dot" aria-hidden="true">✎</span>
+        </button>
       </div>
 
-      <!-- LES 2 GRANDS JEUX SÉPARÉS -->
-      <div class="modes-grid">
-        <!-- JEU 1 : KALIMA TEAMS (DEVINE LE MOT EN ÉQUIPES) -->
-        <article class="mode-card game-hub-card teams-game-card" id="card-select-game-teams">
-          <div class="mode-card-header">
-            <span class="mode-icon-box" style="background: rgba(124, 58, 237, 0.25); color: #c4b5fd;" aria-hidden="true">
-              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="10" />
-                <circle cx="12" cy="12" r="6" />
-                <circle cx="12" cy="12" r="2" />
-              </svg>
-            </span>
-            <div class="mode-badges">
-              <span class="badge badge-online" data-i18n="game1Badge">Jeu d'Équipes</span>
-            </div>
+      <!-- GRILLE DES 2 CARTES À JOUER PHYSIQUES (HERO IMPOSTEUR + SECONDAIRE KALIMA TEAMS) -->
+      <div class="playing-cards-showcase">
+
+        <!-- HERO CARD (GRANDE) : IMPOSTEUR -->
+        <article class="physical-play-card card-hero-imposter bounce-in-1" id="card-select-game-imposter">
+          <div class="physical-card-top">
+            <span class="hand-tag tag-new" data-i18n="badgeNew">NEW ✨ جديد</span>
+            <span class="hand-tag tag-players" data-i18n="imposterPlayersTag">3–15 لاعبين</span>
           </div>
-          <h3 class="mode-title" data-i18n="game1Title">1. Kalima Teams (Devine le Mot)</h3>
-          <p class="mode-desc" data-i18n="game1Desc">
-            Divisez-vous en Teams, faites deviner le mot trilingue sans le dire et volez le point pendant le délai bonus !
-          </p>
-          <button type="button" class="btn-primary-unified">
-            <span data-i18n="playTeamsBtn">Jouer à Kalima Teams</span>
-            <svg class="icon-directional" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+
+          <!-- ILLUSTRATION FLAT / HAND-DRAWN : Groupe d'amis qui rient + 1 personnage avec masque malicieux -->
+          <div class="card-illustration illus-imposter" aria-hidden="true">
+            <svg viewBox="0 0 340 165" width="100%" height="100%" fill="none">
+              <!-- Fond décoratif arche marocaine & bulles -->
+              <rect x="8" y="8" width="324" height="149" rx="18" fill="#FFE3D3" stroke="#0F4C5C" stroke-width="2.5"/>
+              <!-- Lettres arabes flottantes dans l'illustration -->
+              <text x="28" y="42" fill="#E04F33" font-family="Cairo, sans-serif" font-weight="900" font-size="22" opacity="0.45">؟</text>
+              <text x="295" y="45" fill="#0F4C5C" font-family="Cairo, sans-serif" font-weight="900" font-size="20" opacity="0.35">سر</text>
+
+              <!-- Bulle de dialogue gauche : "أتاي!" -->
+              <g transform="translate(22, 18)">
+                <rect x="0" y="0" width="66" height="30" rx="12" fill="#FFFFFF" stroke="#0F4C5C" stroke-width="2.5"/>
+                <path d="M25 30 L20 39 L34 30 Z" fill="#FFFFFF" stroke="#0F4C5C" stroke-width="2"/>
+                <circle cx="20" cy="15" r="3" fill="#2A9D8F"/>
+                <circle cx="33" cy="15" r="3" fill="#2A9D8F"/>
+                <circle cx="46" cy="15" r="3" fill="#2A9D8F"/>
+              </g>
+
+              <!-- Bulle de dialogue droite (Imposteur qui bluffe : "حتى أنا 😅") -->
+              <g transform="translate(244, 16)">
+                <rect x="0" y="0" width="72" height="32" rx="12" fill="#F4A226" stroke="#0F4C5C" stroke-width="2.5"/>
+                <path d="M40 32 L48 41 L30 32 Z" fill="#F4A226" stroke="#0F4C5C" stroke-width="2"/>
+                <text x="36" y="21" fill="#0F4C5C" font-family="Tajawal, sans-serif" font-weight="800" font-size="13" text-anchor="middle">هممم 😏</text>
+              </g>
+
+              <!-- Ami 1 (Gauche - sourit) -->
+              <g transform="translate(45, 58)">
+                <path d="M10 95 C10 68 58 68 58 95 Z" fill="#2A9D8F" stroke="#0F4C5C" stroke-width="3"/>
+                <circle cx="34" cy="40" r="24" fill="#F4C29F" stroke="#0F4C5C" stroke-width="3"/>
+                <!-- Cheveux bouclés -->
+                <path d="M12 34 C10 14 58 14 56 34 C50 22 20 22 12 34 Z" fill="#0F4C5C"/>
+                <circle cx="26" cy="39" r="3" fill="#0F4C5C"/>
+                <circle cx="42" cy="39" r="3" fill="#0F4C5C"/>
+                <path d="M26 48 Q34 55 42 48" stroke="#0F4C5C" stroke-width="3" stroke-linecap="round" fill="none"/>
+              </g>
+
+              <!-- Ami 3 (Droite - regarde avec suspicion) -->
+              <g transform="translate(228, 58)">
+                <path d="M10 95 C10 68 58 68 58 95 Z" fill="#F4A226" stroke="#0F4C5C" stroke-width="3"/>
+                <circle cx="34" cy="40" r="24" fill="#E9B18A" stroke="#0F4C5C" stroke-width="3"/>
+                <!-- Foulard / Cheveux -->
+                <path d="M10 38 C10 12 58 12 58 38" fill="#E04F33" stroke="#0F4C5C" stroke-width="3"/>
+                <circle cx="25" cy="40" r="3" fill="#0F4C5C"/>
+                <circle cx="41" cy="40" r="3" fill="#0F4C5C"/>
+                <path d="M27 50 H41" stroke="#0F4C5C" stroke-width="3" stroke-linecap="round"/>
+              </g>
+
+              <!-- PERSONNAGE CENTRAL : L'IMPOSTEUR AVEC MASQUE MALICIEUX -->
+              <g transform="translate(128, 42)">
+                <path d="M6 112 C6 76 78 76 78 112 Z" fill="#E04F33" stroke="#0F4C5C" stroke-width="3.5"/>
+                <circle cx="42" cy="46" r="29" fill="#F6CBA8" stroke="#0F4C5C" stroke-width="3.5"/>
+                <!-- Chapeau / Fez stylisé -->
+                <path d="M25 22 L30 6 H54 L59 22 Z" fill="#E04F33" stroke="#0F4C5C" stroke-width="3" stroke-linejoin="round"/>
+                <!-- Masque d'imposteur noir/teal sur les yeux -->
+                <rect x="17" y="33" width="50" height="18" rx="9" fill="#0F4C5C"/>
+                <circle cx="31" cy="42" r="5" fill="#F4A226"/>
+                <circle cx="53" cy="42" r="5" fill="#F4A226"/>
+                <circle cx="33" cy="42" r="2" fill="#0F4C5C"/>
+                <circle cx="55" cy="42" r="2" fill="#0F4C5C"/>
+                <!-- Sourire en coin malicieux -->
+                <path d="M31 59 Q43 66 54 56" stroke="#0F4C5C" stroke-width="3.2" stroke-linecap="round" fill="none"/>
+              </g>
+            </svg>
+          </div>
+
+          <div class="physical-card-body">
+            <h2 class="physical-card-title" data-i18n="game2Title">Imposteur · المحتال</h2>
+            <p class="physical-card-microcopy" data-i18n="game2Desc">
+              الكل عارف الكلمة... إلا واحد 😏
+            </p>
+          </div>
+
+          <button type="button" class="tactile-btn btn-terracotta">
+            <span data-i18n="playImposterBtn">ابدأ اللعب</span>
+            <svg class="icon-directional" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M5 12h14" />
               <path d="m12 5 7 7-7 7" />
             </svg>
           </button>
         </article>
 
-        <!-- JEU 2 : JEU DE L'IMPOSTEUR -->
-        <article class="mode-card game-hub-card imposter-game-card is-recommended" id="card-select-game-imposter">
-          <div class="mode-card-header">
-            <span class="mode-icon-box" style="background: rgba(244, 63, 94, 0.25); color: #fda4af;" aria-hidden="true">
-              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M2 12a5 5 0 0 0 5 5 8 8 0 0 1 5 2 8 8 0 0 1 5-2 5 5 0 0 0 5-5V7h-5a8 8 0 0 0-5 2 8 8 0 0 0-5-2H2Z" />
-                <path d="M6 11c1.5 0 3 .5 3 2-2 0-3 0-3-2Z" />
-                <path d="M18 11c-1.5 0-3 .5-3 2 2 0 3 0 3-2Z" />
-              </svg>
-            </span>
-            <div class="mode-badges">
-              <span class="badge badge-recommended" data-i18n="badgeNew">Nouveau</span>
-              <span class="badge badge-offline" data-i18n="game2Badge">Bluff & Vote</span>
-            </div>
+        <!-- SECONDARY CARD : KALIMA TEAMS -->
+        <article class="physical-play-card card-secondary-teams bounce-in-2" id="card-select-game-teams">
+          <div class="physical-card-top">
+            <span class="hand-tag tag-teal" data-i18n="game1Badge">فرق وتحدي ⚡</span>
+            <span class="hand-tag tag-players" data-i18n="teamsPlayersTag">4+ لاعبين</span>
           </div>
-          <h3 class="mode-title" data-i18n="game2Title">2. Jeu de l'Imposteur</h3>
-          <p class="mode-desc" data-i18n="game2Desc">
-            Tout le monde reçoit le même mot secret... sauf l'Imposteur ! Donnez un indice chacun à l'oral et démasquez-le !
-          </p>
-          <button type="button" class="btn-primary-unified" style="background: linear-gradient(135deg, #e11d48, #f97316);">
-            <span data-i18n="playImposterBtn">Jouer à l'Imposteur</span>
-            <svg class="icon-directional" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+
+          <!-- ILLUSTRATION FLAT / HAND-DRAWN : Deux équipes qui crient des réponses avec sablier -->
+          <div class="card-illustration illus-teams" aria-hidden="true">
+            <svg viewBox="0 0 340 135" width="100%" height="100%" fill="none">
+              <rect x="8" y="8" width="324" height="119" rx="18" fill="#D8F3DC" stroke="#0F4C5C" stroke-width="2.5"/>
+
+              <!-- Équipe A (Gauche) -->
+              <g transform="translate(26, 36)">
+                <path d="M6 86 C6 60 54 60 54 86 Z" fill="#0F4C5C" stroke="#0F4C5C" stroke-width="3"/>
+                <circle cx="30" cy="34" r="21" fill="#F4C29F" stroke="#0F4C5C" stroke-width="3"/>
+                <circle cx="24" cy="32" r="2.8" fill="#0F4C5C"/>
+                <circle cx="37" cy="32" r="2.8" fill="#0F4C5C"/>
+                <!-- Bouche grande ouverte qui crie le mot -->
+                <ellipse cx="32" cy="43" rx="6" ry="4.5" fill="#E04F33" stroke="#0F4C5C" stroke-width="2"/>
+              </g>
+
+              <!-- Éclairs & Bulles au centre (VS / Chrono) -->
+              <g transform="translate(132, 24)">
+                <circle cx="38" cy="44" r="28" fill="#F4A226" stroke="#0F4C5C" stroke-width="3"/>
+                <text x="38" y="52" fill="#0F4C5C" font-family="Changa, sans-serif" font-weight="800" font-size="22" text-anchor="middle">VS</text>
+                <!-- Petites lignes d'énergie dessinées à la main -->
+                <path d="M2 24 L14 30 M62 30 L74 24 M4 62 L15 56 M61 56 L73 62" stroke="#E04F33" stroke-width="3" stroke-linecap="round"/>
+              </g>
+
+              <!-- Équipe B (Droite) -->
+              <g transform="translate(252, 36)">
+                <path d="M6 86 C6 60 54 60 54 86 Z" fill="#E04F33" stroke="#0F4C5C" stroke-width="3"/>
+                <circle cx="30" cy="34" r="21" fill="#E9B18A" stroke="#0F4C5C" stroke-width="3"/>
+                <circle cx="23" cy="32" r="2.8" fill="#0F4C5C"/>
+                <circle cx="36" cy="32" r="2.8" fill="#0F4C5C"/>
+                <path d="M22 43 Q30 50 38 43" stroke="#0F4C5C" stroke-width="3" stroke-linecap="round" fill="none"/>
+              </g>
+            </svg>
+          </div>
+
+          <div class="physical-card-body">
+            <h2 class="physical-card-title" data-i18n="game1Title">Kalima Teams · تحدي الفرق</h2>
+            <p class="physical-card-microcopy" data-i18n="game1Desc">
+              فرقتك ضد فرقتهم، شكون يخمن أسرع؟
+            </p>
+          </div>
+
+          <button type="button" class="tactile-btn btn-teal">
+            <span data-i18n="playTeamsBtn">العب مع فرقتك</span>
+            <svg class="icon-directional" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M5 12h14" />
               <path d="m12 5 7 7-7 7" />
             </svg>
           </button>
         </article>
+
       </div>
 
-      <!-- PROFIL RÉDUIT : avatar + pseudo sur une ligne -->
-      <button type="button" id="btn-open-profile-sheet-hub" class="profile-row-btn mt-16">
-        <span class="profile-row-info">
-          <img id="hub-my-avatar-img" src="https://api.dicebear.com/9.x/adventurer/png?seed=Yassine" alt="Avatar" class="profile-avatar-thumb" />
-          <span class="profile-text">
-            <span class="profile-label" data-i18n="profileLabel">Votre profil</span>
-            <span id="hub-player-name-display" class="profile-name">Yassine</span>
-          </span>
-        </span>
-        <span class="profile-edit-hint">
-          <span data-i18n="profileEdit">Modifier</span>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M12 20h9" />
-            <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
-          </svg>
-        </span>
-      </button>
+      <!-- BAS D'ÉCRAN CONVIVIAL : "SHAB QUI JOUENT + ASTUCE DU JOUR" & BOUTON COMMENT JOUER -->
+      <footer class="social-footer-strip">
+        <div class="friends-playing-pill">
+          <div class="avatar-stack" aria-hidden="true">
+            <img src="https://api.dicebear.com/9.x/adventurer/png?seed=Yassine&backgroundColor=ffdfbf" alt="" />
+            <img src="https://api.dicebear.com/9.x/adventurer/png?seed=Salma&backgroundColor=ffd5dc" alt="" />
+            <img src="https://api.dicebear.com/9.x/adventurer/png?seed=Karim&backgroundColor=c0aede" alt="" />
+            <img src="https://api.dicebear.com/9.x/adventurer/png?seed=Nour&backgroundColor=d1d4f9" alt="" />
+          </div>
+          <div class="friends-playing-copy">
+            <strong data-i18n="tipTitle">💡 نصيحة السهرة :</strong>
+            <span data-i18n="tipText">إلى كنتي المحتال، متزربش فالجواب وتبع نفس الموجه ديالهم!</span>
+          </div>
+        </div>
+
+        <button type="button" id="btn-open-tutorial" class="hand-help-btn">
+          <span>📖</span>
+          <span data-i18n="howToPlay">كيفاش نلعبو؟</span>
+        </button>
+      </footer>
     </section>
 
     <!-- ==================== ÉCRAN 0-B : CHOIX DU MODE (1 TÉLÉPHONE VS MULTI-TÉLÉPHONES) ==================== -->
@@ -277,7 +359,7 @@
 
       <!-- LIEN DISCRET "COMMENT JOUER ?" -->
       <div class="footer-help">
-        <button type="button" id="btn-open-tutorial" class="help-link-btn">
+        <button type="button" id="btn-open-tutorial-2" class="help-link-btn">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="12" cy="12" r="10" />
             <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
@@ -912,7 +994,7 @@
   </div>
 
   <script src="/socket.io/socket.io.js"></script>
-  <script src="words.js?v=13"></script>
-  <script src="app.js?v=13"></script>
+  <script src="words.js?v=14"></script>
+  <script src="app.js?v=14"></script>
 </body>
 </html>

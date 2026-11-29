@@ -1815,3 +1815,617 @@ body {
 [dir="rtl"] .icon-directional {
   transform: scaleX(-1);
 }
+
+/* ==========================================================================
+   DIRECTION ARTISTIQUE CHALEUREUSE "SOIRÉE JEUX AU MAROC" (v14)
+   Fond Crème / Sable (#FFF4E0) + Motif Zellige subtil + Cartes à jouer physiques
+   Palette 4 couleurs : Deep Teal (#0F4C5C), Terracotta (#E04F33), Saffron (#F4A226), Mint (#2A9D8F)
+   ZÉRO néon, ZÉRO dégradé violet-rose, ZÉRO glassmorphism.
+   ========================================================================== */
+:root {
+  --sand-bg: #FFF4E0;
+  --paper-card: #FFFFFF;
+  --paper-warm: #FFF9EE;
+  --ink-teal: #0F4C5C;
+  --ink-body: #173742;
+  --ink-muted: #4A6870;
+  --terracotta: #E04F33;
+  --saffron: #F4A226;
+  --mint: #2A9D8F;
+  --mint-light: #D8F3DC;
+  --outline-bold: 3px solid #0F4C5C;
+  --shadow-offset: 6px 6px 0px #0F4C5C;
+  --shadow-offset-sm: 4px 4px 0px #0F4C5C;
+  --shadow-offset-press: 2px 2px 0px #0F4C5C;
+  --font-display: 'Baloo Bhaijaan 2', 'Changa', 'Cairo', sans-serif;
+  --font-body: 'Tajawal', 'Cairo', sans-serif;
+}
+
+/* Mode Sombre secondaire optionnel (Chocolat chaud / Terracotta nuit — sans bleu marine froid) */
+body.dark-theme {
+  --sand-bg: #1F1916;
+  --paper-card: #2C231E;
+  --paper-warm: #362B25;
+  --ink-teal: #F4A226;
+  --ink-body: #FFF4E0;
+  --ink-muted: #D8C3A5;
+  --outline-bold: 3px solid #F4A226;
+  --shadow-offset: 6px 6px 0px #0C0908;
+  --shadow-offset-sm: 4px 4px 0px #0C0908;
+}
+
+/* Supprimer toutes les anciennes orbes néon et le glassmorphism */
+.bg-orb {
+  display: none !important;
+}
+
+body {
+  background-color: var(--sand-bg) !important;
+  color: var(--ink-body) !important;
+  font-family: var(--font-body) !important;
+  font-size: 16px !important;
+  /* Motif géométrique Zellige marocain subtil en filigrane */
+  background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%230F4C5C' stroke-width='1' stroke-opacity='0.055'%3E%3Cpath d='M30 0L40 20L60 30L40 40L30 60L20 40L0 30L20 20Z'/%3E%3Ccircle cx='30' cy='30' r='8'/%3E%3C/g%3E%3C/svg%3E") !important;
+}
+
+/* Lettres de calligraphie arabe flottantes autour */
+.floating-calligraphy {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+.cali-letter {
+  position: absolute;
+  font-family: var(--font-display);
+  font-weight: 800;
+  color: var(--ink-teal);
+  opacity: 0.07;
+  user-select: none;
+}
+.cali-1 { top: 8%; left: 5%; font-size: 90px; transform: rotate(-14deg); }
+.cali-2 { top: 24%; right: 4%; font-size: 76px; transform: rotate(12deg); color: var(--terracotta); opacity: 0.09; }
+.cali-3 { bottom: 18%; left: 6%; font-size: 84px; transform: rotate(16deg); color: var(--mint); opacity: 0.08; }
+.cali-4 { bottom: 8%; right: 7%; font-size: 96px; transform: rotate(-10deg); }
+.cali-5 { top: 52%; left: 48%; font-size: 110px; transform: rotate(8deg); color: var(--saffron); opacity: 0.08; }
+
+.app-container {
+  position: relative;
+  z-index: 1;
+  max-width: 440px; /* Cadre Mobile-first 390-440px */
+  margin: 0 auto;
+  padding: 14px 16px 48px;
+}
+
+@media (min-width: 960px) {
+  .app-container {
+    max-width: 1200px; /* Variante Desktop 1440px */
+    padding: 24px 32px 64px;
+  }
+}
+
+/* TOP BAR : Fait-main, bordure franche, zéro flou */
+.top-bar {
+  background: var(--paper-card) !important;
+  backdrop-filter: none !important;
+  border: var(--outline-bold) !important;
+  box-shadow: var(--shadow-offset-sm) !important;
+  border-radius: 22px !important;
+  padding: 10px 14px !important;
+  margin-bottom: 18px !important;
+}
+
+.brand-speech-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transform: rotate(-4deg);
+}
+
+.brand-wordmark {
+  font-family: var(--font-display);
+  font-size: 1.55rem;
+  font-weight: 800;
+  color: #0F4C5C;
+  letter-spacing: -0.3px;
+}
+body.dark-theme .brand-wordmark {
+  color: #FFF4E0;
+}
+.brand-wordmark span {
+  color: var(--terracotta) !important;
+  background: none !important;
+  -webkit-text-fill-color: var(--terracotta) !important;
+}
+
+/* Sélecteur de langue en pilules (AR / FR / EN) */
+.lang-segmented {
+  background: var(--paper-warm) !important;
+  border: 2.5px solid #0F4C5C !important;
+  border-radius: 999px !important;
+  padding: 3px !important;
+  gap: 2px;
+}
+.lang-btn {
+  min-height: 34px !important;
+  min-width: 38px !important;
+  padding: 0 10px !important;
+  border-radius: 999px !important;
+  font-family: var(--font-display) !important;
+  font-size: 13px !important;
+  font-weight: 800 !important;
+  color: #0F4C5C !important;
+  background: transparent !important;
+}
+body.dark-theme .lang-btn {
+  color: #FFF4E0 !important;
+}
+.lang-btn[aria-pressed="true"] {
+  background: var(--saffron) !important;
+  color: #0F4C5C !important;
+  box-shadow: 2px 2px 0px #0F4C5C;
+}
+
+.icon-btn {
+  background: var(--paper-warm) !important;
+  border: 2.5px solid #0F4C5C !important;
+  color: #0F4C5C !important;
+  box-shadow: 2px 2px 0px #0F4C5C;
+  border-radius: 12px !important;
+  width: 40px !important;
+  height: 40px !important;
+}
+body.dark-theme .icon-btn {
+  color: #FFF4E0 !important;
+}
+.icon-btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: 0px 0px 0px #0F4C5C;
+}
+
+/* SALUTATION CHALEUREUSE + AVATAR CLIQUABLE */
+.warm-greeting-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  background: var(--paper-warm);
+  border: var(--outline-bold);
+  border-radius: 22px;
+  padding: 14px 16px;
+  box-shadow: var(--shadow-offset-sm);
+  margin-bottom: 20px;
+}
+
+.greeting-eyebrow {
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: var(--terracotta);
+  margin-bottom: 2px;
+}
+
+.greeting-headline {
+  font-family: var(--font-display);
+  font-size: 1.45rem;
+  font-weight: 800;
+  color: var(--ink-body);
+  line-height: 1.25;
+}
+@media (min-width: 960px) {
+  .greeting-headline {
+    font-size: 1.85rem;
+  }
+}
+
+.greeting-name-highlight {
+  display: inline-block;
+  background: var(--saffron);
+  color: #0F4C5C;
+  padding: 0 10px;
+  border-radius: 10px;
+  border: 2px solid #0F4C5C;
+  transform: rotate(-1.5deg);
+}
+
+.greeting-avatar-btn {
+  position: relative;
+  flex-shrink: 0;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  border: 3px solid #0F4C5C;
+  background: var(--saffron);
+  box-shadow: 3px 3px 0px #0F4C5C;
+  padding: 0;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+.greeting-avatar-btn:hover {
+  transform: scale(1.06) rotate(4deg);
+}
+.greeting-avatar-btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0px #0F4C5C;
+}
+.greeting-avatar-img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.greeting-avatar-edit-dot {
+  position: absolute;
+  bottom: -2px;
+  inset-inline-end: -2px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--terracotta);
+  color: #FFFFFF;
+  border: 2px solid #0F4C5C;
+  font-size: 12px;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ==========================================================================
+   CARTES À JOUER PHYSIQUES (HERO "IMPOSTEUR" + SECONDAIRE "KALIMA TEAMS")
+   Coins très arrondis, bordure épaisse, ombre décalée, légère rotation (-1.5° / +1.5°)
+   ========================================================================== */
+.playing-cards-showcase {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+@media (min-width: 960px) {
+  .playing-cards-showcase {
+    display: grid;
+    grid-template-columns: 1.18fr 0.92fr;
+    align-items: stretch;
+    gap: 32px;
+    padding: 12px 4px;
+  }
+}
+
+.physical-play-card {
+  background: var(--paper-card);
+  border: 3.5px solid #0F4C5C;
+  border-radius: 28px;
+  padding: 20px;
+  box-shadow: 7px 7px 0px #0F4C5C;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  cursor: pointer;
+  position: relative;
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.15s ease;
+}
+
+/* Légère rotation façon vraies cartes posées sur la table */
+.card-hero-imposter {
+  transform: rotate(-1.2deg);
+  background: #FFFFFF;
+}
+.card-secondary-teams {
+  transform: rotate(1.2deg);
+  background: var(--paper-warm);
+}
+body.dark-theme .card-hero-imposter {
+  background: #2C231E;
+}
+body.dark-theme .card-secondary-teams {
+  background: #362B25;
+}
+
+.physical-play-card:hover {
+  transform: rotate(0deg) translateY(-4px);
+  box-shadow: 9px 9px 0px #0F4C5C;
+}
+.physical-play-card:active {
+  transform: rotate(0deg) translate(4px, 4px);
+  box-shadow: 3px 3px 0px #0F4C5C;
+}
+
+/* Animation de rebond doux au chargement */
+@keyframes cardBounceIn {
+  0% { opacity: 0; transform: translateY(22px) scale(0.95); }
+  70% { opacity: 1; transform: translateY(-4px) scale(1.01); }
+  100% { opacity: 1; }
+}
+.bounce-in-1 {
+  animation: cardBounceIn 0.48s cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+}
+.bounce-in-2 {
+  animation: cardBounceIn 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) 0.08s backwards;
+}
+
+.physical-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.hand-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 14px;
+  border-radius: 999px;
+  border: 2.5px solid #0F4C5C;
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  font-weight: 800;
+  box-shadow: 2px 2px 0px #0F4C5C;
+}
+.tag-new {
+  background: var(--saffron);
+  color: #0F4C5C;
+  transform: rotate(-2deg);
+}
+.tag-teal {
+  background: var(--mint);
+  color: #FFFFFF;
+}
+.tag-players {
+  background: #FFFFFF;
+  color: #0F4C5C;
+}
+
+.card-illustration {
+  width: 100%;
+  border-radius: 20px;
+  overflow: hidden;
+}
+.illus-imposter {
+  height: 165px;
+}
+.illus-teams {
+  height: 135px;
+}
+@media (min-width: 960px) {
+  .illus-imposter { height: 195px; }
+  .illus-teams { height: 175px; }
+}
+
+.physical-card-body {
+  flex: 1;
+}
+
+.physical-card-title {
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: 800;
+  color: var(--ink-body);
+  line-height: 1.15;
+  margin-bottom: 6px;
+}
+.card-secondary-teams .physical-card-title {
+  font-size: 1.55rem;
+}
+
+.physical-card-microcopy {
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+  line-height: 1.45;
+}
+
+/* Boutons tactiles avec ombre décalée qui rétrécit au clic */
+.tactile-btn {
+  width: 100%;
+  min-height: 54px;
+  padding: 12px 20px;
+  border-radius: 18px;
+  border: 3px solid #0F4C5C;
+  box-shadow: 5px 5px 0px #0F4C5C;
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease;
+}
+.tactile-btn:hover {
+  filter: brightness(1.05);
+}
+.tactile-btn:active {
+  transform: translate(3px, 3px);
+  box-shadow: 2px 2px 0px #0F4C5C;
+}
+
+.btn-terracotta {
+  background: var(--terracotta);
+  color: #FFFFFF;
+}
+.btn-teal {
+  background: #0F4C5C;
+  color: #FFF4E0;
+}
+body.dark-theme .btn-teal {
+  background: var(--mint);
+  color: #FFFFFF;
+}
+
+/* ==========================================================================
+   BAS D'ÉCRAN CONVIVIAL : AVATARS DES AMIS + ASTUCE DU JOUR
+   ========================================================================== */
+.social-footer-strip {
+  margin-top: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+@media (min-width: 960px) {
+  .social-footer-strip {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
+
+.friends-playing-pill {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--paper-card);
+  border: 2.5px solid #0F4C5C;
+  border-radius: 20px;
+  padding: 10px 14px;
+  box-shadow: var(--shadow-offset-sm);
+  flex: 1;
+}
+
+.avatar-stack {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+.avatar-stack img {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 2px solid #0F4C5C;
+  background: var(--saffron);
+  margin-inline-start: -10px;
+}
+.avatar-stack img:first-child {
+  margin-inline-start: 0;
+}
+
+.friends-playing-copy {
+  font-size: 0.92rem;
+  line-height: 1.35;
+  color: var(--ink-body);
+}
+.friends-playing-copy strong {
+  color: var(--terracotta);
+  margin-inline-end: 4px;
+}
+
+.hand-help-btn {
+  min-height: 48px;
+  padding: 10px 18px;
+  border-radius: 18px;
+  background: var(--saffron);
+  border: 2.5px solid #0F4C5C;
+  box-shadow: 3px 3px 0px #0F4C5C;
+  color: #0F4C5C;
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+.hand-help-btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0px #0F4C5C;
+}
+
+/* Harmonisation des cartes et boutons des écrans secondaires avec le thème Crème/Zellige */
+.glass-card,
+.mode-card,
+.bottom-sheet,
+.game-stage,
+.team-card,
+.score-pill {
+  background: var(--paper-card) !important;
+  backdrop-filter: none !important;
+  border: 3px solid #0F4C5C !important;
+  box-shadow: var(--shadow-offset) !important;
+  color: var(--ink-body) !important;
+}
+
+.helper-text,
+.ready-instruction,
+.mode-desc,
+.profile-label,
+.setting-group label {
+  color: var(--ink-muted) !important;
+}
+
+.hero-title,
+.mode-title,
+.sheet-title,
+.explainer-prompt,
+.glass-card h2,
+.glass-card h3 {
+  font-family: var(--font-display) !important;
+  color: var(--ink-body) !important;
+}
+
+.btn-primary-unified,
+.cta-btn,
+.primary-btn {
+  background: var(--terracotta) !important;
+  color: #FFFFFF !important;
+  border: 3px solid #0F4C5C !important;
+  box-shadow: 4px 4px 0px #0F4C5C !important;
+  border-radius: 16px !important;
+  font-family: var(--font-display) !important;
+}
+.btn-primary-unified:active,
+.cta-btn:active,
+.primary-btn:active {
+  transform: translate(2px, 2px) !important;
+  box-shadow: 2px 2px 0px #0F4C5C !important;
+}
+
+.secondary-btn {
+  background: var(--paper-warm) !important;
+  color: var(--ink-body) !important;
+  border: 2.5px solid #0F4C5C !important;
+  box-shadow: 3px 3px 0px #0F4C5C !important;
+}
+
+input[type="text"],
+input[type="number"] {
+  background: var(--paper-warm) !important;
+  color: var(--ink-body) !important;
+  border: 2.5px solid #0F4C5C !important;
+  font-weight: 700;
+}
+
+.cat-tile-btn {
+  background: var(--paper-warm) !important;
+  color: var(--ink-body) !important;
+  border: 2.5px solid #0F4C5C !important;
+  box-shadow: 3px 3px 0px #0F4C5C !important;
+}
+.cat-tile-btn[aria-pressed="true"] {
+  background: #FFE3D3 !important;
+  border-color: var(--terracotta) !important;
+}
+body.dark-theme .cat-tile-btn[aria-pressed="true"] {
+  background: #4A251D !important;
+}
+
+.word-card,
+.quick-number-box,
+.spectator-box,
+.live-guesses-box,
+.leaderboard-row,
+.tutorial-step {
+  background: var(--paper-warm) !important;
+  border: 2.5px solid #0F4C5C !important;
+  color: var(--ink-body) !important;
+}
+
+.lang-fr .word-text {
+  color: var(--ink-body) !important;
+}
+.lang-ar .word-text {
+  color: var(--terracotta) !important;
+}
+.lang-en .word-text {
+  color: var(--mint) !important;
+}

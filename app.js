@@ -27,8 +27,8 @@ const appState = {
   gameType: "teams", // 'teams' (Kalima Teams) | 'imposter' (Jeu de l'Imposteur)
   mode: "OFFLINE", // 'OFFLINE' (1 téléphone) | 'ONLINE' (multi-téléphones)
   playerId: getOrCreatePlayerId(),
-  playerName: localStorage.getItem(PLAYER_NAME_KEY) || "Yassine",
-  playerPhoto: localStorage.getItem(PLAYER_PHOTO_KEY) || getAvatarUrl("Yassine"),
+  playerName: localStorage.getItem(PLAYER_NAME_KEY) || "smath",
+  playerPhoto: localStorage.getItem(PLAYER_PHOTO_KEY) || getAvatarUrl("smath"),
   selectedCategories: [...ALL_CATEGORIES],
   soundEnabled: true,
   serverBaseUrl: window.location.origin,
@@ -201,68 +201,76 @@ const HOME_I18N = {
     catsSettingLabel: "Catégories de mots",
     selectAll: "Tout sélectionner",
     deselectAll: "Tout désélectionner",
-    hubTitle: "Choisissez votre Jeu !",
-    hubSlogan: "2 jeux de soirée trilingues (FR • العربية • EN) sur 1 ou plusieurs téléphones.",
-    game1Badge: "Jeu d'Équipes",
-    game1Title: "1. Kalima Teams (Devine le Mot)",
-    game1Desc: "Divisez-vous en Teams, faites deviner le mot trilingue sans le dire et volez le point pendant le délai bonus !",
-    playTeamsBtn: "Jouer à Kalima Teams",
-    badgeNew: "Nouveau",
+    greetingEyebrow: "Soirée jeux entre amis 🍵",
+    greetingQuestion: "On joue à quoi ?",
+    imposterPlayersTag: "3–15 joueurs",
+    teamsPlayersTag: "4+ joueurs",
+    game1Badge: "Équipes ⚡",
+    game1Title: "Kalima Teams",
+    game1Desc: "Ta team contre la leur, qui devine le plus vite ?",
+    playTeamsBtn: "Jouer en équipes",
+    badgeNew: "NEW ✨",
     game2Badge: "Bluff & Vote",
-    game2Title: "2. Jeu de l'Imposteur",
-    game2Desc: "Tout le monde reçoit le même mot secret... sauf l'Imposteur ! Donnez un indice chacun à l'oral et démasquez-le !",
-    playImposterBtn: "Jouer à l'Imposteur",
-    changeGameBtn: "Changer de jeu"
+    game2Title: "Imposteur",
+    game2Desc: "Tout le monde connaît le mot... sauf un 😏",
+    playImposterBtn: "Lancer la partie",
+    changeGameBtn: "Changer de jeu",
+    tipTitle: "💡 Astuce de soirée :",
+    tipText: "Si tu es l'Imposteur, hoche la tête avec assurance et donne un indice vague !"
   },
   ar: {
     dir: "rtl",
-    installText: "ثبّت لعبة KalimaPlay على هاتفك",
+    installText: "ثبّت KalimaPlay على تيليفونك",
     installBtn: "تثبيت",
     langGroupAria: "اختيار اللغة",
     soundOnAria: "الصوت مفعّل",
     soundOffAria: "الصوت مكتوم",
     menuBtn: "الرئيسية",
-    heroTitle: "اشرح الكلمة لفريقك!",
-    heroSlogan: "تحدّي الشرح السريع بدون نطق الكلمة.",
-    badgeOffline: "بدون إنترنت",
+    heroTitle: "اشرح الكلمة لفرقتك!",
+    heroSlogan: "تحدّي الشرح السريع بلا ما تنطق الكلمة.",
+    badgeOffline: "بلا أنترنيت",
     badgeRecommended: "موصى به",
     badgeMultiplayer: "جماعي",
-    modeSingleTitle: "هاتف واحد",
-    modeSingleDesc: "مرّروا نفس الهاتف بين اللاعبين في كل جولة.",
-    modeMultiTitle: "كل لاعب بهاتفه",
-    modeMultiDesc: "انضموا لنفس الغرفة عبر الرمز أو QR كود مباشرة.",
-    modeSelectBtn: "اختر هذا الوضع",
-    profileLabel: "ملفك الشخصي",
-    profileEdit: "تعديل",
-    howToPlay: "كيف نلعب؟",
-    profileSheetTitle: "تعديل الملف الشخصي",
-    pseudoLabel: "اسمك المستعار",
-    chooseAvatarLabel: "اختر صورة رمزية",
+    modeSingleTitle: "تيليفون واحد",
+    modeSingleDesc: "دوزو نفس التيليفون بيناتكم فكل جولة.",
+    modeMultiTitle: "كل واحد بتيليفونو",
+    modeMultiDesc: "دخلو لنفس الغرفة بالكود ولا QR كود مباشرة.",
+    modeSelectBtn: "اختار هاد الوضع",
+    profileLabel: "البروفيل ديالك",
+    profileEdit: "بدّل",
+    howToPlay: "كيفاش نلعبو؟",
+    profileSheetTitle: "بدّل البروفيل ديالك",
+    pseudoLabel: "السمية ديالك",
+    chooseAvatarLabel: "اختار الصورة",
     uploadPhotoLabel: "📷 صورتي",
     saveProfileBtn: "حفظ",
-    tutorialTitle: "طريقة اللعب في 3 خطوات",
-    step1Title: "كوّنوا الفرق",
-    step1Desc: "العبوا على هاتف واحد مشترك أو كل شخص بهاتفه عبر رمز الغرفة.",
-    step2Title: "اشرح بدون نطق الكلمة",
-    step2Desc: "تظهر الكلمة بالعربية والفرنسية والإنجليزية، وعلى فريقك تخمينها قبل انتهاء الوقت.",
-    step3Title: "مهلة إضافية للفريق الآخر",
-    step3Desc: "إذا لم يعرف فريقك أو انتهى الوقت، يحصل الفريق المنافس على مهلة لخطف النقطة.",
-    gotItBtn: "فهمت!",
+    tutorialTitle: "كيفاش نلعبو فـ 3 خطوات",
+    step1Title: "ختارو اللعبة والوضع",
+    step1Desc: "لعبو بتيليفون واحد كيدور بيناتكم ولا كل واحد بتيليفونو بالكود.",
+    step2Title: "المحتال ولا تحدي الفرق",
+    step2Desc: "الكلمات بثلاثة اللغات (العربية، الفرنسية، الإنجليزية) باش كلشي يفهم ويضحك.",
+    step3Title: "صوّتو وجمعو النقاط",
+    step3Desc: "شدّو المحتال ولا خطفو النقطة من الفرقة الأخرى فالمهلة الإضافية!",
+    gotItBtn: "واخا، فهمت!",
     catsSettingLabel: "فئات الكلمات",
     selectAll: "تحديد الكل",
     deselectAll: "إلغاء الكل",
-    hubTitle: "اختر لعبتك!",
-    hubSlogan: "لعبتان جماعيتان بثلاث لغات (FR • العربية • EN) على هاتف واحد أو عدة هواتف.",
-    game1Badge: "لعبة الفرق",
-    game1Title: "1. Kalima Teams (تخمين الكلمات)",
-    game1Desc: "انقسموا إلى فرق، اشرحوا الكلمة بدون نطقها واخطفوا النقطة في المهلة الإضافية!",
-    playTeamsBtn: "العب Kalima Teams",
-    badgeNew: "جديد",
+    greetingEyebrow: "سهرة النشاط والضحك 🍵",
+    greetingQuestion: "واش نلعبو؟",
+    imposterPlayersTag: "3–15 لاعبين",
+    teamsPlayersTag: "4+ لاعبين",
+    game1Badge: "فرق وتحدي ⚡",
+    game1Title: "Kalima Teams · تحدي الفرق",
+    game1Desc: "فرقتك ضد فرقتهم، شكون يخمن أسرع؟",
+    playTeamsBtn: "العب مع فرقتك",
+    badgeNew: "NEW ✨ جديد",
     game2Badge: "خداع وتصويت",
-    game2Title: "2. لعبة المحتال (Imposteur)",
-    game2Desc: "الجميع يعرف الكلمة السرية... إلا المحتال! أعطوا تلميحاً واحداً وصوّتوا لكشفه!",
-    playImposterBtn: "العب المحتال",
-    changeGameBtn: "تغيير اللعبة"
+    game2Title: "Imposteur · المحتال",
+    game2Desc: "الكل عارف الكلمة... إلا واحد 😏",
+    playImposterBtn: "ابدأ اللعب",
+    changeGameBtn: "بدّل اللعبة",
+    tipTitle: "💡 نصيحة السهرة :",
+    tipText: "إلى كنتي المحتال، متزربش فالجواب وتبع نفس الموجة ديالهم!"
   },
   en: {
     dir: "ltr",
@@ -301,18 +309,22 @@ const HOME_I18N = {
     catsSettingLabel: "Word categories",
     selectAll: "Select all",
     deselectAll: "Deselect all",
-    hubTitle: "Choose your Game!",
-    hubSlogan: "2 trilingual party games (FR • العربية • EN) on 1 or multiple phones.",
-    game1Badge: "Team Game",
-    game1Title: "1. Kalima Teams (Guess the Word)",
-    game1Desc: "Split into teams, describe the trilingual word without saying it and steal points!",
-    playTeamsBtn: "Play Kalima Teams",
-    badgeNew: "New",
+    greetingEyebrow: "Game night with friends 🍵",
+    greetingQuestion: "What are we playing?",
+    imposterPlayersTag: "3–15 players",
+    teamsPlayersTag: "4+ players",
+    game1Badge: "Team Battle ⚡",
+    game1Title: "Kalima Teams",
+    game1Desc: "Your team vs theirs, who guesses faster?",
+    playTeamsBtn: "Play in Teams",
+    badgeNew: "NEW ✨",
     game2Badge: "Bluff & Vote",
-    game2Title: "2. The Imposter Game",
-    game2Desc: "Everyone gets the same secret word... except the Imposter! Give one clue each and vote them out!",
-    playImposterBtn: "Play Imposter",
-    changeGameBtn: "Change game"
+    game2Title: "Imposteur",
+    game2Desc: "Everyone knows the word... except one 😏",
+    playImposterBtn: "Start Playing",
+    changeGameBtn: "Change game",
+    tipTitle: "💡 Game night tip:",
+    tipText: "If you're the Impostor, nod confidently and give a clever, vague clue!"
   }
 };
 
@@ -389,7 +401,7 @@ const CATEGORY_META = {
   }
 };
 
-let currentUiLang = localStorage.getItem("kalimaplay_ui_lang") || "fr";
+let currentUiLang = localStorage.getItem("kalimaplay_ui_lang") || "ar";
 
 function applyUiLanguage(lang) {
   currentUiLang = HOME_I18N[lang] ? lang : "fr";
@@ -839,6 +851,26 @@ function bindHeaderAndMenuEvents() {
   document.getElementById("btn-open-tutorial").addEventListener("click", () => {
     document.getElementById("sheet-tutorial").classList.remove("hidden");
   });
+  const btnTut2 = document.getElementById("btn-open-tutorial-2");
+  if (btnTut2) {
+    btnTut2.addEventListener("click", () => {
+      document.getElementById("sheet-tutorial").classList.remove("hidden");
+    });
+  }
+
+  // Bascule Mode Clair (Crème/Sable #FFF4E0) / Mode Nuit secondaire
+  const btnTheme = document.getElementById("btn-theme-toggle");
+  if (btnTheme) {
+    if (localStorage.getItem("kalimaplay_dark_mode") === "1") {
+      document.body.classList.add("dark-theme");
+      btnTheme.textContent = "☀️";
+    }
+    btnTheme.addEventListener("click", () => {
+      const isDark = document.body.classList.toggle("dark-theme");
+      localStorage.setItem("kalimaplay_dark_mode", isDark ? "1" : "0");
+      btnTheme.textContent = isDark ? "☀️" : "🌙";
+    });
+  }
 
   // Fermeture des bottom sheets
   document.querySelectorAll("[data-close-sheet]").forEach((btn) => {

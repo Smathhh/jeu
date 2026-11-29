@@ -1303,7 +1303,7 @@ function renderOfflineLobby() {
     card.innerHTML = `
       <img src="${p.photo}" alt="${escapeHtml(p.name)}" class="avatar-sm" />
       <span>${escapeHtml(p.name)}</span>
-      <button type="button" style="background:none;color:#fda4af;font-size:1.1rem">×</button>
+      <button type="button" style="background:none;color:var(--terracotta);font-size:1.1rem;font-weight:900">×</button>
     `;
     card.querySelector("button").addEventListener("click", () => {
       appState.offlinePlayers.splice(idx, 1);
@@ -1371,7 +1371,7 @@ function renderOfflineTeamsPreview() {
     card.innerHTML = `
       <div class="team-card-header">
         <input type="text" class="team-name-input" value="${escapeHtml(team.name)}" />
-        <span class="category-pill" style="background:${team.color}33; border-color:${team.color}; color:#fff;">
+        <span class="category-pill">
           ${team.members.length} pers.
         </span>
       </div>
@@ -1548,14 +1548,14 @@ function renderOfflineGameScreen() {
         <span class="score-team-name">${escapeHtml(team.name)}</span>
         <span class="score-team-sub">${team.members.map((m) => escapeHtml(m.name)).join(", ")}</span>
       </div>
-      <div class="score-points">${team.score} <small style="font-size:0.75rem;color:#94a3b8">/ ${appState.winningScore}</small></div>
+      <div class="score-points">${team.score} <small style="font-size:0.75rem;color:var(--ink-muted)">/ ${appState.winningScore}</small></div>
     `;
     bar.appendChild(pill);
   });
 
   document.getElementById("my-phone-identity").innerHTML = `
     <span>📱 <strong>Mode Offline (1 Seul Téléphone)</strong></span>
-    <span style="color:#6ee7b7;font-weight:700">Passez le téléphone à l'explicateur du tour !</span>
+    <span style="color:var(--terracotta);font-weight:800">Passez le téléphone à l'explicateur du tour !</span>
   `;
 
   document.querySelectorAll(".game-state").forEach((el) => el.classList.remove("active"));
@@ -1645,7 +1645,7 @@ function renderOfflineVictory() {
       <div class="leaderboard-row" style="border-left: 5px solid ${t.color}">
         <div>
           <strong>#${i + 1} ${escapeHtml(t.name)}</strong>
-          <div style="font-size:0.82rem;color:#94a3b8">${t.members.map((m) => escapeHtml(m.name)).join(", ")}</div>
+          <div style="font-size:0.82rem;color:var(--ink-muted);font-weight:700">${t.members.map((m) => escapeHtml(m.name)).join(", ")}</div>
         </div>
         <div style="font-size:1.3rem;font-weight:900">${t.score} pts</div>
       </div>
@@ -1872,7 +1872,7 @@ function renderOnlineLobby(room) {
     card.innerHTML = `
       <img src="${photo}" alt="" class="avatar-sm" />
       <span>${isHostPlayer ? "👑 " : ""}${escapeHtml(p.name)} ${isMe ? "(Moi)" : ""}</span>
-      ${room.isHost && !isHostPlayer ? `<button type="button" style="background:none;color:#fda4af;font-size:1.1rem">×</button>` : ""}
+      ${room.isHost && !isHostPlayer ? `<button type="button" style="background:none;color:var(--terracotta);font-size:1.1rem;font-weight:900">×</button>` : ""}
     `;
     const btn = card.querySelector("button");
     if (btn) {
@@ -1928,7 +1928,7 @@ function renderOnlineTeamsPreview(room) {
     card.innerHTML = `
       <div class="team-card-header">
         <input type="text" class="team-name-input" value="${escapeHtml(team.name)}" ${!room.isHost && !isMyTeam ? "readonly" : ""} />
-        <span class="category-pill" style="background:${team.color}33; border-color:${team.color}; color:#fff;">
+        <span class="category-pill">
           ${team.members.length} pers.
         </span>
       </div>
@@ -1959,14 +1959,14 @@ function renderOnlineGameScreen(room) {
         <span class="score-team-name">${escapeHtml(team.name)} ${team.id === room.myTeamId ? "⭐" : ""}</span>
         <span class="score-team-sub">${team.members.map((m) => escapeHtml(m.name)).join(", ")}</span>
       </div>
-      <div class="score-points">${team.score} <small style="font-size:0.75rem;color:#94a3b8">/ ${room.settings.winningScore}</small></div>
+      <div class="score-points">${team.score} <small style="font-size:0.75rem;color:var(--ink-muted)">/ ${room.settings.winningScore}</small></div>
     `;
     bar.appendChild(pill);
   });
 
   document.getElementById("my-phone-identity").innerHTML = `
     <span>📱 Téléphone de : <strong>${escapeHtml(room.myName)}</strong> (${escapeHtml(room.myTeamName || "")})</span>
-    <span style="color:#f472b6;font-weight:700">${room.myRole === "explainer" ? "🎙️ EXPLICATEUR" : room.myRole === "guesser" ? "🧠 DEVINEUR" : "👀 ÉQUIPE ADVERSE"}</span>
+    <span style="color:var(--terracotta);font-weight:800">${room.myRole === "explainer" ? "🎙️ EXPLICATEUR" : room.myRole === "guesser" ? "🧠 DEVINEUR" : "👀 ÉQUIPE ADVERSE"}</span>
   `;
 
   document.querySelectorAll(".game-state").forEach((el) => el.classList.remove("active"));
@@ -2099,7 +2099,7 @@ function renderOnlineVictory(room) {
       <div class="leaderboard-row" style="border-left: 5px solid ${t.color}">
         <div>
           <strong>#${i + 1} ${escapeHtml(t.name)}</strong>
-          <div style="font-size:0.82rem;color:#94a3b8">${t.members.map((m) => escapeHtml(m.name)).join(", ")}</div>
+          <div style="font-size:0.82rem;color:var(--ink-muted);font-weight:700">${t.members.map((m) => escapeHtml(m.name)).join(", ")}</div>
         </div>
         <div style="font-size:1.3rem;font-weight:900">${t.score} pts</div>
       </div>
@@ -2285,7 +2285,7 @@ function renderImposterVoteGrid(playersList, onSelectPlayer) {
         <img src="${p.photo || getAvatarUrl(p.name)}" alt="" class="avatar-md" />
         <div style="text-align:start;">
           <div style="font-weight:800;font-size:1rem;">${escapeHtml(p.name)}</div>
-          <div style="font-size:0.78rem;color:#fda4af;">🗳️ Voter contre ${escapeHtml(p.name)}</div>
+          <div style="font-size:0.82rem;color:var(--terracotta);font-weight:800;">🗳️ Voter contre ${escapeHtml(p.name)}</div>
         </div>
       </div>
     `;
@@ -2455,16 +2455,16 @@ function renderImposterResultView({ caught, accusedName, accusedVotes, imposters
                   ${row.role === "imposter" ? "🕵️ Imposteur" : "🟢 Citoyen"}
                 </span>
               </div>
-              <div style="font-size:0.78rem;color:#c7d2fe;margin-top:2px;">
+              <div style="font-size:0.82rem;color:var(--ink-muted);font-weight:700;margin-top:2px;">
                 ${(row.reasons || []).map(escapeHtml).join(" • ")}
               </div>
             </div>
           </div>
           <div style="text-align:end;">
-            <div style="font-size:0.85rem;color:${row.roundPoints > 0 ? "#6ee7b7" : "#94a3b8"};font-weight:800;">
+            <div style="font-size:0.9rem;color:${row.roundPoints > 0 ? "#0F4C5C" : "var(--ink-muted)"};font-weight:900;">
               +${row.roundPoints} pt${row.roundPoints > 1 ? "s" : ""}
             </div>
-            <div style="font-size:1.25rem;font-weight:900;color:#f8fafc;">
+            <div style="font-size:1.3rem;font-weight:900;color:var(--terracotta);">
               ${row.totalScore} pts
             </div>
           </div>

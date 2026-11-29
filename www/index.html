@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <!-- Typographie chaleureuse & ludique : Baloo Bhaijaan 2 + Changa pour les titres, Tajawal + Cairo pour le corps -->
   <link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@600;700;800&family=Cairo:wght@600;700;800;900&family=Changa:wght@700;800&family=Tajawal:wght@500;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=14" />
+  <link rel="stylesheet" href="style.css?v=15" />
 </head>
 <body>
   <!-- Lettres de calligraphie arabe flottantes décoratives (style fait-main) -->
@@ -856,10 +856,10 @@
             </div>
 
             <!-- Affiché si Imposteur -->
-            <div id="imposter-alert-box" class="spectator-box hidden" style="border-color:#f43f5e; background:rgba(225, 29, 72, 0.16);">
+            <div id="imposter-alert-box" class="spectator-box hidden" style="border-color:#E04F33; background:#FFE3D3;">
               <div style="font-size:3rem;">🕵️‍♂️</div>
-              <h3 style="color:#fda4af; font-size:1.4rem; margin:6px 0;">VOUS ÊTES L'IMPOSTEUR !</h3>
-              <p class="helper-text" style="color:#fecdd3;">
+              <h3 style="color:#8C1D0B; font-size:1.4rem; margin:6px 0;">VOUS ÊTES L'IMPOSTEUR !</h3>
+              <p class="helper-text" style="color:#8C1D0B;">
                 Vous n'avez pas le mot secret ! Écoutez les indices des autres joueurs dans la catégorie ci-dessus et bluffez pour ne pas être démasqué !
               </p>
             </div>
@@ -872,9 +872,9 @@
 
         <!-- ÉTAPE B : INDICES À L'ORAL, DÉBAT & CHRONOMÈTRE (1 TÉLÉPHONE & MULTI-TÉLÉPHONES) -->
         <div id="imposter-state-discuss" class="game-state">
-          <div class="phase-banner steal-phase" style="border-color:#f43f5e;">
+          <div class="phase-banner steal-phase" style="border-color:#E04F33;">
             <span>🕵️‍♂️ Débat & Indices à l'oral : Qui est l'Imposteur ?</span>
-            <span id="imposter-timer-badge" style="font-size:1.3rem; font-weight:900; color:#fda4af;">120s</span>
+            <span id="imposter-timer-badge" style="font-size:1.3rem; font-weight:900; color:#8C1D0B;">120s</span>
           </div>
 
           <!-- En mode Multi-Téléphones : chaque joueur voit sa propre carte sur son téléphone avec bouton Masquer -->
@@ -901,9 +901,9 @@
                   <div class="word-text" id="imposter-online-en"></div>
                 </div>
               </div>
-              <div id="imposter-online-bluff-msg" class="spectator-box hidden" style="border-color:#f43f5e; background:rgba(225, 29, 72, 0.16);">
-                <h3 style="color:#fda4af;">🕵️‍♂️ VOUS ÊTES L'IMPOSTEUR !</h3>
-                <p class="helper-text" style="color:#fecdd3;">Écoutez les indices des autres et faites semblant de connaître le mot !</p>
+              <div id="imposter-online-bluff-msg" class="spectator-box hidden" style="border-color:#E04F33; background:#FFE3D3;">
+                <h3 style="color:#8C1D0B;">🕵️‍♂️ VOUS ÊTES L'IMPOSTEUR !</h3>
+                <p class="helper-text" style="color:#8C1D0B;">Écoutez les indices des autres et faites semblant de connaître le mot !</p>
               </div>
             </div>
           </div>
@@ -994,7 +994,7 @@
   </div>
 
   <script src="socket.io.min.js"></script>
-  <script src="words.js?v=14"></script>
-  <script src="app.js?v=14"></script>
+  <script src="words.js?v=15"></script>
+  <script src="app.js?v=15"></script>
 </body>
 </html>

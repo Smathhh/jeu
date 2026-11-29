@@ -2331,13 +2331,14 @@ body.dark-theme .btn-teal {
   box-shadow: 1px 1px 0px #0F4C5C;
 }
 
-/* Harmonisation des cartes et boutons des écrans secondaires avec le thème Crème/Zellige */
+/* Harmonisation Haute-Lisibilité (WCAG AAA) de TOUS les écrans avec le thème Crème/Zellige */
 .glass-card,
 .mode-card,
 .bottom-sheet,
 .game-stage,
 .team-card,
-.score-pill {
+.score-pill,
+.action-box {
   background: var(--paper-card) !important;
   backdrop-filter: none !important;
   border: 3px solid #0F4C5C !important;
@@ -2345,12 +2346,17 @@ body.dark-theme .btn-teal {
   color: var(--ink-body) !important;
 }
 
+/* Textes secondaires bien foncés et lisibles sur fond crème/blanc */
 .helper-text,
 .ready-instruction,
 .mode-desc,
 .profile-label,
-.setting-group label {
+.setting-group label,
+.score-team-sub,
+.lang-tag,
+.empty-guesses {
   color: var(--ink-muted) !important;
+  font-weight: 700 !important;
 }
 
 .hero-title,
@@ -2358,9 +2364,207 @@ body.dark-theme .btn-teal {
 .sheet-title,
 .explainer-prompt,
 .glass-card h2,
-.glass-card h3 {
+.glass-card h3,
+.action-box h3,
+.score-team-name,
+.score-points {
   font-family: var(--font-display) !important;
   color: var(--ink-body) !important;
+}
+
+/* Barre d'identité du téléphone (#my-phone-identity) */
+.my-phone-bar {
+  background: var(--paper-warm) !important;
+  border: 2.5px solid #0F4C5C !important;
+  box-shadow: 3px 3px 0px #0F4C5C !important;
+  color: var(--ink-body) !important;
+  font-weight: 700 !important;
+}
+.my-phone-bar span {
+  color: var(--ink-body) !important;
+}
+.my-phone-bar strong {
+  color: var(--terracotta) !important;
+}
+
+/* Chronomètre circulaire (#timer-circle) : fond jaune safran clair, texte bleu pétrole très visible */
+.timer-circle {
+  background: var(--saffron) !important;
+  border: 3.5px solid #0F4C5C !important;
+  box-shadow: 4px 4px 0px #0F4C5C !important;
+  color: #0F4C5C !important;
+}
+.timer-circle #timer-seconds,
+.timer-circle small {
+  color: #0F4C5C !important;
+  font-weight: 900 !important;
+}
+.timer-circle.urgent {
+  background: var(--terracotta) !important;
+  border-color: #0F4C5C !important;
+  color: #FFFFFF !important;
+}
+.timer-circle.urgent #timer-seconds,
+.timer-circle.urgent small {
+  color: #FFFFFF !important;
+}
+.timer-progress-track {
+  background: var(--paper-warm) !important;
+  border: 2px solid #0F4C5C !important;
+  height: 12px !important;
+}
+.timer-progress-bar {
+  background: var(--terracotta) !important;
+}
+
+/* Bannières de phase & Badges */
+.phase-banner.normal-phase {
+  background: #D8F3DC !important;
+  border: 2.5px solid #0F4C5C !important;
+  color: #0F4C5C !important;
+}
+.phase-banner.steal-phase {
+  background: #FFE3D3 !important;
+  border: 2.5px solid #E04F33 !important;
+  color: #8C1D0B !important;
+}
+.phase-banner span {
+  color: inherit !important;
+  font-weight: 800 !important;
+}
+
+.turn-badge,
+.room-pill {
+  background: var(--saffron) !important;
+  border: 2.5px solid #0F4C5C !important;
+  color: #0F4C5C !important;
+  font-weight: 800 !important;
+  box-shadow: 2px 2px 0px #0F4C5C !important;
+}
+.room-pill strong {
+  color: #8C1D0B !important;
+}
+
+/* Pilule de catégorie (#word-category) : bien contrastée */
+.category-pill {
+  background: var(--saffron) !important;
+  border: 2px solid #0F4C5C !important;
+  color: #0F4C5C !important;
+  font-weight: 800 !important;
+}
+
+/* Boutons secondaires & Ghost buttons ("Masquer", "Autre mot", "Tout sélectionner") */
+.ghost-btn {
+  background: var(--paper-card) !important;
+  border: 2px solid #0F4C5C !important;
+  color: #0F4C5C !important;
+  font-weight: 800 !important;
+  border-radius: 10px !important;
+  box-shadow: 2px 2px 0px #0F4C5C !important;
+}
+body.dark-theme .ghost-btn {
+  color: #FFF4E0 !important;
+}
+.ghost-btn:hover {
+  background: var(--saffron) !important;
+  color: #0F4C5C !important;
+}
+
+/* Texte d'interdiction (.forbidden-box) & alertes */
+.forbidden-box,
+.forbidden-label {
+  color: #B91C1C !important;
+  font-weight: 800 !important;
+  border-top-color: rgba(15, 76, 92, 0.25) !important;
+}
+body.dark-theme .forbidden-box,
+body.dark-theme .forbidden-label {
+  color: #FCA5A5 !important;
+}
+
+.secret-warning,
+.steal-prompt {
+  background: #FEF3C7 !important;
+  border: 2.5px solid #0F4C5C !important;
+  color: #78350F !important;
+  font-weight: 800 !important;
+}
+
+.role-pill.explainer-pill {
+  background: #FFE3D3 !important;
+  border: 2.5px solid #E04F33 !important;
+  color: #8C1D0B !important;
+}
+.role-pill.guesser-pill {
+  background: #D8F3DC !important;
+  border: 2.5px solid #0F4C5C !important;
+  color: #0F4C5C !important;
+}
+
+.highlight-name {
+  color: var(--terracotta) !important;
+}
+
+/* Cartes joueurs, listes membres, steppers et contrôles segmentés */
+.player-photo-card,
+.player-chip,
+.team-member-item,
+.recap-pill,
+.guess-bubble {
+  background: var(--paper-card) !important;
+  border: 2px solid #0F4C5C !important;
+  color: var(--ink-body) !important;
+  font-weight: 700 !important;
+  box-shadow: 2px 2px 0px #0F4C5C !important;
+}
+.player-photo-card.me-card {
+  background: #FFE3D3 !important;
+  border-color: var(--terracotta) !important;
+  color: #0F4C5C !important;
+}
+.team-name-input {
+  color: var(--ink-body) !important;
+  border-color: #0F4C5C !important;
+}
+
+.segmented-control {
+  background: var(--paper-warm) !important;
+  border: 2.5px solid #0F4C5C !important;
+}
+.seg-btn {
+  color: var(--ink-body) !important;
+  font-weight: 700 !important;
+}
+.seg-btn.active {
+  background: #0F4C5C !important;
+  color: #FFFFFF !important;
+}
+.stepper-btn {
+  background: var(--saffron) !important;
+  border: 2.5px solid #0F4C5C !important;
+  color: #0F4C5C !important;
+  box-shadow: 2px 2px 0px #0F4C5C !important;
+  font-weight: 900 !important;
+}
+
+/* Boutons d'action pendant le tour (Trouvé / Ne sait pas / Personne) */
+.success-btn {
+  background: #2A9D8F !important;
+  color: #FFFFFF !important;
+  border: 3px solid #0F4C5C !important;
+  box-shadow: 4px 4px 0px #0F4C5C !important;
+}
+.warning-btn {
+  background: var(--saffron) !important;
+  color: #0F4C5C !important;
+  border: 3px solid #0F4C5C !important;
+  box-shadow: 4px 4px 0px #0F4C5C !important;
+}
+.danger-btn {
+  background: #FEE2E2 !important;
+  color: #991B1B !important;
+  border: 2.5px solid #991B1B !important;
+  font-weight: 800 !important;
 }
 
 .btn-primary-unified,
@@ -2375,7 +2579,9 @@ body.dark-theme .btn-teal {
 }
 .btn-primary-unified:active,
 .cta-btn:active,
-.primary-btn:active {
+.primary-btn:active,
+.success-btn:active,
+.warning-btn:active {
   transform: translate(2px, 2px) !important;
   box-shadow: 2px 2px 0px #0F4C5C !important;
 }
@@ -2414,12 +2620,28 @@ body.dark-theme .cat-tile-btn[aria-pressed="true"] {
 .spectator-box,
 .live-guesses-box,
 .leaderboard-row,
-.tutorial-step {
+.tutorial-step,
+.room-invite-banner {
   background: var(--paper-warm) !important;
   border: 2.5px solid #0F4C5C !important;
   color: var(--ink-body) !important;
 }
+.invite-label,
+.invite-url {
+  color: var(--ink-body) !important;
+  font-weight: 700 !important;
+}
+.big-room-code {
+  color: var(--terracotta) !important;
+}
 
+.lang-divider {
+  background: rgba(15, 76, 92, 0.22) !important;
+}
+.lang-item {
+  background: var(--paper-card) !important;
+  border: 2px solid rgba(15, 76, 92, 0.2) !important;
+}
 .lang-fr .word-text {
   color: var(--ink-body) !important;
 }

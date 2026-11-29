@@ -476,10 +476,16 @@ document.addEventListener("DOMContentLoaded", async () => {
               (appState.room.secretWord?.id || null) !== (data.roomState.secretWord?.id || null);
             const guessesChanged =
               (appState.room.recentGuesses?.length || 0) !== (data.roomState.recentGuesses?.length || 0);
-            if (oldPlayersCount !== newPlayersCount || statusChanged || wordChanged || guessesChanged) {
+            const votesChanged =
+              (appState.room.imposterVotesCount || 0) !== (data.roomState.imposterVotesCount || 0);
+            if (oldPlayersCount !== newPlayersCount || statusChanged || wordChanged || guessesChanged || votesChanged) {
               appState.room = data.roomState;
               renderOnlineRoomState(data.roomState);
-            } else if (data.roomState.status === "playing" || data.roomState.status === "steal") {
+            } else if (
+              data.roomState.status === "playing" ||
+              data.roomState.status === "steal" ||
+              data.roomState.status === "imposter_playing"
+            ) {
               updateTimerDisplay(data.roomState.remainingSec, data.roomState.totalPhaseSec);
             }
           }
@@ -1350,7 +1356,20 @@ function renderOfflineTeamsPreview() {
 }
 
 async function drawOfflineWord() {
-  // Essayer d'abord d'importer un mot frais depuis les APIs externes via /api/next-word (si connecté)
+  // 1. PRIORITÉ ABSOLUE : Tirer un mot 100% vérifié appartenant strictement aux catégories sélectionnées
+  const validPool = WORD_DATABASE.filter((w) => appState.selectedCategories.includes(w.category));
+  const effectivePool = validPool.length > 0 ? validPool : WORD_DATABASE;
+  const unusedLocal = effectivePool.filter((w) => !appState.offlineUsedWordIds.has(w.id));
+
+  if (unusedLocal.length > 0) {
+    const picked = unusedLocal[Math.floor(Math.random() * unusedLocal.length)];
+    appState.offlineUsedWordIds.add(picked.id);
+    appState.offlineWord = picked;
+    appState.offlineWordHidden = false;
+    return picked;
+  }
+
+  // 2. Si tous les mots locaux des catégories sélectionnées ont été joués, demander un mot à l'API externe
   try {
     const catsParam = encodeURIComponent(appState.selectedCategories.join("|"));
     const controller = new AbortController();
@@ -1361,7 +1380,13 @@ async function drawOfflineWord() {
     clearTimeout(timer);
     if (res.ok) {
       const data = await res.json();
-      if (data && data.ok && data.word && !appState.offlineUsedWordIds.has(data.word.id)) {
+      if (
+        data &&
+        data.ok &&
+        data.word &&
+        appState.selectedCategories.includes(data.word.category) &&
+        !appState.offlineUsedWordIds.has(data.word.id)
+      ) {
         appState.offlineUsedWordIds.add(data.word.id);
         appState.offlineWord = data.word;
         appState.offlineWordHidden = false;
@@ -1370,15 +1395,9 @@ async function drawOfflineWord() {
     }
   } catch (e) {}
 
-  // Fallback local hors-ligne si pas d'internet
-  const pool = WORD_DATABASE.filter((w) => appState.selectedCategories.includes(w.category));
-  const effectivePool = pool.length > 0 ? pool : WORD_DATABASE;
-  let available = effectivePool.filter((w) => !appState.offlineUsedWordIds.has(w.id));
-  if (available.length === 0) {
-    appState.offlineUsedWordIds.clear();
-    available = effectivePool;
-  }
-  const picked = available[Math.floor(Math.random() * available.length)];
+  // 3. Réinitialiser l'historique des catégories sélectionnées
+  effectivePool.forEach((w) => appState.offlineUsedWordIds.delete(w.id));
+  const picked = effectivePool[Math.floor(Math.random() * effectivePool.length)];
   appState.offlineUsedWordIds.add(picked.id);
   appState.offlineWord = picked;
   appState.offlineWordHidden = false;
@@ -1671,7 +1690,7 @@ function bindGameEvents() {
     if (appState.mode === "OFFLINE") {
       startOfflinePlaying();
     } else {
-      sendOnlineRoomAction("start_turn");
+      sendOnlineRoomAction("start_turn", { categories: appState.selectedCategories });
     }
   });
 
@@ -1695,7 +1714,7 @@ function bindGameEvents() {
       await drawOfflineWord();
       renderOfflineGameScreen();
     } else {
-      sendOnlineRoomAction("change_word");
+      sendOnlineRoomAction("change_word", { categories: appState.selectedCategories });
     }
   });
 
@@ -2180,9 +2199,43 @@ function renderSpeakingOrderList(orderList) {
 function openOfflineImposterVote() {
   stopOfflineTimer();
   appState.imposterPhase = "vote";
+  appState.imposterVoterIdx = 0;
+  appState.imposterVotes = {};
   switchImposterSubState("imposter-state-vote");
-  renderImposterVoteGrid(appState.offlinePlayers, (accusedPlayer) => {
-    finishOfflineImposterVote(accusedPlayer);
+  renderOfflineIndividualVoterStep();
+}
+
+function renderOfflineIndividualVoterStep() {
+  const players = appState.offlinePlayers;
+  const currentVoter = players[appState.imposterVoterIdx];
+  if (!currentVoter) {
+    finalizeOfflineImposterVotes();
+    return;
+  }
+
+  document.getElementById("imposter-online-vote-waiting").classList.add("hidden");
+  document.getElementById("imposter-vote-grid").classList.remove("hidden");
+  document.getElementById("imposter-voter-hero-box").classList.remove("hidden");
+
+  document.getElementById("imposter-vote-progress-badge").textContent =
+    `🗳️ Vote individuel : Joueur ${appState.imposterVoterIdx + 1} / ${players.length}`;
+  document.getElementById("imposter-current-voter-photo").src =
+    currentVoter.photo || getAvatarUrl(currentVoter.name);
+  document.getElementById("imposter-current-voter-name").textContent = currentVoter.name;
+  document.getElementById("imposter-voter-sub").textContent =
+    `${currentVoter.name}, passez le téléphone et appuyez sur la personne que vous accusez d'être l'Imposteur :`;
+
+  // Chaque joueur peut voter contre n'importe quel autre joueur (sauf lui-même)
+  const candidates = players.filter((p) => p.id !== currentVoter.id);
+  renderImposterVoteGrid(candidates, (accusedPlayer) => {
+    appState.imposterVotes[currentVoter.id] = accusedPlayer.id;
+    playSoundTick();
+    if (appState.imposterVoterIdx + 1 < players.length) {
+      appState.imposterVoterIdx += 1;
+      renderOfflineIndividualVoterStep();
+    } else {
+      finalizeOfflineImposterVotes();
+    }
   });
 }
 
@@ -2200,7 +2253,7 @@ function renderImposterVoteGrid(playersList, onSelectPlayer) {
         <img src="${p.photo || getAvatarUrl(p.name)}" alt="" class="avatar-md" />
         <div style="text-align:start;">
           <div style="font-weight:800;font-size:1rem;">${escapeHtml(p.name)}</div>
-          <div style="font-size:0.78rem;color:#fda4af;">🗳️ Éliminer / Accuser</div>
+          <div style="font-size:0.78rem;color:#fda4af;">🗳️ Voter contre ${escapeHtml(p.name)}</div>
         </div>
       </div>
     `;
@@ -2209,29 +2262,114 @@ function renderImposterVoteGrid(playersList, onSelectPlayer) {
   });
 }
 
-function finishOfflineImposterVote(accusedPlayer) {
-  const caught = appState.imposterIds.includes(accusedPlayer.id);
-  const imposters = appState.offlinePlayers.filter((p) => appState.imposterIds.includes(p.id));
+function finalizeOfflineImposterVotes() {
+  const players = appState.offlinePlayers;
+  const votes = appState.imposterVotes || {};
+  const voteCounts = {};
+  const voteDetails = [];
+  const imposterIdSet = new Set(appState.imposterIds || []);
+
+  for (const [voterId, accusedId] of Object.entries(votes)) {
+    voteCounts[accusedId] = (voteCounts[accusedId] || 0) + 1;
+    const voterObj = players.find((p) => p.id === voterId);
+    const accusedObj = players.find((p) => p.id === accusedId);
+    if (voterObj && accusedObj) {
+      voteDetails.push({
+        voterId,
+        voterName: voterObj.name,
+        voterPhoto: voterObj.photo,
+        accusedId,
+        accusedName: accusedObj.name,
+        votedImposter: imposterIdSet.has(accusedId)
+      });
+    }
+  }
+
+  let mostVotedId = null;
+  let maxVotes = 0;
+  for (const [accId, cnt] of Object.entries(voteCounts)) {
+    if (cnt > maxVotes) {
+      maxVotes = cnt;
+      mostVotedId = accId;
+    }
+  }
+
+  const accused = players.find((p) => p.id === mostVotedId) || players[0];
+  const caught = mostVotedId ? imposterIdSet.has(mostVotedId) : false;
+
   if (caught) playSoundSuccess();
   else playSoundAlert();
 
+  // Calcul du Tableau de Pointage selon les Rôles (Citoyen vs Imposteur)
+  const scoreboard = players
+    .map((p) => {
+      const isImp = imposterIdSet.has(p.id);
+      const myVotedTarget = votes[p.id];
+      const votesAgainstMe = voteCounts[p.id] || 0;
+      let roundPoints = 0;
+      const reasons = [];
+
+      if (isImp) {
+        if (!caught) {
+          roundPoints += 3;
+          reasons.push("🕵️ Imposteur survivant (+3)");
+        }
+        if (votesAgainstMe === 0) {
+          roundPoints += 1;
+          reasons.push("👻 Aucun soupçon / 0 vote (+1)");
+        }
+        if (roundPoints === 0) {
+          reasons.push("❌ Démasqué par le groupe (0)");
+        }
+      } else {
+        if (caught) {
+          roundPoints += 2;
+          reasons.push("🟢 Victoire des Citoyens (+2)");
+        }
+        if (myVotedTarget && imposterIdSet.has(myVotedTarget)) {
+          roundPoints += 1;
+          reasons.push("🎯 Vote juste contre l'Imposteur (+1)");
+        }
+        if (roundPoints === 0) {
+          reasons.push("😅 Trompé par l'Imposteur (0)");
+        }
+      }
+
+      p.imposterScore = (p.imposterScore || 0) + roundPoints;
+      return {
+        id: p.id,
+        name: p.name,
+        photo: p.photo,
+        role: isImp ? "imposter" : "citizen",
+        roundPoints,
+        totalScore: p.imposterScore,
+        votesReceived: votesAgainstMe,
+        reasons
+      };
+    })
+    .sort((a, b) => b.totalScore - a.totalScore);
+
+  const imposters = players.filter((p) => imposterIdSet.has(p.id));
   renderImposterResultView({
     caught,
-    accusedName: accusedPlayer.name,
+    accusedName: accused ? accused.name : "Personne",
+    accusedVotes: mostVotedId ? (voteCounts[mostVotedId] || 0) : 0,
     imposters,
-    word: appState.offlineWord
+    word: appState.offlineWord,
+    voteDetails,
+    scoreboard
   });
 }
 
-function renderImposterResultView({ caught, accusedName, imposters, word }) {
+function renderImposterResultView({ caught, accusedName, accusedVotes, imposters, word, voteDetails, scoreboard }) {
   switchImposterSubState("imposter-state-result");
   document.getElementById("imposter-result-icon").textContent = caught ? "🎉🕵️‍♂️" : "😈🔥";
   document.getElementById("imposter-result-title").textContent = caught
     ? "Imposteur Démasqué ! Les Citoyens gagnent !"
     : "Mauvaise accusation ! L'Imposteur gagne !";
   document.getElementById("imposter-result-desc").textContent = caught
-    ? `Bravo ! Vous avez éliminé ${accusedName} qui était bien l'Imposteur !`
-    : `Dommage ! Vous avez accusé ${accusedName} (qui était Innocent). L'Imposteur vous a tous trompés !`;
+    ? `Majorité des votes contre ${accusedName} (${accusedVotes || 1} voix) qui était bien l'Imposteur !`
+    : `La majorité a accusé ${accusedName} (${accusedVotes || 1} voix, Innocent). L'Imposteur a survécu !`;
 
   const revList = document.getElementById("imposter-revealed-list");
   revList.innerHTML = (imposters || [])
@@ -2249,6 +2387,59 @@ function renderImposterResultView({ caught, accusedName, imposters, word }) {
     document.getElementById("imposter-recap-ar").textContent = `العربية : ${word.ar}`;
     document.getElementById("imposter-recap-fr").textContent = `FR : ${word.fr}`;
     document.getElementById("imposter-recap-en").textContent = `EN : ${word.en}`;
+  }
+
+  // Détail des votes individuels
+  const votesEl = document.getElementById("imposter-votes-breakdown");
+  if (votesEl) {
+    if (!voteDetails || voteDetails.length === 0) {
+      votesEl.innerHTML = `<span class="empty-guesses">Aucun détail de vote.</span>`;
+    } else {
+      votesEl.innerHTML = voteDetails
+        .map(
+          (v) => `
+          <div class="guess-bubble" style="border-left-color:${v.votedImposter ? "#10b981" : "#f43f5e"}">
+            <strong>${escapeHtml(v.voterName)}</strong> ➡️ a voté contre <strong>${escapeHtml(v.accusedName)}</strong> ${v.votedImposter ? "🎯" : "❌"}
+          </div>
+        `
+        )
+        .join("");
+    }
+  }
+
+  // Tableau de pointage selon les rôles
+  const sbEl = document.getElementById("imposter-role-scoreboard");
+  if (sbEl && Array.isArray(scoreboard)) {
+    sbEl.innerHTML = scoreboard
+      .map(
+        (row, idx) => `
+        <div class="leaderboard-row" style="border-left: 5px solid ${row.role === "imposter" ? "#f43f5e" : "#10b981"}">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <img src="${row.photo || getAvatarUrl(row.name)}" alt="" class="avatar-sm" />
+            <div>
+              <div>
+                <strong>#${idx + 1} ${escapeHtml(row.name)}</strong>
+                <span class="badge ${row.role === "imposter" ? "badge-recommended" : "badge-offline"}" style="margin-inline-start:6px;font-size:11px;padding:2px 8px;">
+                  ${row.role === "imposter" ? "🕵️ Imposteur" : "🟢 Citoyen"}
+                </span>
+              </div>
+              <div style="font-size:0.78rem;color:#c7d2fe;margin-top:2px;">
+                ${(row.reasons || []).map(escapeHtml).join(" • ")}
+              </div>
+            </div>
+          </div>
+          <div style="text-align:end;">
+            <div style="font-size:0.85rem;color:${row.roundPoints > 0 ? "#6ee7b7" : "#94a3b8"};font-weight:800;">
+              +${row.roundPoints} pt${row.roundPoints > 1 ? "s" : ""}
+            </div>
+            <div style="font-size:1.25rem;font-weight:900;color:#f8fafc;">
+              ${row.totalScore} pts
+            </div>
+          </div>
+        </div>
+      `
+      )
+      .join("");
   }
 }
 
@@ -2284,15 +2475,48 @@ function renderOnlineImposterScreen(room) {
     }
   } else if (room.status === "imposter_voting") {
     switchImposterSubState("imposter-state-vote");
-    renderImposterVoteGrid(room.players, (accusedPlayer) => {
-      sendOnlineRoomAction("imposter_eliminate", { accusedPlayerId: accusedPlayer.id });
-    });
+    const totalPlayers = room.players.length;
+    const votesCount = room.imposterVotesCount || 0;
+    document.getElementById("imposter-vote-progress-badge").textContent =
+      `🗳️ Votes enregistrés : ${votesCount} / ${totalPlayers}`;
+
+    const meObj = room.players.find((p) => p.id === room.myPlayerId);
+    document.getElementById("imposter-voter-hero-box").classList.remove("hidden");
+    document.getElementById("imposter-current-voter-photo").src =
+      (meObj && meObj.photo) || getAvatarUrl(room.myName || "Moi");
+    document.getElementById("imposter-current-voter-name").textContent = room.myName || "Vous";
+
+    const waitingBox = document.getElementById("imposter-online-vote-waiting");
+    const voteGrid = document.getElementById("imposter-vote-grid");
+    const forceBtn = document.getElementById("btn-imposter-force-finalize");
+
+    if (room.myImposterVote) {
+      voteGrid.classList.add("hidden");
+      waitingBox.classList.remove("hidden");
+      document.getElementById("imposter-online-votes-status").textContent =
+        `${votesCount} / ${totalPlayers} joueurs ont voté.`;
+      if (forceBtn) {
+        forceBtn.classList.toggle("hidden", !room.isHost);
+      }
+    } else {
+      waitingBox.classList.add("hidden");
+      voteGrid.classList.remove("hidden");
+      document.getElementById("imposter-voter-sub").textContent =
+        "Votez sur votre téléphone contre la personne que vous soupçonnez :";
+      const candidates = room.players.filter((p) => p.id !== room.myPlayerId);
+      renderImposterVoteGrid(candidates, (accusedPlayer) => {
+        sendOnlineRoomAction("imposter_cast_vote", { accusedPlayerId: accusedPlayer.id });
+      });
+    }
   } else if (room.status === "imposter_result" && room.imposterResult) {
     renderImposterResultView({
       caught: room.imposterResult.caught,
       accusedName: room.imposterResult.accusedName,
+      accusedVotes: room.imposterResult.accusedVotes,
       imposters: room.imposterResult.imposters,
-      word: room.secretWord
+      word: room.secretWord,
+      voteDetails: room.imposterResult.voteDetails,
+      scoreboard: room.imposterResult.scoreboard
     });
   }
 }
@@ -2332,6 +2556,13 @@ document.addEventListener("DOMContentLoaded", () => {
       const content = document.getElementById("imposter-online-role-content");
       const hidden = content.classList.toggle("hidden");
       btnToggleHideOnline.textContent = hidden ? "👁️ Afficher mon rôle" : "🙈 Masquer mon écran";
+    });
+  }
+
+  const btnForceFinalize = document.getElementById("btn-imposter-force-finalize");
+  if (btnForceFinalize) {
+    btnForceFinalize.addEventListener("click", () => {
+      sendOnlineRoomAction("imposter_finalize_votes");
     });
   }
 

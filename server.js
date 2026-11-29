@@ -190,6 +190,9 @@ app.post("/api/room-action", async (req, res) => {
 
   if (action === "start_turn") {
     if (room.status === "ready" && (playerId === explainerId || playerId === room.hostId)) {
+      if (Array.isArray(payload?.categories) && payload.categories.length > 0) {
+        room.settings.categories = payload.categories;
+      }
       await drawWordForRoom(room);
       room.status = "playing";
       room.recentGuesses = [];
@@ -201,6 +204,9 @@ app.post("/api/room-action", async (req, res) => {
     }
   } else if (action === "change_word") {
     if (room.status === "playing" && (playerId === explainerId || playerId === room.hostId)) {
+      if (Array.isArray(payload?.categories) && payload.categories.length > 0) {
+        room.settings.categories = payload.categories;
+      }
       await drawWordForRoom(room);
       broadcastRoomState(room);
     }
@@ -240,7 +246,9 @@ app.post("/api/room-action", async (req, res) => {
     broadcastRoomState(room);
   } else if (action === "imposter_start_round") {
     if (playerId === room.hostId && room.players.length >= 3) {
-      if (payload?.categories) room.settings.categories = payload.categories;
+      if (Array.isArray(payload?.categories) && payload.categories.length > 0) {
+        room.settings.categories = payload.categories;
+      }
       if (payload?.imposterCount) room.settings.imposterCount = Math.max(1, parseInt(payload.imposterCount, 10) || 1);
       if (payload?.imposterTimerSec) room.settings.imposterTimerSec = Math.max(30, parseInt(payload.imposterTimerSec, 10) || 120);
       room.settings.gameType = "imposter";
@@ -252,6 +260,7 @@ app.post("/api/room-action", async (req, res) => {
       room.speakingOrder = [...room.players]
         .sort(() => Math.random() - 0.5)
         .map((p) => ({ id: p.id, name: p.name, photo: p.photo }));
+      room.imposterVotes = {};
       room.imposterResult = null;
       room.status = "imposter_playing";
 
@@ -263,21 +272,27 @@ app.post("/api/room-action", async (req, res) => {
     }
   } else if (action === "imposter_open_vote") {
     stopRoomTimer(room);
+    room.imposterVotes = room.imposterVotes || {};
     room.status = "imposter_voting";
     broadcastRoomState(room);
-  } else if (action === "imposter_eliminate" && payload?.accusedPlayerId) {
-    stopRoomTimer(room);
-    const accused = room.players.find((p) => p.id === payload.accusedPlayerId);
-    const imposters = room.players.filter((p) => (room.imposterIds || []).includes(p.id));
-    const caught = (room.imposterIds || []).includes(payload.accusedPlayerId);
-    room.imposterResult = {
-      caught,
-      accusedName: accused ? accused.name : "Joueur",
-      accusedPhoto: accused ? accused.photo : null,
-      imposters: imposters.map((p) => ({ id: p.id, name: p.name, photo: p.photo }))
-    };
-    room.status = "imposter_result";
-    broadcastRoomState(room);
+  } else if (action === "imposter_cast_vote" && payload?.accusedPlayerId) {
+    if (room.status === "imposter_voting") {
+      room.imposterVotes = room.imposterVotes || {};
+      const voter = payload.voterId || playerId;
+      room.imposterVotes[voter] = payload.accusedPlayerId;
+
+      if (Object.keys(room.imposterVotes).length >= room.players.length) {
+        finalizeRoomImposterVotes(room);
+      } else {
+        broadcastRoomState(room);
+      }
+    }
+  } else if (action === "imposter_finalize_votes" || (action === "imposter_eliminate" && payload?.accusedPlayerId)) {
+    if (action === "imposter_eliminate" && payload?.accusedPlayerId) {
+      room.imposterVotes = room.imposterVotes || {};
+      room.imposterVotes[playerId] = payload.accusedPlayerId;
+    }
+    finalizeRoomImposterVotes(room);
   } else if (action === "submit_guess" && payload?.guess) {
     if (room.status === "playing" || room.status === "steal") {
       const player = room.players.find((p) => p.id === playerId);
@@ -379,25 +394,22 @@ function isGuessCorrect(guessStr, wordObj) {
   return acceptable.includes(normGuess) || (withoutArt.length >= 2 && acceptable.includes(withoutArt));
 }
 
-// ==================== API EXTERNE DE MOTS + TRADUCTION TRILINGUE (ZERO RÉPÉTITION) ====================
-const CATEGORY_API_SEEDS = {
-  "Animaux 🐾": ["elephant", "safari", "aquarium", "bird", "insect", "pet", "ocean"],
-  "Objets & Maison 📦": ["kitchen", "furniture", "bedroom", "tools", "office", "backpack", "bathroom"],
-  "Nourriture & Boissons 🍕": ["fruit", "vegetable", "dessert", "breakfast", "bakery", "drink", "pizza"],
-  "Métiers & Rôles 👨‍⚕️": ["doctor", "profession", "artist", "craftsman", "pilot", "chef", "teacher"],
-  "Lieux, Villes & Nature 🌍": ["mountain", "beach", "city", "weather", "building", "forest", "desert"],
-  "Sports, Loisirs & Culture ⚽": ["sport", "music", "cinema", "game", "hobby", "instrument", "dance"],
-  "Transports, Tech & Corps Humain 🚀": ["vehicle", "computer", "science", "anatomy", "space", "clothes", "gadget"],
-  "Marques & Logos 🏷️": ["brand", "company", "smartphone", "sneakers", "automobile", "streaming"],
-  "Pays & Capitales 🗺️": ["country", "capital", "continent", "island", "europe", "africa"],
-  "Cinéma & Séries 🎬": ["movie", "cinema", "hero", "actor", "cartoon", "hollywood"],
-  "Vêtements & Mode 👗": ["clothing", "fashion", "jacket", "shoes", "jewelry", "outfit"],
-  "Sciences & Espace 🔬": ["physics", "galaxy", "chemistry", "planet", "biology", "astronomy"],
-  "Musique & Fêtes 🎵": ["concert", "festival", "melody", "party", "celebration", "orchestra"],
-  "Histoire & Légendes 🏺": ["ancient", "knight", "kingdom", "mythology", "legend", "empire"]
+// ==================== BASE DE MOTS VÉRIFIÉE PAR CATÉGORIE + EXPANSION EXTERNE STRICTE ====================
+// Utilisation de rel_spc (hyponymes stricts : "est un type spécifique de...") uniquement quand tous les mots vérifiés d'une catégorie ont été joués
+const CATEGORY_STRICT_HYPONYMS = {
+  "Animaux 🐾": ["animal", "bird", "mammal", "reptile", "insect", "fish"],
+  "Objets & Maison 📦": ["furniture", "appliance", "tool", "utensil", "container"],
+  "Nourriture & Boissons 🍕": ["fruit", "vegetable", "dessert", "beverage", "dish", "spice"],
+  "Métiers & Rôles 👨‍⚕️": ["profession", "worker", "scientist", "specialist"],
+  "Lieux, Villes & Nature 🌍": ["building", "landform", "shop", "monument"],
+  "Sports, Loisirs & Culture ⚽": ["sport", "game", "hobby"],
+  "Transports, Tech & Corps Humain 🚀": ["vehicle", "aircraft", "vessel", "organ", "device"],
+  "Vêtements & Mode 👗": ["clothing", "garment", "footwear", "jewelry"],
+  "Sciences & Espace 🔬": ["planet", "element", "instrument"],
+  "Musique & Fêtes 🎵": ["musical_instrument", "dance"]
 };
 
-const externalWordQueue = new Map(); // category -> Array<{id, category, fr, ar, en, source}>
+const externalWordQueue = new Map();
 const globalUsedExternalEn = new Set(WORD_DATABASE.map((w) => w.en.toLowerCase()));
 let externalWordIdCounter = 10000;
 
@@ -431,45 +443,31 @@ async function translateEnToLang(enWord, targetLang) {
       }
     }
   } catch (e) {}
-
-  // Fallback MyMemory API
-  try {
-    const url2 = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(enWord)}&langpair=en|${targetLang}`;
-    const res2 = await fetchWithTimeout(url2, 1800);
-    if (res2.ok) {
-      const data2 = await res2.json();
-      const t2 = data2?.responseData?.translatedText;
-      if (t2 && t2.trim() && !t2.includes("MYMEMORY WARNING")) {
-        return t2.trim();
-      }
-    }
-  } catch (e) {}
-
   return null;
 }
 
-async function fetchExternalWordsForCategory(category, count = 4) {
-  const seeds = CATEGORY_API_SEEDS[category] || ["object", "nature", "food", "sport"];
-  const seed = seeds[Math.floor(Math.random() * seeds.length)];
+async function fetchExternalWordsForCategory(category, count = 3) {
+  const hyponyms = CATEGORY_STRICT_HYPONYMS[category];
+  if (!hyponyms || hyponyms.length === 0) return [];
+  const seed = hyponyms[Math.floor(Math.random() * hyponyms.length)];
 
   try {
     const res = await fetchWithTimeout(
-      `https://api.datamuse.com/words?ml=${encodeURIComponent(seed)}&md=pf&max=80`,
-      2000
+      `https://api.datamuse.com/words?rel_spc=${encodeURIComponent(seed)}&md=pf&max=60`,
+      1800
     );
     if (!res.ok) return [];
     const items = await res.json();
     if (!Array.isArray(items)) return [];
 
-    // Filtrer : noms communs fréquents (f >= 2.0), 3 à 16 lettres, pas encore utilisés
     const candidates = items
       .filter((item) => {
         if (!item.word || !Array.isArray(item.tags)) return false;
         if (!item.tags.includes("n")) return false;
-        if (!/^[a-zA-Z]{3,16}$/.test(item.word)) return false;
+        if (!/^[a-zA-Z]{3,15}$/.test(item.word)) return false;
         const freqTag = item.tags.find((t) => t.startsWith("f:"));
         const freq = freqTag ? parseFloat(freqTag.slice(2)) : 0;
-        if (freq < 2.0) return false;
+        if (freq < 2.5) return false;
         return !globalUsedExternalEn.has(item.word.toLowerCase());
       })
       .sort(() => Math.random() - 0.5)
@@ -484,7 +482,7 @@ async function fetchExternalWordsForCategory(category, count = 4) {
           translateEnToLang(c.word, "fr"),
           translateEnToLang(c.word, "ar")
         ]);
-        if (frRaw && arRaw) {
+        if (frRaw && arRaw && frRaw.toLowerCase() !== c.word.toLowerCase()) {
           results.push({
             id: externalWordIdCounter++,
             category,
@@ -506,20 +504,40 @@ async function fetchExternalWordsForCategory(category, count = 4) {
 }
 
 async function getNextTrilingualWord(selectedCats, usedIdSet) {
-  const allCats = Object.keys(CATEGORY_API_SEEDS);
-  const cats = Array.isArray(selectedCats) && selectedCats.length > 0 ? selectedCats : allCats;
+  const allCats = [...new Set(WORD_DATABASE.map((w) => w.category))];
+  const validSelected = Array.isArray(selectedCats)
+    ? selectedCats.filter((c) => allCats.includes(c))
+    : [];
+  const cats = validSelected.length > 0 ? validSelected : allCats;
   const chosenCat = cats[Math.floor(Math.random() * cats.length)];
 
-  // 1. Vérifier le buffer pré-chargé depuis les APIs externes
+  // 1. PRIORITÉ ABSOLUE : Tirer un mot 100% vérifié appartenant strictement à la catégorie choisie (chosenCat)
+  const catPool = WORD_DATABASE.filter((w) => w.category === chosenCat);
+  const unusedInCat = usedIdSet ? catPool.filter((w) => !usedIdSet.has(w.id)) : catPool;
+
+  if (unusedInCat.length > 0) {
+    const picked = unusedInCat[Math.floor(Math.random() * unusedInCat.length)];
+    if (usedIdSet) usedIdSet.add(picked.id);
+    return picked;
+  }
+
+  // 2. Si d'autres catégories sélectionnées ont encore des mots vérifiés non joués
+  const allSelectedPool = WORD_DATABASE.filter((w) => cats.includes(w.category));
+  const unusedInSelected = usedIdSet
+    ? allSelectedPool.filter((w) => !usedIdSet.has(w.id))
+    : allSelectedPool;
+  if (unusedInSelected.length > 0) {
+    const picked = unusedInSelected[Math.floor(Math.random() * unusedInSelected.length)];
+    if (usedIdSet) usedIdSet.add(picked.id);
+    return picked;
+  }
+
+  // 3. Si tous les mots vérifiés de la catégorie ont été joués, importer un hyponyme strict via l'API externe
   let queue = externalWordQueue.get(chosenCat) || [];
   if (queue.length === 0) {
     await fetchExternalWordsForCategory(chosenCat, 3);
     queue = externalWordQueue.get(chosenCat) || [];
-  } else if (queue.length <= 2) {
-    // Pré-charger en arrière-plan sans bloquer le joueur
-    fetchExternalWordsForCategory(chosenCat, 4).catch(() => {});
   }
-
   while (queue.length > 0) {
     const candidate = queue.shift();
     if (!usedIdSet || !usedIdSet.has(candidate.id)) {
@@ -528,15 +546,12 @@ async function getNextTrilingualWord(selectedCats, usedIdSet) {
     }
   }
 
-  // 2. Fallback sur la base locale (365+ mots) si l'API externe est indisponible
-  const pool = WORD_DATABASE.filter((w) => cats.includes(w.category));
-  const effectivePool = pool.length > 0 ? pool : WORD_DATABASE;
-  let available = usedIdSet ? effectivePool.filter((w) => !usedIdSet.has(w.id)) : effectivePool;
-  if (available.length === 0) {
-    if (usedIdSet) usedIdSet.clear();
-    available = effectivePool;
+  // 4. Réinitialiser les mots utilisés pour ces catégories si tout a été épuisé
+  if (usedIdSet) {
+    allSelectedPool.forEach((w) => usedIdSet.delete(w.id));
   }
-  const picked = available[Math.floor(Math.random() * available.length)];
+  const fallbackPool = catPool.length > 0 ? catPool : WORD_DATABASE;
+  const picked = fallbackPool[Math.floor(Math.random() * fallbackPool.length)];
   if (usedIdSet) usedIdSet.add(picked.id);
   return picked;
 }
@@ -587,6 +602,102 @@ function getCurrentExplainerId(room) {
   const team = getCurrentActiveTeam(room);
   if (!team || team.memberIds.length === 0) return null;
   return team.memberIds[team.currentExplainerIdx % team.memberIds.length];
+}
+
+function finalizeRoomImposterVotes(room) {
+  stopRoomTimer(room);
+  const votes = room.imposterVotes || {};
+  const voteCounts = {};
+  const voteDetails = [];
+
+  for (const [voterId, accusedId] of Object.entries(votes)) {
+    voteCounts[accusedId] = (voteCounts[accusedId] || 0) + 1;
+    const voterObj = room.players.find((p) => p.id === voterId);
+    const accusedObj = room.players.find((p) => p.id === accusedId);
+    if (voterObj && accusedObj) {
+      voteDetails.push({
+        voterId,
+        voterName: voterObj.name,
+        voterPhoto: voterObj.photo,
+        accusedId,
+        accusedName: accusedObj.name,
+        votedImposter: (room.imposterIds || []).includes(accusedId)
+      });
+    }
+  }
+
+  let mostVotedId = null;
+  let maxVotes = 0;
+  for (const [accId, cnt] of Object.entries(voteCounts)) {
+    if (cnt > maxVotes) {
+      maxVotes = cnt;
+      mostVotedId = accId;
+    }
+  }
+
+  const accused = room.players.find((p) => p.id === mostVotedId) || room.players[0];
+  const imposterIdSet = new Set(room.imposterIds || []);
+  const caught = mostVotedId ? imposterIdSet.has(mostVotedId) : false;
+
+  // Calcul du Tableau de Pointage selon les Rôles (Citoyen vs Imposteur)
+  const scoreboard = room.players.map((p) => {
+    const isImp = imposterIdSet.has(p.id);
+    const myVotedTarget = votes[p.id];
+    const votesAgainstMe = voteCounts[p.id] || 0;
+    let roundPoints = 0;
+    const reasons = [];
+
+    if (isImp) {
+      if (!caught) {
+        roundPoints += 3;
+        reasons.push("🕵️ Imposteur survivant (+3)");
+      }
+      if (votesAgainstMe === 0) {
+        roundPoints += 1;
+        reasons.push("👻 Aucun soupçon / 0 vote (+1)");
+      }
+      if (roundPoints === 0) {
+        reasons.push("❌ Démasqué par le groupe (0)");
+      }
+    } else {
+      if (caught) {
+        roundPoints += 2;
+        reasons.push("🟢 Victoire des Citoyens (+2)");
+      }
+      if (myVotedTarget && imposterIdSet.has(myVotedTarget)) {
+        roundPoints += 1;
+        reasons.push("🎯 Vote juste contre l'Imposteur (+1)");
+      }
+      if (roundPoints === 0) {
+        reasons.push("😅 Trompé par l'Imposteur (0)");
+      }
+    }
+
+    p.imposterScore = (p.imposterScore || 0) + roundPoints;
+    return {
+      id: p.id,
+      name: p.name,
+      photo: p.photo,
+      role: isImp ? "imposter" : "citizen",
+      roundPoints,
+      totalScore: p.imposterScore,
+      votesReceived: votesAgainstMe,
+      reasons
+    };
+  }).sort((a, b) => b.totalScore - a.totalScore);
+
+  const imposters = room.players.filter((p) => imposterIdSet.has(p.id));
+  room.imposterResult = {
+    caught,
+    accusedName: accused ? accused.name : "Personne",
+    accusedPhoto: accused ? accused.photo : null,
+    accusedVotes: mostVotedId ? (voteCounts[mostVotedId] || 0) : 0,
+    imposters: imposters.map((p) => ({ id: p.id, name: p.name, photo: p.photo })),
+    voteDetails,
+    scoreboard
+  };
+  room.status = "imposter_result";
+  broadcastRoomState(room);
 }
 
 // Construit l'état personnalisé pour chaque joueur (seul l'explicateur reçoit le mot secret pendant "playing" et "steal")
@@ -665,7 +776,10 @@ function buildSanitizedStateForPlayer(room, playerId) {
     gameType: room.settings?.gameType || "teams",
     imposterCount: room.settings?.imposterCount || 1,
     imposterResult: room.status === "imposter_result" ? room.imposterResult : null,
-    speakingOrder: room.speakingOrder || []
+    speakingOrder: room.speakingOrder || [],
+    imposterVotesCount: room.imposterVotes ? Object.keys(room.imposterVotes).length : 0,
+    myImposterVote: room.imposterVotes ? (room.imposterVotes[playerId] || null) : null,
+    votedPlayerIds: room.imposterVotes ? Object.keys(room.imposterVotes) : []
   };
 }
 

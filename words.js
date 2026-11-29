@@ -385,9 +385,6 @@ const RAW_WORD_CATEGORIES = {
     ["Wi-Fi / Internet", "واي فاي / إنترنت", "Wi-Fi / Internet"],
     ["Imprimante", "طابعة", "Printer"],
     ["Drone", "طائرة بدون طيار (درون)", "Drone"],
-    ["Télescope", "تلسكوب (منظار فلكي)", "Telescope"],
-    ["Microscope", "مجهر", "Microscope"],
-    ["Aimant", "مغناطيس", "Magnet"],
     ["Cœur", "قلب", "Heart"],
     ["Cerveau", "دماغ (مخ)", "Brain"],
     ["Squelette", "هيكل عظمي", "Skeleton"],
@@ -397,28 +394,16 @@ const RAW_WORD_CATEGORIES = {
     ["Barbe", "لحية", "Beard"],
     ["Empreinte digitale", "بصمة الإصبع", "Fingerprint"],
     ["Larme", "دمعة", "Tear"],
-    ["Rêve / Cauchemar", "حلم / كابوس", "Dream / Nightmare"],
-    ["Fantôme", "شبح", "Ghost"],
-    ["Trésor", "كنز", "Treasure"],
-    ["Dinosaure", "ديناصور", "Dinosaur"],
-    ["Momie", "مومياء", "Mummy"],
-    ["Statue", "تمثال", "Statue"],
-    ["Drapeau", "علم (راية)", "Flag"],
+    ["Poumons", "رئتان", "Lungs"],
+    ["Estomac", "معدة", "Stomach"],
+    ["Muscle", "عضلة", "Muscle"],
+    ["Camion", "شاحنة", "Truck"],
+    ["Tramway", "ترامواي", "Tramway"],
+    ["Téléphérique", "تيليفريك (عربة معلقة)", "Cable car"],
+    ["Jet-ski", "جيت سكي (دراجة مائية)", "Jet ski"],
     ["Parachute", "مظلة هبوط (باراشوت)", "Parachute"],
-    ["Jumelles", "منظار", "Binoculars"],
-    ["Sifflet", "صفارة", "Whistle"],
-    ["Menottes", "أصفاد (مينوط)", "Handcuffs"],
-    ["Épée", "سيف", "Sword"],
-    ["Bouclier", "درع", "Shield"],
-    ["Gants", "قفازات", "Gloves"],
-    ["Chapeau", "قبعة", "Hat"],
-    ["Cravate", "ربطة عنق", "Tie"],
-    ["Chaussures", "حذاء", "Shoes"],
-    ["Chaussettes", "جوارب (تقاشر)", "Socks"],
-    ["Manteau", "معطف", "Coat"],
-    ["Pyjama", "بيجاما (ملابس النوم)", "Pajamas"],
-    ["Ceinture", "حزام", "Belt"],
-    ["Bouton", "زر", "Button"]
+    ["Tablette tactile", "لوحة إلكترونية (تابلت)", "Tablet"],
+    ["Clé USB", "مفتاح يو إس بي", "USB flash drive"]
   ],
 
   "Marques & Logos 🏷️": [
@@ -446,7 +431,21 @@ const RAW_WORD_CATEGORIES = {
     ["Spotify", "سبوتيفاي", "Spotify"],
     ["Disney", "ديزني", "Disney"],
     ["Toyota", "تويوتا", "Toyota"],
-    ["Pepsi", "بيبسي", "Pepsi"]
+    ["Pepsi", "بيبسي", "Pepsi"],
+    ["Puma", "بوما", "Puma"],
+    ["Gucci", "غوتشي", "Gucci"],
+    ["Louis Vuitton", "لويس فيتون", "Louis Vuitton"],
+    ["Tesla", "تيسلا", "Tesla"],
+    ["Microsoft", "مايكروسوفت", "Microsoft"],
+    ["Nintendo", "نينتندو", "Nintendo"],
+    ["KFC", "كنتاكي (KFC)", "KFC"],
+    ["Burger King", "برغر كينغ", "Burger King"],
+    ["Nutella", "نوتيلا", "Nutella"],
+    ["Red Bull", "ريد بول", "Red Bull"],
+    ["Snapchat", "سناب شات", "Snapchat"],
+    ["lacoste", "لاكوست", "Lacoste"],
+    ["Audi", "أودي", "Audi"],
+    ["Porsche", "بورش", "Porsche"]
   ],
 
   "Pays & Capitales 🗺️": [
@@ -474,7 +473,19 @@ const RAW_WORD_CATEGORIES = {
     ["Marrakech", "مراكش", "Marrakech"],
     ["Dubaï", "دبي", "Dubai"],
     ["Londres", "لندن", "London"],
-    ["New York", "نيويورك", "New York"]
+    ["New York", "نيويورك", "New York"],
+    ["Algérie", "الجزائر", "Algeria"],
+    ["Tunisie", "تونس", "Tunisia"],
+    ["Qatar", "قطر", "Qatar"],
+    ["Argentine", "الأرجنتين", "Argentina"],
+    ["Australie", "أستراليا", "Australia"],
+    ["Russie", "روسيا", "Russia"],
+    ["Sénégal", "السنغال", "Senegal"],
+    ["Tokyo", "طوكيو", "Tokyo"],
+    ["Rome", "روما", "Rome"],
+    ["Madrid", "مدريد", "Madrid"],
+    ["Le Caire", "القاهرة", "Cairo"],
+    ["Istanbul", "إسطنبول", "Istanbul"]
   ],
 
   "Cinéma & Séries 🎬": [
@@ -495,7 +506,17 @@ const RAW_WORD_CATEGORIES = {
     ["La Reine des Neiges", "ملكة الثلج (فروزن)", "Frozen"],
     ["Squid Game", "لعبة الحبار", "Squid Game"],
     ["Sherlock Holmes", "شارلوك هولمز", "Sherlock Holmes"],
-    ["James Bond", "جيمس بوند", "James Bond"]
+    ["James Bond", "جيمس بوند", "James Bond"],
+    ["Dragon Ball Z", "دراغون بول", "Dragon Ball Z"],
+    ["Superman", "سوبرمان", "Superman"],
+    ["Iron Man", "آيرون مان (الرجل الحديدي)", "Iron Man"],
+    ["Toy Story", "حكاية لعبة (توي ستوري)", "Toy Story"],
+    ["Aladdin", "علاء الدين", "Aladdin"],
+    ["Détective Conan", "المحقق كونان", "Detective Conan"],
+    ["Bob l'éponge", "سبونج بوب", "SpongeBob"],
+    ["Pikachu (Pokémon)", "بيكاتشو (بوكيمون)", "Pikachu (Pokemon)"],
+    ["Jurassic Park", "حديقة الديناصورات", "Jurassic Park"],
+    ["Fast and Furious", "فاست أند فيريوس", "Fast and Furious"]
   ],
 
   "Vêtements & Mode 👗": [
@@ -513,7 +534,20 @@ const RAW_WORD_CATEGORIES = {
     ["Pull", "كنزة صوفية", "Sweater"],
     ["Maillot de bain", "ملابس السباحة", "Swimsuit"],
     ["Bague en or", "خاتم ذهب", "Gold ring"],
-    ["Montre de luxe", "ساعة فاخرة", "Luxury watch"]
+    ["Montre de luxe", "ساعة فاخرة", "Luxury watch"],
+    ["Gants", "قفازات", "Gloves"],
+    ["Chapeau", "قبعة", "Hat"],
+    ["Cravate", "ربطة عنق", "Tie"],
+    ["Chaussures", "حذاء", "Shoes"],
+    ["Chaussettes", "جوارب (تقاشر)", "Socks"],
+    ["Manteau", "معطف", "Coat"],
+    ["Pyjama", "بيجاما (ملابس النوم)", "Pajamas"],
+    ["Ceinture", "حزام", "Belt"],
+    ["Bouton", "زر", "Button"],
+    ["Caftan", "قفطان", "Kaftan"],
+    ["Babouches", "بلغة تقليدية", "Traditional slippers"],
+    ["Chemise", "قميص", "Shirt"],
+    ["Bottes", "حذاء طويل (بوط)", "Boots"]
   ],
 
   "Sciences & Espace 🔬": [
@@ -531,7 +565,16 @@ const RAW_WORD_CATEGORIES = {
     ["Satellite", "قمر صناعي", "Satellite"],
     ["Laser", "ليزر", "Laser"],
     ["Astronomie", "علم الفلك", "Astronomy"],
-    ["Boussole magnétique", "بوصلة مغناطيسية", "Magnetic compass"]
+    ["Boussole magnétique", "بوصلة مغناطيسية", "Magnetic compass"],
+    ["Télescope", "تلسكوب (منظار فلكي)", "Telescope"],
+    ["Microscope", "مجهر", "Microscope"],
+    ["Aimant", "مغناطيس", "Magnet"],
+    ["Planète Saturne", "كوكب زحل", "Planet Saturn"],
+    ["Météorite", "نيزك", "Meteorite"],
+    ["Station spatiale", "محطة فضائية", "Space station"],
+    ["Laboratoire", "مختبر علمي", "Laboratory"],
+    ["Bactérie", "بكتيريا", "Bacteria"],
+    ["Vitesse de la lumière", "سرعة الضوء", "Speed of light"]
   ],
 
   "Musique & Fêtes 🎵": [
@@ -542,13 +585,17 @@ const RAW_WORD_CATEGORIES = {
     ["Oud", "عود موسيقي", "Oud"],
     ["Saxophone", "ساكسفون", "Saxophone"],
     ["Karaoké", "كاريوكي", "Karaoke"],
-    ["Ballons", "بالونات", "Ballons"],
+    ["Ballons", "بالونات", "Balloons"],
     ["Confettis", "قصاصات ورقية", "Confetti"],
     ["Gâteau d'anniversaire", "كعكة عيد الميلاد", "Birthday cake"],
     ["Cadeau", "هدية", "Gift"],
     ["Discothèque", "نادي ليلي", "Nightclub"],
     ["Tapis rouge", "السجادة الحمراء", "Red carpet"],
-    ["Trompette", "بوق", "Trumpet"]
+    ["Trompette", "بوق", "Trumpet"],
+    ["Accordéon", "أكورديون", "Accordion"],
+    ["Orchestre", "فرقة موسيقية (أوركسترا)", "Orchestra"],
+    ["Bougies d'anniversaire", "شموع عيد الميلاد", "Birthday candles"],
+    ["Cotillons", "زينة الحفلات", "Party favors"]
   ],
 
   "Histoire & Légendes 🏺": [
@@ -565,7 +612,18 @@ const RAW_WORD_CATEGORIES = {
     ["Navire pirate", "سفينة قراصنة", "Pirate ship"],
     ["Carte au trésor", "خريطة الكنز", "Treasure map"],
     ["Squelette de dinosaure", "هيكل ديناصور", "Dinosaur skeleton"],
-    ["Sphinx", "أبو الهول", "Sphinx"]
+    ["Sphinx", "أبو الهول", "Sphinx"],
+    ["Fantôme", "شبح", "Ghost"],
+    ["Trésor", "كنز", "Treasure"],
+    ["Dinosaure", "ديناصور", "Dinosaur"],
+    ["Momie", "مومياء", "Mummy"],
+    ["Statue antique", "تمثال أثري", "Ancient statue"],
+    ["Épée", "سيف", "Sword"],
+    ["Bouclier", "درع", "Shield"],
+    ["Gladiateur", "مصارع روماني", "Gladiator"],
+    ["Tapis volant", "بساط الريح (سجادة طائرة)", "Flying carpet"],
+    ["Génie de la lampe", "مارد المصباح", "Genie in the lamp"],
+    ["Cheval de Troie", "حصان طروادة", "Trojan horse"]
   ]
 };
 

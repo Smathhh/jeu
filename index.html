@@ -837,16 +837,35 @@
           </button>
         </div>
 
-        <!-- ÉTAPE C : VOTE POUR ÉLIMINER LE SUSPECT -->
+        <!-- ÉTAPE C : VOTE INDIVIDUEL DE CHAQUE PERSONNE (1 TÉLÉPHONE & MULTI-TÉLÉPHONES) -->
         <div id="imposter-state-vote" class="game-state">
-          <div class="turn-badge" style="background:rgba(244, 63, 94, 0.25); border-color:#f43f5e;">🗳️ Heure du Vote !</div>
-          <h2 class="explainer-prompt">Qui accusez-vous d'être l'Imposteur ?</h2>
-          <p class="ready-instruction">Discutez ensemble et appuyez sur la personne que le groupe décide d'éliminer :</p>
+          <div class="turn-badge" id="imposter-vote-progress-badge" style="background:rgba(244, 63, 94, 0.25); border-color:#f43f5e;">
+            🗳️ Vote individuel (1 / 4)
+          </div>
+
+          <div class="explainer-hero-box" id="imposter-voter-hero-box">
+            <img id="imposter-current-voter-photo" src="" alt="Votant" class="avatar-lg" />
+          </div>
+
+          <h2 class="explainer-prompt" id="imposter-voter-heading">
+            C'est au tour de <span id="imposter-current-voter-name" class="highlight-name">Joueur</span> de voter !
+          </h2>
+          <p class="ready-instruction" id="imposter-voter-sub">
+            Appuyez sur la personne que vous accusez d'être l'Imposteur :
+          </p>
 
           <div id="imposter-vote-grid" class="categories-tiles-grid" style="margin-top:16px;"></div>
+
+          <div id="imposter-online-vote-waiting" class="spectator-box mt-16 hidden">
+            <h3>✅ Votre vote a été enregistré !</h3>
+            <p id="imposter-online-votes-status" class="helper-text">En attente des autres joueurs...</p>
+            <button type="button" id="btn-imposter-force-finalize" class="secondary-btn sm-btn mt-12 hidden">
+              📊 Clôturer le vote & Voir le Tableau de Pointage
+            </button>
+          </div>
         </div>
 
-        <!-- ÉTAPE D : RÉVÉLATION DE L'IMPOSTEUR & DU MOT SECRET -->
+        <!-- ÉTAPE D : RÉVÉLATION, DÉTAIL DES VOTES & TABLEAU DE POINTAGE SELON LES RÔLES -->
         <div id="imposter-state-result" class="game-state">
           <div id="imposter-result-icon" class="result-big-icon">🕵️‍♂️</div>
           <h2 id="imposter-result-title">Révélation !</h2>
@@ -863,9 +882,25 @@
             <span id="imposter-recap-en" class="recap-pill en"></span>
           </div>
 
+          <!-- DÉTAIL DES VOTES DE CHAQUE PERSONNE -->
+          <div class="live-guesses-box mt-16">
+            <h4>🗳️ Détail des votes de chaque joueur :</h4>
+            <div id="imposter-votes-breakdown" class="live-guesses-list" style="margin-top:8px;"></div>
+          </div>
+
+          <!-- TABLEAU DE POINTAGE SELON LES RÔLES -->
+          <div class="spectator-box mt-16" style="text-align:start;">
+            <h3 style="text-align:center; margin-bottom:6px;">🏆 Tableau de Pointage selon les Rôles</h3>
+            <p class="helper-text" style="text-align:center; font-size:0.8rem; margin-bottom:12px;">
+              🟢 <strong>Citoyen :</strong> +2 pts si l'Imposteur est éliminé • +1 pt bonus si votre vote a ciblé l'Imposteur<br/>
+              🕵️‍♂️ <strong>Imposteur :</strong> +3 pts s'il survit au vote • +1 pt bonus s'il reçoit 0 vote contre lui
+            </p>
+            <div id="imposter-role-scoreboard" class="final-leaderboard"></div>
+          </div>
+
           <div class="action-row center-row mt-20">
             <button id="btn-imposter-new-round" class="btn-primary-unified">
-              🔄 Nouvelle Manche (Nouveau Mot & Nouvel Imposteur)
+              🔄 Nouvelle Manche (Garder le Tableau de Pointage)
             </button>
             <button id="btn-imposter-back-lobby" class="secondary-btn">
               ⚙️ Réglages / Joueurs
@@ -877,7 +912,7 @@
   </div>
 
   <script src="/socket.io/socket.io.js"></script>
-  <script src="words.js?v=12"></script>
-  <script src="app.js?v=12"></script>
+  <script src="words.js?v=13"></script>
+  <script src="app.js?v=13"></script>
 </body>
 </html>

@@ -93,18 +93,17 @@
       </div>
     </header>
 
-    <!-- ==================== ÉCRAN 0 : MENU PRINCIPAL REDESIGNÉ ==================== -->
-    <section id="screen-main-menu" class="screen active">
-      <!-- HERO : slogan court (1 ligne) + illustration mascotte -->
+    <!-- ==================== ÉCRAN 0-A : MENU PRINCIPAL SÉPARANT LES 2 JEUX ==================== -->
+    <section id="screen-games-hub" class="screen active">
       <div class="hero-redesigned">
         <svg class="hero-mascot" viewBox="0 0 80 80" fill="none" aria-hidden="true">
           <defs>
-            <linearGradient id="mascotGrad" x1="0" y1="0" x2="80" y2="80" gradientUnits="userSpaceOnUse">
+            <linearGradient id="hubGrad" x1="0" y1="0" x2="80" y2="80" gradientUnits="userSpaceOnUse">
               <stop offset="0%" stop-color="#7c3aed" />
               <stop offset="100%" stop-color="#ec4899" />
             </linearGradient>
           </defs>
-          <rect x="8" y="10" width="64" height="54" rx="22" fill="url(#mascotGrad)" />
+          <rect x="8" y="10" width="64" height="54" rx="22" fill="url(#hubGrad)" />
           <path d="M26 62 L20 72 L36 64 Z" fill="#ec4899" />
           <circle cx="30" cy="36" r="5" fill="#ffffff" />
           <circle cx="50" cy="36" r="5" fill="#ffffff" />
@@ -113,8 +112,96 @@
           <path d="M32 47 Q40 54 48 47" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" fill="none" />
         </svg>
         <div class="hero-copy">
-          <h2 class="hero-title" data-i18n="heroTitle">Fais deviner le mot !</h2>
-          <p class="hero-slogan" data-i18n="heroSlogan">Explique sans le dire, en équipe et sous pression.</p>
+          <h2 class="hero-title" data-i18n="hubTitle">Choisissez votre Jeu !</h2>
+          <p class="hero-slogan" data-i18n="hubSlogan">2 jeux de soirée trilingues (FR • العربية • EN) sur 1 ou plusieurs téléphones.</p>
+        </div>
+      </div>
+
+      <!-- LES 2 GRANDS JEUX SÉPARÉS -->
+      <div class="modes-grid">
+        <!-- JEU 1 : KALIMA TEAMS (DEVINE LE MOT EN ÉQUIPES) -->
+        <article class="mode-card game-hub-card teams-game-card" id="card-select-game-teams">
+          <div class="mode-card-header">
+            <span class="mode-icon-box" style="background: rgba(124, 58, 237, 0.25); color: #c4b5fd;" aria-hidden="true">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10" />
+                <circle cx="12" cy="12" r="6" />
+                <circle cx="12" cy="12" r="2" />
+              </svg>
+            </span>
+            <div class="mode-badges">
+              <span class="badge badge-online" data-i18n="game1Badge">Jeu d'Équipes</span>
+            </div>
+          </div>
+          <h3 class="mode-title" data-i18n="game1Title">1. Kalima Teams (Devine le Mot)</h3>
+          <p class="mode-desc" data-i18n="game1Desc">
+            Divisez-vous en Teams, faites deviner le mot trilingue sans le dire et volez le point pendant le délai bonus !
+          </p>
+          <button type="button" class="btn-primary-unified">
+            <span data-i18n="playTeamsBtn">Jouer à Kalima Teams</span>
+            <svg class="icon-directional" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14" />
+              <path d="m12 5 7 7-7 7" />
+            </svg>
+          </button>
+        </article>
+
+        <!-- JEU 2 : JEU DE L'IMPOSTEUR -->
+        <article class="mode-card game-hub-card imposter-game-card is-recommended" id="card-select-game-imposter">
+          <div class="mode-card-header">
+            <span class="mode-icon-box" style="background: rgba(244, 63, 94, 0.25); color: #fda4af;" aria-hidden="true">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2 12a5 5 0 0 0 5 5 8 8 0 0 1 5 2 8 8 0 0 1 5-2 5 5 0 0 0 5-5V7h-5a8 8 0 0 0-5 2 8 8 0 0 0-5-2H2Z" />
+                <path d="M6 11c1.5 0 3 .5 3 2-2 0-3 0-3-2Z" />
+                <path d="M18 11c-1.5 0-3 .5-3 2 2 0 3 0 3-2Z" />
+              </svg>
+            </span>
+            <div class="mode-badges">
+              <span class="badge badge-recommended" data-i18n="badgeNew">Nouveau</span>
+              <span class="badge badge-offline" data-i18n="game2Badge">Bluff & Vote</span>
+            </div>
+          </div>
+          <h3 class="mode-title" data-i18n="game2Title">2. Jeu de l'Imposteur</h3>
+          <p class="mode-desc" data-i18n="game2Desc">
+            Tout le monde reçoit le même mot secret... sauf l'Imposteur ! Donnez un indice chacun à l'oral et démasquez-le !
+          </p>
+          <button type="button" class="btn-primary-unified" style="background: linear-gradient(135deg, #e11d48, #f97316);">
+            <span data-i18n="playImposterBtn">Jouer à l'Imposteur</span>
+            <svg class="icon-directional" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14" />
+              <path d="m12 5 7 7-7 7" />
+            </svg>
+          </button>
+        </article>
+      </div>
+
+      <!-- PROFIL RÉDUIT : avatar + pseudo sur une ligne -->
+      <button type="button" id="btn-open-profile-sheet-hub" class="profile-row-btn mt-16">
+        <span class="profile-row-info">
+          <img id="hub-my-avatar-img" src="https://api.dicebear.com/9.x/adventurer/png?seed=Yassine" alt="Avatar" class="profile-avatar-thumb" />
+          <span class="profile-text">
+            <span class="profile-label" data-i18n="profileLabel">Votre profil</span>
+            <span id="hub-player-name-display" class="profile-name">Yassine</span>
+          </span>
+        </span>
+        <span class="profile-edit-hint">
+          <span data-i18n="profileEdit">Modifier</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 20h9" />
+            <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
+          </svg>
+        </span>
+      </button>
+    </section>
+
+    <!-- ==================== ÉCRAN 0-B : CHOIX DU MODE (1 TÉLÉPHONE VS MULTI-TÉLÉPHONES) ==================== -->
+    <section id="screen-main-menu" class="screen">
+      <!-- HERO : slogan court (1 ligne) + illustration mascotte -->
+      <div class="hero-redesigned">
+        <button type="button" id="btn-back-to-games-hub" class="secondary-btn sm-btn">← <span data-i18n="changeGameBtn">Changer de jeu</span></button>
+        <div class="hero-copy">
+          <h2 class="hero-title" id="selected-game-mode-heading" data-i18n="heroTitle">Fais deviner le mot !</h2>
+          <p class="hero-slogan" id="selected-game-mode-sub" data-i18n="heroSlogan">Explique sans le dire, en équipe et sous pression.</p>
         </div>
       </div>
 
@@ -375,51 +462,75 @@
               <div id="lobby-categories-container" class="categories-tiles-grid"></div>
             </div>
 
-            <div class="setting-group">
-              <label>Comment diviser les personnes en Teams ?</label>
-              <div class="segmented-control">
-                <button type="button" class="seg-btn active" data-mode="numTeams">Par nombre de Teams</button>
-                <button type="button" class="seg-btn" data-mode="playersPerTeam">Par personnes / Team</button>
-              </div>
-            </div>
-
-            <div class="setting-group" id="group-num-teams">
-              <label for="input-num-teams">Nombre de Teams :</label>
-              <div class="stepper-row">
-                <button type="button" class="stepper-btn" data-target="input-num-teams" data-step="-1">−</button>
-                <input type="number" id="input-num-teams" min="2" max="8" value="2" readonly />
-                <button type="button" class="stepper-btn" data-target="input-num-teams" data-step="1">+</button>
-              </div>
-            </div>
-
-            <div class="setting-group hidden" id="group-players-per-team">
-              <label for="input-players-per-team">Personnes par Team :</label>
-              <div class="stepper-row">
-                <button type="button" class="stepper-btn" data-target="input-players-per-team" data-step="-1">−</button>
-                <input type="number" id="input-players-per-team" min="2" max="15" value="2" readonly />
-                <button type="button" class="stepper-btn" data-target="input-players-per-team" data-step="1">+</button>
-              </div>
-            </div>
-
-            <div class="timers-grid">
+            <!-- RÉGLAGES SPÉCIFIQUES AU JEU 1 : KALIMA TEAMS -->
+            <div id="settings-block-teams">
               <div class="setting-group">
-                <label for="input-main-timer">⏱️ Temps du groupe (sec)</label>
-                <input type="number" id="input-main-timer" min="10" max="300" value="60" />
+                <label>Comment diviser les personnes en Teams ?</label>
+                <div class="segmented-control">
+                  <button type="button" class="seg-btn active" data-mode="numTeams">Par nombre de Teams</button>
+                  <button type="button" class="seg-btn" data-mode="playersPerTeam">Par personnes / Team</button>
+                </div>
               </div>
+
+              <div class="setting-group" id="group-num-teams">
+                <label for="input-num-teams">Nombre de Teams :</label>
+                <div class="stepper-row">
+                  <button type="button" class="stepper-btn" data-target="input-num-teams" data-step="-1">−</button>
+                  <input type="number" id="input-num-teams" min="2" max="8" value="2" readonly />
+                  <button type="button" class="stepper-btn" data-target="input-num-teams" data-step="1">+</button>
+                </div>
+              </div>
+
+              <div class="setting-group hidden" id="group-players-per-team">
+                <label for="input-players-per-team">Personnes par Team :</label>
+                <div class="stepper-row">
+                  <button type="button" class="stepper-btn" data-target="input-players-per-team" data-step="-1">−</button>
+                  <input type="number" id="input-players-per-team" min="2" max="15" value="2" readonly />
+                  <button type="button" class="stepper-btn" data-target="input-players-per-team" data-step="1">+</button>
+                </div>
+              </div>
+
+              <div class="timers-grid">
+                <div class="setting-group">
+                  <label for="input-main-timer">⏱️ Temps du groupe (sec)</label>
+                  <input type="number" id="input-main-timer" min="10" max="300" value="60" />
+                </div>
+                <div class="setting-group">
+                  <label for="input-steal-timer">⚡ Délai autre Team (sec)</label>
+                  <input type="number" id="input-steal-timer" min="5" max="120" value="20" />
+                </div>
+              </div>
+
               <div class="setting-group">
-                <label for="input-steal-timer">⚡ Délai autre Team (sec)</label>
-                <input type="number" id="input-steal-timer" min="5" max="120" value="20" />
+                <label for="input-winning-score">🏆 Score pour gagner (Points)</label>
+                <input type="number" id="input-winning-score" min="3" max="50" value="10" />
               </div>
+
+              <button id="btn-host-divide-teams" class="cta-btn full-width mt-12">
+                🎲 Diviser les personnes en Teams
+              </button>
             </div>
 
-            <div class="setting-group">
-              <label for="input-winning-score">🏆 Score pour gagner (Points)</label>
-              <input type="number" id="input-winning-score" min="3" max="50" value="10" />
-            </div>
+            <!-- RÉGLAGES SPÉCIFIQUES AU JEU 2 : JEU DE L'IMPOSTEUR -->
+            <div id="settings-block-imposter" class="hidden">
+              <div class="setting-group">
+                <label for="input-imposter-count">🕵️ Nombre d'Imposteurs :</label>
+                <div class="stepper-row">
+                  <button type="button" class="stepper-btn" data-target="input-imposter-count" data-step="-1">−</button>
+                  <input type="number" id="input-imposter-count" min="1" max="3" value="1" readonly />
+                  <button type="button" class="stepper-btn" data-target="input-imposter-count" data-step="1">+</button>
+                </div>
+              </div>
 
-            <button id="btn-host-divide-teams" class="cta-btn full-width mt-12">
-              🎲 Diviser les personnes en Teams
-            </button>
+              <div class="setting-group">
+                <label for="input-imposter-timer">⏱️ Temps de débat & indices (sec) :</label>
+                <input type="number" id="input-imposter-timer" min="30" max="600" value="120" />
+              </div>
+
+              <button id="btn-start-imposter-round" class="btn-primary-unified mt-12" style="background: linear-gradient(135deg, #e11d48, #f97316);">
+                🕵️‍♂️ Distribuer les Rôles & Lancer l'Imposteur !
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -616,10 +727,157 @@
         </div>
       </div>
     </section>
+
+    <!-- ==================== ÉCRAN 5 : PLATEAU DU JEU DE L'IMPOSTEUR ==================== -->
+    <section id="screen-imposter-game" class="screen">
+      <div class="game-stage">
+        <!-- ÉTAPE A (1 SEUL TÉLÉPHONE) : PASSER LE TÉLÉPHONE SECRÈTEMENT À CHAQUE JOUEUR -->
+        <div id="imposter-state-pass" class="game-state active">
+          <div class="turn-badge" id="imposter-pass-progress">Joueur 1 / 4</div>
+          <div class="explainer-hero-box">
+            <img id="imposter-pass-photo" src="" alt="Joueur" class="avatar-xl" />
+          </div>
+          <h2 class="explainer-prompt">
+            Passez le téléphone à <span id="imposter-pass-name" class="highlight-name">Joueur</span>
+          </h2>
+          <p class="ready-instruction">
+            Assurez-vous que personne d'autre ne regarde l'écran avant de révéler votre rôle secret !
+          </p>
+
+          <button id="btn-imposter-reveal-card" class="btn-primary-unified">
+            👁️ Voir mon Rôle Secret
+          </button>
+
+          <!-- CARTE SECRÈTE RÉVÉLÉE (CITOYEN OU IMPOSTEUR) -->
+          <div id="imposter-secret-card-box" class="word-card mt-16 hidden">
+            <div id="imposter-role-banner" class="role-pill"></div>
+            <div class="word-card-top">
+              <span id="imposter-word-category" class="category-pill">Catégorie</span>
+            </div>
+
+            <!-- Affiché si Citoyen (Innocent) -->
+            <div id="imposter-citizen-words" class="trilingual-box">
+              <div class="lang-item lang-ar" dir="rtl">
+                <span class="lang-tag">العربية</span>
+                <div class="word-text" id="imposter-word-ar">أسد</div>
+              </div>
+              <div class="lang-divider"></div>
+              <div class="lang-item lang-fr">
+                <span class="lang-tag">Français</span>
+                <div class="word-text" id="imposter-word-fr">Lion</div>
+              </div>
+              <div class="lang-divider"></div>
+              <div class="lang-item lang-en">
+                <span class="lang-tag">English</span>
+                <div class="word-text" id="imposter-word-en">Lion</div>
+              </div>
+            </div>
+
+            <!-- Affiché si Imposteur -->
+            <div id="imposter-alert-box" class="spectator-box hidden" style="border-color:#f43f5e; background:rgba(225, 29, 72, 0.16);">
+              <div style="font-size:3rem;">🕵️‍♂️</div>
+              <h3 style="color:#fda4af; font-size:1.4rem; margin:6px 0;">VOUS ÊTES L'IMPOSTEUR !</h3>
+              <p class="helper-text" style="color:#fecdd3;">
+                Vous n'avez pas le mot secret ! Écoutez les indices des autres joueurs dans la catégorie ci-dessus et bluffez pour ne pas être démasqué !
+              </p>
+            </div>
+
+            <button id="btn-imposter-next-player" class="cta-btn full-width mt-16">
+              🙈 J'ai mémorisé mon rôle ➡️ Joueur suivant
+            </button>
+          </div>
+        </div>
+
+        <!-- ÉTAPE B : INDICES À L'ORAL, DÉBAT & CHRONOMÈTRE (1 TÉLÉPHONE & MULTI-TÉLÉPHONES) -->
+        <div id="imposter-state-discuss" class="game-state">
+          <div class="phase-banner steal-phase" style="border-color:#f43f5e;">
+            <span>🕵️‍♂️ Débat & Indices à l'oral : Qui est l'Imposteur ?</span>
+            <span id="imposter-timer-badge" style="font-size:1.3rem; font-weight:900; color:#fda4af;">120s</span>
+          </div>
+
+          <!-- En mode Multi-Téléphones : chaque joueur voit sa propre carte sur son téléphone avec bouton Masquer -->
+          <div id="imposter-online-my-role-box" class="word-card hidden">
+            <div class="word-card-top">
+              <span id="imposter-online-category" class="category-pill">Catégorie</span>
+              <button type="button" id="btn-imposter-toggle-hide" class="ghost-btn sm-btn">🙈 Masquer mon écran</button>
+            </div>
+            <div id="imposter-online-role-content">
+              <div id="imposter-online-role-pill" class="role-pill"></div>
+              <div id="imposter-online-words" class="trilingual-box">
+                <div class="lang-item lang-ar" dir="rtl">
+                  <span class="lang-tag">العربية</span>
+                  <div class="word-text" id="imposter-online-ar"></div>
+                </div>
+                <div class="lang-divider"></div>
+                <div class="lang-item lang-fr">
+                  <span class="lang-tag">Français</span>
+                  <div class="word-text" id="imposter-online-fr"></div>
+                </div>
+                <div class="lang-divider"></div>
+                <div class="lang-item lang-en">
+                  <span class="lang-tag">English</span>
+                  <div class="word-text" id="imposter-online-en"></div>
+                </div>
+              </div>
+              <div id="imposter-online-bluff-msg" class="spectator-box hidden" style="border-color:#f43f5e; background:rgba(225, 29, 72, 0.16);">
+                <h3 style="color:#fda4af;">🕵️‍♂️ VOUS ÊTES L'IMPOSTEUR !</h3>
+                <p class="helper-text" style="color:#fecdd3;">Écoutez les indices des autres et faites semblant de connaître le mot !</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="spectator-box mt-12">
+            <h3>🗣️ Ordre de parole pour donner un indice :</h3>
+            <p class="helper-text">Chaque joueur dit un seul mot ou indice à voix haute dans cet ordre :</p>
+            <div id="imposter-speaking-order-list" class="photo-chips-container" style="justify-content:center; margin-top:12px;"></div>
+          </div>
+
+          <button id="btn-imposter-go-vote" class="btn-primary-unified mt-16" style="background: linear-gradient(135deg, #e11d48, #f97316);">
+            🗳️ Passer au Vote pour éliminer l'Imposteur !
+          </button>
+        </div>
+
+        <!-- ÉTAPE C : VOTE POUR ÉLIMINER LE SUSPECT -->
+        <div id="imposter-state-vote" class="game-state">
+          <div class="turn-badge" style="background:rgba(244, 63, 94, 0.25); border-color:#f43f5e;">🗳️ Heure du Vote !</div>
+          <h2 class="explainer-prompt">Qui accusez-vous d'être l'Imposteur ?</h2>
+          <p class="ready-instruction">Discutez ensemble et appuyez sur la personne que le groupe décide d'éliminer :</p>
+
+          <div id="imposter-vote-grid" class="categories-tiles-grid" style="margin-top:16px;"></div>
+        </div>
+
+        <!-- ÉTAPE D : RÉVÉLATION DE L'IMPOSTEUR & DU MOT SECRET -->
+        <div id="imposter-state-result" class="game-state">
+          <div id="imposter-result-icon" class="result-big-icon">🕵️‍♂️</div>
+          <h2 id="imposter-result-title">Révélation !</h2>
+          <p id="imposter-result-desc" class="ready-instruction"></p>
+
+          <div class="spectator-box mt-12">
+            <h4>🕵️ L'Imposteur était :</h4>
+            <div id="imposter-revealed-list" class="victory-photos-row"></div>
+          </div>
+
+          <div class="revealed-word-recap mt-16">
+            <span id="imposter-recap-ar" class="recap-pill ar"></span>
+            <span id="imposter-recap-fr" class="recap-pill fr"></span>
+            <span id="imposter-recap-en" class="recap-pill en"></span>
+          </div>
+
+          <div class="action-row center-row mt-20">
+            <button id="btn-imposter-new-round" class="btn-primary-unified">
+              🔄 Nouvelle Manche (Nouveau Mot & Nouvel Imposteur)
+            </button>
+            <button id="btn-imposter-back-lobby" class="secondary-btn">
+              ⚙️ Réglages / Joueurs
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
   </div>
 
   <script src="/socket.io/socket.io.js"></script>
-  <script src="words.js?v=11"></script>
-  <script src="app.js?v=11"></script>
+  <script src="words.js?v=12"></script>
+  <script src="app.js?v=12"></script>
 </body>
 </html>

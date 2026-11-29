@@ -74,6 +74,9 @@ app.post("/api/create-room", (req, res) => {
     hostId: pid,
     status: "lobby",
     settings: {
+      gameType: settings?.gameType || "teams",
+      imposterCount: Math.max(1, parseInt(settings?.imposterCount, 10) || 1),
+      imposterTimerSec: Math.max(30, parseInt(settings?.imposterTimerSec, 10) || 120),
       divisionMode: settings?.divisionMode || "numTeams",
       numTeams: parseInt(settings?.numTeams, 10) || 2,
       playersPerTeam: parseInt(settings?.playersPerTeam, 10) || 2,
@@ -234,6 +237,46 @@ app.post("/api/room-action", async (req, res) => {
     room.currentTeamIdx = 0;
     room.recentGuesses = [];
     room.status = "ready";
+    broadcastRoomState(room);
+  } else if (action === "imposter_start_round") {
+    if (playerId === room.hostId && room.players.length >= 3) {
+      if (payload?.categories) room.settings.categories = payload.categories;
+      if (payload?.imposterCount) room.settings.imposterCount = Math.max(1, parseInt(payload.imposterCount, 10) || 1);
+      if (payload?.imposterTimerSec) room.settings.imposterTimerSec = Math.max(30, parseInt(payload.imposterTimerSec, 10) || 120);
+      room.settings.gameType = "imposter";
+
+      await drawWordForRoom(room);
+      const shuffledPlayers = [...room.players].sort(() => Math.random() - 0.5);
+      const maxImposters = Math.min(room.settings.imposterCount || 1, Math.max(1, room.players.length - 2));
+      room.imposterIds = shuffledPlayers.slice(0, maxImposters).map((p) => p.id);
+      room.speakingOrder = [...room.players]
+        .sort(() => Math.random() - 0.5)
+        .map((p) => ({ id: p.id, name: p.name, photo: p.photo }));
+      room.imposterResult = null;
+      room.status = "imposter_playing";
+
+      startRoomCountdown(room, room.settings.imposterTimerSec || 120, () => {
+        room.status = "imposter_voting";
+        broadcastRoomState(room);
+      });
+      broadcastRoomState(room);
+    }
+  } else if (action === "imposter_open_vote") {
+    stopRoomTimer(room);
+    room.status = "imposter_voting";
+    broadcastRoomState(room);
+  } else if (action === "imposter_eliminate" && payload?.accusedPlayerId) {
+    stopRoomTimer(room);
+    const accused = room.players.find((p) => p.id === payload.accusedPlayerId);
+    const imposters = room.players.filter((p) => (room.imposterIds || []).includes(p.id));
+    const caught = (room.imposterIds || []).includes(payload.accusedPlayerId);
+    room.imposterResult = {
+      caught,
+      accusedName: accused ? accused.name : "Joueur",
+      accusedPhoto: accused ? accused.photo : null,
+      imposters: imposters.map((p) => ({ id: p.id, name: p.name, photo: p.photo }))
+    };
+    room.status = "imposter_result";
     broadcastRoomState(room);
   } else if (action === "submit_guess" && payload?.guess) {
     if (room.status === "playing" || room.status === "steal") {
@@ -556,11 +599,14 @@ function buildSanitizedStateForPlayer(room, playerId) {
   const myTeam = room.teams.find((t) => t.memberIds.includes(playerId));
 
   // Le mot est visible uniquement par l'explicateur pendant que la manche est en cours,
-  // ou par tout le monde une fois la manche terminée (round_result / victory)
+  // ou par les innocents dans le Jeu de l'Imposteur,
+  // ou par tout le monde une fois la manche terminée (round_result / victory / imposter_result)
+  const isImposterPlayer = Array.isArray(room.imposterIds) && room.imposterIds.includes(playerId);
   const canSeeSecretWord =
-    (room.status === "playing" || room.status === "steal") && playerId === explainerId;
+    ((room.status === "playing" || room.status === "steal") && playerId === explainerId) ||
+    ((room.status === "imposter_playing" || room.status === "imposter_voting") && !isImposterPlayer);
   const canSeeRecapWord =
-    room.status === "round_result" || room.status === "victory";
+    room.status === "round_result" || room.status === "victory" || room.status === "imposter_result";
 
   let myRole = "spectator";
   if (room.status === "ready" || room.status === "playing" || room.status === "steal") {
@@ -571,6 +617,8 @@ function buildSanitizedStateForPlayer(room, playerId) {
     } else if (myTeam) {
       myRole = "opponent"; // Membre de l'autre équipe (qui joue pendant le délai de vol !)
     }
+  } else if (room.status === "imposter_playing" || room.status === "imposter_voting" || room.status === "imposter_result") {
+    myRole = isImposterPlayer ? "imposter" : "innocent";
   }
 
   return {
@@ -613,7 +661,11 @@ function buildSanitizedStateForPlayer(room, playerId) {
     secretWord: canSeeSecretWord || canSeeRecapWord ? room.currentWord : null,
     wordCategory: room.currentWord ? room.currentWord.category : "",
     lastRoundResult: room.lastRoundResult,
-    recentGuesses: room.recentGuesses.slice(-8)
+    recentGuesses: room.recentGuesses.slice(-8),
+    gameType: room.settings?.gameType || "teams",
+    imposterCount: room.settings?.imposterCount || 1,
+    imposterResult: room.status === "imposter_result" ? room.imposterResult : null,
+    speakingOrder: room.speakingOrder || []
   };
 }
 

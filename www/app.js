@@ -24,6 +24,7 @@ function getOrCreatePlayerId() {
 }
 
 const appState = {
+  gameType: "teams", // 'teams' (Kalima Teams) | 'imposter' (Jeu de l'Imposteur)
   mode: "OFFLINE", // 'OFFLINE' (1 téléphone) | 'ONLINE' (multi-téléphones)
   playerId: getOrCreatePlayerId(),
   playerName: localStorage.getItem(PLAYER_NAME_KEY) || "Yassine",
@@ -43,6 +44,16 @@ const appState = {
   mainTimerSec: 60,
   stealTimerSec: 20,
   winningScore: 10,
+
+  // Paramètres & état Jeu de l'Imposteur (Mode 1 Téléphone)
+  imposterCount: 1,
+  imposterTimerSec: 120,
+  imposterPassIdx: 0,
+  imposterIds: [],
+  imposterSpeakingOrder: [],
+  imposterPhase: "pass", // 'pass' | 'discuss' | 'vote' | 'result'
+  imposterResult: null,
+  imposterOnlineRoleHidden: false,
 
   // État Mode Offline (1 seul téléphone)
   offlinePlayers: [
@@ -189,7 +200,19 @@ const HOME_I18N = {
     gotItBtn: "C'est compris !",
     catsSettingLabel: "Catégories de mots",
     selectAll: "Tout sélectionner",
-    deselectAll: "Tout désélectionner"
+    deselectAll: "Tout désélectionner",
+    hubTitle: "Choisissez votre Jeu !",
+    hubSlogan: "2 jeux de soirée trilingues (FR • العربية • EN) sur 1 ou plusieurs téléphones.",
+    game1Badge: "Jeu d'Équipes",
+    game1Title: "1. Kalima Teams (Devine le Mot)",
+    game1Desc: "Divisez-vous en Teams, faites deviner le mot trilingue sans le dire et volez le point pendant le délai bonus !",
+    playTeamsBtn: "Jouer à Kalima Teams",
+    badgeNew: "Nouveau",
+    game2Badge: "Bluff & Vote",
+    game2Title: "2. Jeu de l'Imposteur",
+    game2Desc: "Tout le monde reçoit le même mot secret... sauf l'Imposteur ! Donnez un indice chacun à l'oral et démasquez-le !",
+    playImposterBtn: "Jouer à l'Imposteur",
+    changeGameBtn: "Changer de jeu"
   },
   ar: {
     dir: "rtl",
@@ -227,7 +250,19 @@ const HOME_I18N = {
     gotItBtn: "فهمت!",
     catsSettingLabel: "فئات الكلمات",
     selectAll: "تحديد الكل",
-    deselectAll: "إلغاء الكل"
+    deselectAll: "إلغاء الكل",
+    hubTitle: "اختر لعبتك!",
+    hubSlogan: "لعبتان جماعيتان بثلاث لغات (FR • العربية • EN) على هاتف واحد أو عدة هواتف.",
+    game1Badge: "لعبة الفرق",
+    game1Title: "1. Kalima Teams (تخمين الكلمات)",
+    game1Desc: "انقسموا إلى فرق، اشرحوا الكلمة بدون نطقها واخطفوا النقطة في المهلة الإضافية!",
+    playTeamsBtn: "العب Kalima Teams",
+    badgeNew: "جديد",
+    game2Badge: "خداع وتصويت",
+    game2Title: "2. لعبة المحتال (Imposteur)",
+    game2Desc: "الجميع يعرف الكلمة السرية... إلا المحتال! أعطوا تلميحاً واحداً وصوّتوا لكشفه!",
+    playImposterBtn: "العب المحتال",
+    changeGameBtn: "تغيير اللعبة"
   },
   en: {
     dir: "ltr",
@@ -265,7 +300,19 @@ const HOME_I18N = {
     gotItBtn: "Got it!",
     catsSettingLabel: "Word categories",
     selectAll: "Select all",
-    deselectAll: "Deselect all"
+    deselectAll: "Deselect all",
+    hubTitle: "Choose your Game!",
+    hubSlogan: "2 trilingual party games (FR • العربية • EN) on 1 or multiple phones.",
+    game1Badge: "Team Game",
+    game1Title: "1. Kalima Teams (Guess the Word)",
+    game1Desc: "Split into teams, describe the trilingual word without saying it and steal points!",
+    playTeamsBtn: "Play Kalima Teams",
+    badgeNew: "New",
+    game2Badge: "Bluff & Vote",
+    game2Title: "2. The Imposter Game",
+    game2Desc: "Everyone gets the same secret word... except the Imposter! Give one clue each and vote them out!",
+    playImposterBtn: "Play Imposter",
+    changeGameBtn: "Change game"
   }
 };
 
@@ -369,8 +416,12 @@ function applyUiLanguage(lang) {
 document.addEventListener("DOMContentLoaded", async () => {
   document.getElementById("menu-my-name").value = appState.playerName;
   document.getElementById("menu-my-avatar-img").src = appState.playerPhoto;
+  const hubAvatar = document.getElementById("hub-my-avatar-img");
+  if (hubAvatar) hubAvatar.src = appState.playerPhoto;
   const nameDisp = document.getElementById("home-player-name-display");
   if (nameDisp) nameDisp.textContent = appState.playerName;
+  const hubNameDisp = document.getElementById("hub-player-name-display");
+  if (hubNameDisp) hubNameDisp.textContent = appState.playerName;
 
   renderMenuAvatarGallery();
   applyUiLanguage(currentUiLang);
@@ -446,6 +497,7 @@ function saveActiveSession(screenId) {
       "screen-main-menu";
     const sessionData = {
       screenId: currentScreen,
+      gameType: appState.gameType,
       mode: appState.mode,
       roomCode: appState.room ? appState.room.code : null,
       playerId: appState.playerId,
@@ -505,8 +557,18 @@ async function restoreSessionOnReload(urlRoomCode) {
       }
     }
 
-    if (!saved || !saved.screenId || saved.screenId === "screen-main-menu") {
+    if (!saved || !saved.screenId || saved.screenId === "screen-games-hub") {
       return false;
+    }
+
+    if (saved.gameType) {
+      appState.gameType = saved.gameType;
+      updateGameTypeUI();
+    }
+
+    if (saved.screenId === "screen-main-menu") {
+      showScreen("screen-main-menu");
+      return true;
     }
 
     // 2. Si l'utilisateur était sur l'écran de choix Online (screen-online-auth)
@@ -570,13 +632,15 @@ function showScreen(screenId, persist = true) {
 
   const backMenuBtn = document.getElementById("btn-back-main-menu");
   const roomPill = document.getElementById("room-code-header-pill");
-  if (screenId === "screen-main-menu") {
+  if (screenId === "screen-games-hub") {
     backMenuBtn.classList.add("hidden");
     roomPill.classList.add("hidden");
-    // Effacer?room= de l'URL quand on retourne volontairement au menu principal
     if (window.location.search.includes("room=")) {
       window.history.replaceState({}, "", window.location.pathname);
     }
+  } else if (screenId === "screen-main-menu") {
+    backMenuBtn.classList.remove("hidden");
+    roomPill.classList.add("hidden");
   } else {
     backMenuBtn.classList.remove("hidden");
     if (appState.mode === "ONLINE" && appState.room) {
@@ -609,6 +673,8 @@ function renderMenuAvatarGallery() {
       appState.playerPhoto = url;
       localStorage.setItem(PLAYER_PHOTO_KEY, url);
       document.getElementById("menu-my-avatar-img").src = url;
+      const hubAvatar = document.getElementById("hub-my-avatar-img");
+      if (hubAvatar) hubAvatar.src = url;
       renderMenuAvatarGallery();
     });
     container.appendChild(img);
@@ -675,15 +741,59 @@ function renderCategoriesEverywhere() {
   });
 }
 
+function updateGameTypeUI() {
+  const t = HOME_I18N[currentUiLang];
+  const heading = document.getElementById("selected-game-mode-heading");
+  const sub = document.getElementById("selected-game-mode-sub");
+  const blockTeams = document.getElementById("settings-block-teams");
+  const blockImposter = document.getElementById("settings-block-imposter");
+
+  if (appState.gameType === "imposter") {
+    if (heading) heading.textContent = t.game2Title;
+    if (sub) sub.textContent = t.game2Desc;
+    if (blockTeams) blockTeams.classList.add("hidden");
+    if (blockImposter) blockImposter.classList.remove("hidden");
+  } else {
+    if (heading) heading.textContent = t.game1Title;
+    if (sub) sub.textContent = t.game1Desc;
+    if (blockTeams) blockTeams.classList.remove("hidden");
+    if (blockImposter) blockImposter.classList.add("hidden");
+  }
+}
+
 // ==================== ÉVÉNEMENTS MENU PRINCIPAL & HEADER ====================
 function bindHeaderAndMenuEvents() {
   const goMainMenu = () => {
     stopOfflineTimer();
-    showScreen("screen-main-menu");
+    showScreen("screen-games-hub");
   };
 
   document.getElementById("btn-brand-home").addEventListener("click", goMainMenu);
   document.getElementById("btn-back-main-menu").addEventListener("click", goMainMenu);
+  document.getElementById("btn-back-to-games-hub").addEventListener("click", goMainMenu);
+
+  // Choix du Jeu 1 : Kalima Teams
+  document.getElementById("card-select-game-teams").addEventListener("click", () => {
+    appState.gameType = "teams";
+    updateGameTypeUI();
+    showScreen("screen-main-menu");
+  });
+
+  // Choix du Jeu 2 : Jeu de l'Imposteur
+  document.getElementById("card-select-game-imposter").addEventListener("click", () => {
+    appState.gameType = "imposter";
+    updateGameTypeUI();
+    showScreen("screen-main-menu");
+  });
+
+  // Bouton profil depuis le Hub des 2 jeux
+  const btnOpenProfileHub = document.getElementById("btn-open-profile-sheet-hub");
+  if (btnOpenProfileHub) {
+    btnOpenProfileHub.addEventListener("click", () => {
+      document.getElementById("sheet-profile").classList.remove("hidden");
+      document.getElementById("menu-my-name").focus();
+    });
+  }
 
   document.getElementById("btn-sound-toggle").addEventListener("click", () => {
     appState.soundEnabled = !appState.soundEnabled;
@@ -714,6 +824,8 @@ function bindHeaderAndMenuEvents() {
     }
     const disp = document.getElementById("home-player-name-display");
     if (disp) disp.textContent = appState.playerName;
+    const hubDisp = document.getElementById("hub-player-name-display");
+    if (hubDisp) hubDisp.textContent = appState.playerName;
     document.getElementById("sheet-profile").classList.add("hidden");
   });
 
@@ -813,6 +925,9 @@ function bindHeaderAndMenuEvents() {
       playerId: appState.playerId,
       playerPhoto: appState.playerPhoto,
       settings: {
+        gameType: appState.gameType,
+        imposterCount: parseInt(document.getElementById("input-imposter-count")?.value, 10) || 1,
+        imposterTimerSec: parseInt(document.getElementById("input-imposter-timer")?.value, 10) || 120,
         divisionMode: appState.divisionMode,
         numTeams: appState.numTeams,
         playersPerTeam: appState.playersPerTeam,
@@ -1059,6 +1174,33 @@ function bindLobbyEvents() {
       }
     });
   });
+
+  // Bouton Lancer une manche du Jeu de l'Imposteur (Offline 1 Téléphone ou Online Multi-Téléphones)
+  const btnStartImposter = document.getElementById("btn-start-imposter-round");
+  if (btnStartImposter) {
+    btnStartImposter.addEventListener("click", async () => {
+      appState.imposterCount = Math.max(1, parseInt(document.getElementById("input-imposter-count")?.value, 10) || 1);
+      appState.imposterTimerSec = Math.max(30, parseInt(document.getElementById("input-imposter-timer")?.value, 10) || 120);
+
+      if (appState.mode === "OFFLINE") {
+        if (appState.offlinePlayers.length < 3) {
+          alert("Le Jeu de l'Imposteur nécessite au moins 3 joueurs !");
+          return;
+        }
+        await startOfflineImposterRound();
+      } else {
+        if (appState.room && appState.room.players.length < 3) {
+          alert("Il faut au moins 3 joueurs connectés pour lancer le Jeu de l'Imposteur !");
+          return;
+        }
+        await sendOnlineRoomAction("imposter_start_round", {
+          categories: appState.selectedCategories,
+          imposterCount: appState.imposterCount,
+          imposterTimerSec: appState.imposterTimerSec
+        });
+      }
+    });
+  }
 
   // Bouton Diviser en Teams
   document.getElementById("btn-host-divide-teams").addEventListener("click", () => {
@@ -1632,6 +1774,10 @@ function bindSocketEvents() {
 
 function renderOnlineRoomState(room) {
   document.getElementById("header-room-code").textContent = room.code;
+  if (room.gameType) {
+    appState.gameType = room.gameType;
+    updateGameTypeUI();
+  }
 
   if (room.status === "lobby") {
     showScreen("screen-lobby");
@@ -1645,6 +1791,9 @@ function renderOnlineRoomState(room) {
   } else if (room.status === "victory") {
     showScreen("screen-victory");
     renderOnlineVictory(room);
+  } else if (room.status === "imposter_playing" || room.status === "imposter_voting" || room.status === "imposter_result") {
+    showScreen("screen-imposter-game");
+    renderOnlineImposterScreen(room);
   }
 }
 
@@ -1912,11 +2061,307 @@ function updateTimerDisplay(remainingSec, totalPhaseSec) {
   const secEl = document.getElementById("timer-seconds");
   const circleEl = document.getElementById("timer-circle");
   const barEl = document.getElementById("timer-progress-bar");
-  secEl.textContent = Math.max(0, remainingSec);
+  if (secEl) secEl.textContent = Math.max(0, remainingSec);
   const pct = totalPhaseSec > 0 ? Math.max(0, (remainingSec / totalPhaseSec) * 100) : 0;
-  barEl.style.width = `${pct}%`;
-  circleEl.classList.toggle("urgent", remainingSec <= 5);
+  if (barEl) barEl.style.width = `${pct}%`;
+  if (circleEl) circleEl.classList.toggle("urgent", remainingSec <= 5);
+
+  const imposterBadge = document.getElementById("imposter-timer-badge");
+  if (imposterBadge) {
+    imposterBadge.textContent = `${Math.max(0, remainingSec)}s`;
+  }
 }
+
+// ==================== LOGIQUE COMPLÈTE DU JEU DE L'IMPOSTEUR (1 TÉLÉPHONE & MULTI-TÉLÉPHONES) ====================
+function switchImposterSubState(stateId) {
+  ["imposter-state-pass", "imposter-state-discuss", "imposter-state-vote", "imposter-state-result"].forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) el.classList.toggle("active", id === stateId);
+  });
+}
+
+async function startOfflineImposterRound() {
+  stopOfflineTimer();
+  await drawOfflineWord();
+
+  const players = [...appState.offlinePlayers];
+  const shuffled = [...players].sort(() => Math.random() - 0.5);
+  const maxImp = Math.min(appState.imposterCount || 1, Math.max(1, players.length - 2));
+  appState.imposterIds = shuffled.slice(0, maxImp).map((p) => p.id);
+  appState.imposterSpeakingOrder = [...players].sort(() => Math.random() - 0.5);
+  appState.imposterPassIdx = 0;
+  appState.imposterPhase = "pass";
+  appState.imposterResult = null;
+
+  showScreen("screen-imposter-game");
+  renderOfflineImposterPassStep();
+}
+
+function renderOfflineImposterPassStep() {
+  switchImposterSubState("imposter-state-pass");
+  const players = appState.offlinePlayers;
+  const currentPlayer = players[appState.imposterPassIdx];
+  if (!currentPlayer) return;
+
+  document.getElementById("imposter-pass-progress").textContent =
+    `Joueur ${appState.imposterPassIdx + 1} / ${players.length}`;
+  document.getElementById("imposter-pass-photo").src = currentPlayer.photo || getAvatarUrl(currentPlayer.name);
+  document.getElementById("imposter-pass-name").textContent = currentPlayer.name;
+
+  document.getElementById("btn-imposter-reveal-card").classList.remove("hidden");
+  document.getElementById("imposter-secret-card-box").classList.add("hidden");
+}
+
+function revealOfflineImposterCardForCurrentPlayer() {
+  const players = appState.offlinePlayers;
+  const currentPlayer = players[appState.imposterPassIdx];
+  if (!currentPlayer) return;
+
+  const isImposter = appState.imposterIds.includes(currentPlayer.id);
+  const word = appState.offlineWord || WORD_DATABASE[0];
+
+  document.getElementById("btn-imposter-reveal-card").classList.add("hidden");
+  document.getElementById("imposter-secret-card-box").classList.remove("hidden");
+  document.getElementById("imposter-word-category").textContent = word.category;
+
+  const roleBanner = document.getElementById("imposter-role-banner");
+  const citizenWords = document.getElementById("imposter-citizen-words");
+  const imposterAlert = document.getElementById("imposter-alert-box");
+
+  if (isImposter) {
+    roleBanner.className = "role-pill explainer-pill";
+    roleBanner.textContent = "🕵️‍♂️ RÔLE SECRET : IMPOSTEUR";
+    citizenWords.classList.add("hidden");
+    imposterAlert.classList.remove("hidden");
+  } else {
+    roleBanner.className = "role-pill guesser-pill";
+    roleBanner.textContent = "🟢 RÔLE SECRET : CITOYEN (INNOCENT)";
+    citizenWords.classList.remove("hidden");
+    imposterAlert.classList.add("hidden");
+    document.getElementById("imposter-word-ar").textContent = word.ar;
+    document.getElementById("imposter-word-fr").textContent = word.fr;
+    document.getElementById("imposter-word-en").textContent = word.en;
+  }
+
+  const nextBtn = document.getElementById("btn-imposter-next-player");
+  if (appState.imposterPassIdx + 1 < players.length) {
+    nextBtn.textContent = "🙈 J'ai mémorisé ➡️ Passer au joueur suivant";
+  } else {
+    nextBtn.textContent = "🗣️ Tout le monde a vu ➡️ Démarrer les Indices & le Débat !";
+  }
+}
+
+function startOfflineImposterDiscussion() {
+  appState.imposterPhase = "discuss";
+  switchImposterSubState("imposter-state-discuss");
+  document.getElementById("imposter-online-my-role-box").classList.add("hidden");
+
+  renderSpeakingOrderList(appState.imposterSpeakingOrder);
+  startOfflineCountdown(appState.imposterTimerSec || 120, () => {
+    openOfflineImposterVote();
+  });
+}
+
+function renderSpeakingOrderList(orderList) {
+  const container = document.getElementById("imposter-speaking-order-list");
+  if (!container) return;
+  container.innerHTML = (orderList || [])
+    .map(
+      (p, idx) => `
+      <div class="player-photo-card">
+        <img src="${p.photo || getAvatarUrl(p.name)}" alt="" class="avatar-sm" />
+        <span><strong>#${idx + 1}</strong> ${escapeHtml(p.name)}</span>
+      </div>
+    `
+    )
+    .join("");
+}
+
+function openOfflineImposterVote() {
+  stopOfflineTimer();
+  appState.imposterPhase = "vote";
+  switchImposterSubState("imposter-state-vote");
+  renderImposterVoteGrid(appState.offlinePlayers, (accusedPlayer) => {
+    finishOfflineImposterVote(accusedPlayer);
+  });
+}
+
+function renderImposterVoteGrid(playersList, onSelectPlayer) {
+  const grid = document.getElementById("imposter-vote-grid");
+  if (!grid) return;
+  grid.innerHTML = "";
+  playersList.forEach((p) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "cat-tile-btn";
+    btn.style.setProperty("--cat-color", "#f43f5e");
+    btn.innerHTML = `
+      <div style="display:flex;align-items:center;gap:10px;width:100%;">
+        <img src="${p.photo || getAvatarUrl(p.name)}" alt="" class="avatar-md" />
+        <div style="text-align:start;">
+          <div style="font-weight:800;font-size:1rem;">${escapeHtml(p.name)}</div>
+          <div style="font-size:0.78rem;color:#fda4af;">🗳️ Éliminer / Accuser</div>
+        </div>
+      </div>
+    `;
+    btn.addEventListener("click", () => onSelectPlayer(p));
+    grid.appendChild(btn);
+  });
+}
+
+function finishOfflineImposterVote(accusedPlayer) {
+  const caught = appState.imposterIds.includes(accusedPlayer.id);
+  const imposters = appState.offlinePlayers.filter((p) => appState.imposterIds.includes(p.id));
+  if (caught) playSoundSuccess();
+  else playSoundAlert();
+
+  renderImposterResultView({
+    caught,
+    accusedName: accusedPlayer.name,
+    imposters,
+    word: appState.offlineWord
+  });
+}
+
+function renderImposterResultView({ caught, accusedName, imposters, word }) {
+  switchImposterSubState("imposter-state-result");
+  document.getElementById("imposter-result-icon").textContent = caught ? "🎉🕵️‍♂️" : "😈🔥";
+  document.getElementById("imposter-result-title").textContent = caught
+    ? "Imposteur Démasqué ! Les Citoyens gagnent !"
+    : "Mauvaise accusation ! L'Imposteur gagne !";
+  document.getElementById("imposter-result-desc").textContent = caught
+    ? `Bravo ! Vous avez éliminé ${accusedName} qui était bien l'Imposteur !`
+    : `Dommage ! Vous avez accusé ${accusedName} (qui était Innocent). L'Imposteur vous a tous trompés !`;
+
+  const revList = document.getElementById("imposter-revealed-list");
+  revList.innerHTML = (imposters || [])
+    .map(
+      (imp) => `
+      <div class="player-photo-card" style="border-color:#f43f5e;background:rgba(225,29,72,0.22);">
+        <img src="${imp.photo || getAvatarUrl(imp.name)}" alt="" class="avatar-md" />
+        <span>🕵️‍♂️ <strong>${escapeHtml(imp.name)}</strong></span>
+      </div>
+    `
+    )
+    .join("");
+
+  if (word) {
+    document.getElementById("imposter-recap-ar").textContent = `العربية : ${word.ar}`;
+    document.getElementById("imposter-recap-fr").textContent = `FR : ${word.fr}`;
+    document.getElementById("imposter-recap-en").textContent = `EN : ${word.en}`;
+  }
+}
+
+function renderOnlineImposterScreen(room) {
+  if (room.status === "imposter_playing") {
+    switchImposterSubState("imposter-state-discuss");
+    updateTimerDisplay(room.remainingSec, room.totalPhaseSec);
+    renderSpeakingOrderList(room.speakingOrder || room.players);
+
+    const myBox = document.getElementById("imposter-online-my-role-box");
+    myBox.classList.remove("hidden");
+    document.getElementById("imposter-online-category").textContent = room.wordCategory || "Catégorie";
+
+    const rolePill = document.getElementById("imposter-online-role-pill");
+    const wordsBox = document.getElementById("imposter-online-words");
+    const bluffBox = document.getElementById("imposter-online-bluff-msg");
+
+    if (room.myRole === "imposter") {
+      rolePill.className = "role-pill explainer-pill";
+      rolePill.textContent = "🕵️‍♂️ VOTRE RÔLE : VOUS ÊTES L'IMPOSTEUR !";
+      wordsBox.classList.add("hidden");
+      bluffBox.classList.remove("hidden");
+    } else {
+      rolePill.className = "role-pill guesser-pill";
+      rolePill.textContent = "🟢 VOTRE RÔLE : CITOYEN (INNOCENT)";
+      wordsBox.classList.remove("hidden");
+      bluffBox.classList.add("hidden");
+      if (room.secretWord) {
+        document.getElementById("imposter-online-ar").textContent = room.secretWord.ar;
+        document.getElementById("imposter-online-fr").textContent = room.secretWord.fr;
+        document.getElementById("imposter-online-en").textContent = room.secretWord.en;
+      }
+    }
+  } else if (room.status === "imposter_voting") {
+    switchImposterSubState("imposter-state-vote");
+    renderImposterVoteGrid(room.players, (accusedPlayer) => {
+      sendOnlineRoomAction("imposter_eliminate", { accusedPlayerId: accusedPlayer.id });
+    });
+  } else if (room.status === "imposter_result" && room.imposterResult) {
+    renderImposterResultView({
+      caught: room.imposterResult.caught,
+      accusedName: room.imposterResult.accusedName,
+      imposters: room.imposterResult.imposters,
+      word: room.secretWord
+    });
+  }
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  const btnReveal = document.getElementById("btn-imposter-reveal-card");
+  if (btnReveal) {
+    btnReveal.addEventListener("click", revealOfflineImposterCardForCurrentPlayer);
+  }
+
+  const btnNextPlayer = document.getElementById("btn-imposter-next-player");
+  if (btnNextPlayer) {
+    btnNextPlayer.addEventListener("click", () => {
+      if (appState.imposterPassIdx + 1 < appState.offlinePlayers.length) {
+        appState.imposterPassIdx += 1;
+        renderOfflineImposterPassStep();
+      } else {
+        startOfflineImposterDiscussion();
+      }
+    });
+  }
+
+  const btnGoVote = document.getElementById("btn-imposter-go-vote");
+  if (btnGoVote) {
+    btnGoVote.addEventListener("click", () => {
+      if (appState.mode === "OFFLINE") {
+        openOfflineImposterVote();
+      } else {
+        sendOnlineRoomAction("imposter_open_vote");
+      }
+    });
+  }
+
+  const btnToggleHideOnline = document.getElementById("btn-imposter-toggle-hide");
+  if (btnToggleHideOnline) {
+    btnToggleHideOnline.addEventListener("click", () => {
+      const content = document.getElementById("imposter-online-role-content");
+      const hidden = content.classList.toggle("hidden");
+      btnToggleHideOnline.textContent = hidden ? "👁️ Afficher mon rôle" : "🙈 Masquer mon écran";
+    });
+  }
+
+  const btnNewRound = document.getElementById("btn-imposter-new-round");
+  if (btnNewRound) {
+    btnNewRound.addEventListener("click", async () => {
+      if (appState.mode === "OFFLINE") {
+        await startOfflineImposterRound();
+      } else {
+        await sendOnlineRoomAction("imposter_start_round", {
+          categories: appState.selectedCategories,
+          imposterCount: appState.imposterCount,
+          imposterTimerSec: appState.imposterTimerSec
+        });
+      }
+    });
+  }
+
+  const btnBackLobby = document.getElementById("btn-imposter-back-lobby");
+  if (btnBackLobby) {
+    btnBackLobby.addEventListener("click", () => {
+      stopOfflineTimer();
+      if (appState.mode === "OFFLINE") {
+        showScreen("screen-lobby");
+      } else if (socket) {
+        socket.emit("back_to_lobby");
+      }
+    });
+  }
+});
 
 function escapeHtml(str) {
   return String(str || "")

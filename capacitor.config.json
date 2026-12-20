@@ -11,7 +11,12 @@
     ]
   },
   "ios": {
-    "contentInset": "automatic",
-    "backgroundColor": "#FFF4E0"
+    "contentInset": "never",
+    "backgroundColor": "#0c1b33",
+    "allowsLinkPreview": false
+  },
+  "android": {
+    "backgroundColor": "#0c1b33",
+    "allowMixedContent": false
   }
 }

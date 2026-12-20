@@ -7,3 +7,6 @@ ios/App/Pods/
 *.log
 *.ipa
 data/
+android/local.properties
+android/.gradle/
+android/build/

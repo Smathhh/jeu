@@ -4340,5 +4340,143 @@ body.runner-fullscreen-active #screen-runner {
   box-shadow: 0 2px 0 #166534;
 }
 
+/* ==========================================================================
+   ATLAS RUSH 3D : CHARGEMENT ASYNC, POPUP MISSION & PANNEAU MISSIONS
+   ========================================================================== */
+.sr-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  background: linear-gradient(180deg, #1d6fa5 0%, #f59e0b 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+.sr-loader.hidden { display: none; }
+.sr-loader-card {
+  width: 100%;
+  max-width: 280px;
+  background: rgba(15, 23, 42, 0.88);
+  color: #fff4e0;
+  border-radius: 20px;
+  padding: 18px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-family: "Baloo Bhaijaan 2", "Cairo", sans-serif;
+  font-size: 1.25rem;
+}
+.sr-loader-track {
+  height: 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.22);
+  overflow: hidden;
+}
+.sr-loader-track span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #facc15 0%, #f97316 100%);
+  transition: width 0.2s ease;
+}
+
+.sr-mission-popup {
+  position: fixed;
+  top: max(68px, calc(env(safe-area-inset-top) + 60px));
+  left: 50%;
+  transform: translate(-50%, -18px);
+  opacity: 0;
+  background: #0f172a;
+  color: #fef08a;
+  border: 2px solid #facc15;
+  border-radius: 16px;
+  padding: 9px 16px;
+  z-index: 105;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  max-width: min(340px, 90vw);
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.45);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
+}
+.sr-mission-popup.hidden { display: none; }
+.sr-mission-popup.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+.sr-mission-popup strong {
+  font-size: 0.9rem;
+  font-weight: 900;
+}
+.sr-mission-popup span {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.sr-missions-box {
+  background: #ffffff;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 16px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.sr-missions-head {
+  font-size: 0.8rem;
+  font-weight: 900;
+  color: #0f4c5c;
+  text-align: center;
+}
+.sr-missions-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.sr-mission-row {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.sr-mission-row.done {
+  opacity: 0.72;
+}
+.sr-mission-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #1e293b;
+}
+.sr-mission-top strong {
+  font-variant-numeric: tabular-nums;
+  color: #0f4c5c;
+  white-space: nowrap;
+}
+.sr-mission-bar {
+  height: 6px;
+  border-radius: 999px;
+  background: #e2e8f0;
+  overflow: hidden;
+}
+.sr-mission-bar span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #0e9aa7 0%, #15803d 100%);
+  transition: width 0.2s ease;
+}
+.sr-mission-row.done .sr-mission-bar span {
+  background: #15803d;
+}
+
+
 
 

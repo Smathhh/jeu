@@ -5,7 +5,8 @@
   const PROGRESS_KEY = "kalimaplay_cloud_progress_v1";
   const TOKEN_KEY = "kalimaplay_cloud_token";
   const ACCOUNT_KEY = "kalimaplay_cloud_account";
-  const DEFAULT_UNLOCKED = ["jake", "tricky"];
+  const DEFAULT_UNLOCKED = ["kimo", "nora"];
+  const LEGACY_CHAR_MAP = { jake: "kimo", tricky: "nora", fresh: "sami", ninja: "rayan", cyber: "maya", king: "tarik" };
   const RENDER_FALLBACK_URL = "https://jeu-itj4.onrender.com";
 
   let serverConfig = { googleClientId: "", persistentDb: false, dbMode: "file" };
@@ -29,19 +30,22 @@
     const unlocked = new Set(DEFAULT_UNLOCKED);
     if (Array.isArray(src.unlockedChars)) {
       src.unlockedChars.forEach((c) => {
-        if (typeof c === "string" && c.length >= 2) unlocked.add(c.toLowerCase());
+        if (typeof c === "string" && c.length >= 2) {
+          const low = c.toLowerCase();
+          unlocked.add(LEGACY_CHAR_MAP[low] || low);
+        }
       });
     }
     const num = (v, fb = 0) => {
       const n = Number(v);
       return Number.isFinite(n) && n >= 0 ? Math.floor(n) : fb;
     };
+    const rawSel = typeof src.selectedChar === "string" ? src.selectedChar.toLowerCase() : "kimo";
+    const mappedSel = LEGACY_CHAR_MAP[rawSel] || rawSel;
     return {
       coins: num(src.coins, 0),
       unlockedChars: Array.from(unlocked),
-      selectedChar: typeof src.selectedChar === "string" && unlocked.has(src.selectedChar.toLowerCase())
-        ? src.selectedChar.toLowerCase()
-        : "jake",
+      selectedChar: unlocked.has(mappedSel) ? mappedSel : "kimo",
       hoverboards: num(src.hoverboards, 2),
       runnerBest: num(src.runnerBest, 0),
       runnerBestDist: num(src.runnerBestDist, 0),
@@ -49,6 +53,7 @@
       sudokuWins: num(src.sudokuWins, 0),
       sudokuPlayed: num(src.sudokuPlayed, 0),
       sudokuBestScore: num(src.sudokuBestScore, 0),
+      missionState: src.missionState && typeof src.missionState === "object" ? src.missionState : null,
       playerName: typeof src.playerName === "string" ? src.playerName.trim().slice(0, 25) : "",
       playerPhoto: typeof src.playerPhoto === "string" ? src.playerPhoto.slice(0, 500) : "",
       updatedAt: num(src.updatedAt, 0)

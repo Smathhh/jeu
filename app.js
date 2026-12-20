@@ -225,8 +225,8 @@ const HOME_I18N = {
     tipText: "Si tu es l'Imposteur, hoche la tête avec assurance et donne un indice vague !",
     runnerBadge: "Action × IA 🔥",
     runnerDiffTag: "Extrême",
-    game3Title: "Subway Rush 3D",
-    game3Desc: "Surfe sur les trains, débloque 6 persos et bats l'IA !",
+    game3Title: "Atlas Rush 3D",
+    game3Desc: "Surfe sur les toits dorés, réussis tes missions et bats l'IA !",
     playRunnerBtn: "Lancer la course",
     sudokuBadge: "Maths × IA",
     sudokuDiffTag: "56 niveaux",
@@ -289,8 +289,8 @@ const HOME_I18N = {
     tipText: "إلى كنتي المحتال، متزربش فالجواب وتبع نفس الموجة ديالهم!",
     runnerBadge: "أكشن × IA 🔥",
     runnerDiffTag: "صعب جداً",
-    game3Title: "Subway Rush 3D · سابوي رش",
-    game3Desc: "اركض فوق القطارات، افتح 6 شخصيات واهزم IA!",
+    game3Title: "Atlas Rush 3D · أطلس رش",
+    game3Desc: "اركض فوق القطارات، أكمل المهام واهزم IA!",
     playRunnerBtn: "ابدأ السباق",
     sudokuBadge: "رياضيات × IA",
     sudokuDiffTag: "56 مرحلة",
@@ -353,8 +353,8 @@ const HOME_I18N = {
     tipText: "If you're the Impostor, nod confidently and give a clever, vague clue!",
     runnerBadge: "Action × AI 🔥",
     runnerDiffTag: "Extreme",
-    game3Title: "Subway Rush 3D",
-    game3Desc: "Surf train roofs, unlock 6 characters & beat the AI!",
+    game3Title: "Atlas Rush 3D",
+    game3Desc: "Surf sunlit trams, clear missions & outrun the AI!",
     playRunnerBtn: "Start Running",
     sudokuBadge: "Math × AI",
     sudokuDiffTag: "56 stages",
@@ -889,7 +889,7 @@ function bindHeaderAndMenuEvents() {
     });
   }
 
-  // Bouton retour menu depuis Subway Rush 3D fullscreen
+  // Bouton retour menu depuis Atlas Rush 3D fullscreen
   const btnExitRunner = document.getElementById("runner-btn-exit-hub");
   if (btnExitRunner) {
     btnExitRunner.addEventListener("click", goMainMenu);

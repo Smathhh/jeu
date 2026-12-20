@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <!-- Typographie chaleureuse & ludique : Baloo Bhaijaan 2 + Changa pour les titres, Tajawal + Cairo pour le corps -->
   <link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@600;700;800&family=Cairo:wght@600;700;800;900&family=Changa:wght@700;800&family=Tajawal:wght@500;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=19" />
+  <link rel="stylesheet" href="style.css?v=20" />
 </head>
 <body>
   <!-- Lettres de calligraphie arabe flottantes décoratives (style fait-main) -->
@@ -256,7 +256,7 @@
           </button>
         </article>
 
-        <!-- JEU 3 : MEDINA RUSH (SUBWAY SURFERS-STYLE + VS IA) -->
+        <!-- JEU 3 : ATLAS RUSH 3D (RUNNER 3D ORIGINAL + MISSIONS & VS IA) -->
         <article class="physical-play-card card-runner-rush bounce-in-2" id="card-select-game-runner">
           <div class="physical-card-top">
             <span class="hand-tag tag-new" data-i18n="runnerBadge">أكشن × IA 🔥</span>
@@ -267,7 +267,7 @@
             <svg viewBox="0 0 340 135" width="100%" height="100%" fill="none">
               <rect x="8" y="8" width="324" height="119" rx="18" fill="#38BDF8" stroke="#0F4C5C" stroke-width="2.5"/>
               <rect x="8" y="8" width="324" height="58" rx="18" fill="#1D4ED8" opacity="0.65"/>
-              <!-- Nuages & gratte-ciel Subway Surfers -->
+              <!-- Nuages & gratte-ciel urbains originaux -->
               <circle cx="62" cy="28" r="11" fill="#FFFFFF" opacity="0.9"/>
               <circle cx="76" cy="25" r="13" fill="#FFFFFF" opacity="0.9"/>
               <circle cx="272" cy="26" r="10" fill="#FFFFFF" opacity="0.88"/>
@@ -284,27 +284,27 @@
               <circle cx="212" cy="85" r="4" fill="#FEF08A"/>
               <circle cx="246" cy="85" r="4" fill="#FEF08A"/>
               <path d="M200 94 L258 94 L248 112 L192 112 Z" fill="#FACC15" stroke="#0F172A" stroke-width="2"/>
-              <!-- Jake (bleu/casquette rouge) -->
-              <circle cx="144" cy="74" r="10" fill="#F4C29F" stroke="#0F172A" stroke-width="2"/>
-              <path d="M134 71 A10 10 0 0 1 154 71 Z" fill="#DC2626"/>
-              <rect x="133" y="85" width="22" height="24" rx="6" fill="#2563EB" stroke="#0F172A" stroke-width="2"/>
-              <!-- Ninja (noir/bandeau rouge) -->
-              <circle cx="102" cy="72" r="8.5" fill="#0F172A" stroke="#EF4444" stroke-width="1.8"/>
-              <rect x="93" y="69" width="18" height="4" fill="#EF4444"/>
+              <!-- Kimo (turquoise/casquette corail) -->
+              <circle cx="144" cy="74" r="10" fill="#E9B48B" stroke="#0F172A" stroke-width="2"/>
+              <path d="M134 71 A10 10 0 0 1 154 71 Z" fill="#F26430"/>
+              <rect x="133" y="85" width="22" height="24" rx="6" fill="#0E9AA7" stroke="#0F172A" stroke-width="2"/>
+              <!-- Rayan (marine/bandeau turquoise) -->
+              <circle cx="102" cy="72" r="8.5" fill="#14213D" stroke="#2EC4B6" stroke-width="1.8"/>
+              <rect x="93" y="69" width="18" height="4" fill="#2EC4B6"/>
               <rect x="93" y="81" width="18" height="20" rx="5" fill="#1E293B" stroke="#0F172A" stroke-width="1.5"/>
-              <!-- Tricky (blanc/bonnet rose) -->
-              <circle cx="176" cy="77" r="7.5" fill="#F7CBA8" stroke="#0F172A" stroke-width="1.5"/>
-              <path d="M169 75 A7.5 7.5 0 0 1 183 75 Z" fill="#E11D48"/>
-              <rect x="169" y="85" width="14" height="17" rx="4" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.5"/>
-              <!-- Hoverboard cyan -->
-              <rect x="128" y="109" width="32" height="7" rx="3.5" fill="#06B6D4" stroke="#FFFFFF" stroke-width="1.5"/>
+              <!-- Nora (crème/bonnet corail) -->
+              <circle cx="176" cy="77" r="7.5" fill="#F3C3A0" stroke="#0F172A" stroke-width="1.5"/>
+              <path d="M169 75 A7.5 7.5 0 0 1 183 75 Z" fill="#E04F33"/>
+              <rect x="169" y="85" width="14" height="17" rx="4" fill="#FFF8EC" stroke="#0F172A" stroke-width="1.5"/>
+              <!-- Hoverboard zellige -->
+              <rect x="128" y="109" width="32" height="7" rx="3.5" fill="#FFB703" stroke="#0E9AA7" stroke-width="1.5"/>
             </svg>
           </div>
 
           <div class="physical-card-body">
-            <h2 class="physical-card-title" data-i18n="game3Title">Subway Rush 3D · سابوي رش</h2>
+            <h2 class="physical-card-title" data-i18n="game3Title">Atlas Rush 3D · أطلس رش</h2>
             <p class="physical-card-microcopy" data-i18n="game3Desc">
-              اركض فوق القطارات، افتح 6 شخصيات واهزم IA!
+              اركض فوق القطارات، أكمل المهام واهزم IA!
             </p>
           </div>
 
@@ -1115,12 +1115,26 @@
       </div>
     </section>
 
-    <!-- ==================== ÉCRAN 5 : SUBWAY RUSH 3D FULLSCREEN (THREE.JS WEBGL) ==================== -->
+    <!-- ==================== ÉCRAN 5 : ATLAS RUSH 3D FULLSCREEN (THREE.JS WEBGL · ORIGINAL) ==================== -->
     <section id="screen-runner" class="screen">
       <div class="sr-root" dir="ltr">
         <canvas id="runner-canvas" class="sr-canvas-full"></canvas>
 
-        <!-- HUD flottant fidèle à Subway Surfers -->
+        <!-- Écran de chargement asynchrone des atlas -->
+        <div id="sr-loader" class="sr-loader hidden">
+          <div class="sr-loader-card">
+            <strong>Atlas Rush 3D</strong>
+            <div class="sr-loader-track"><span id="sr-loader-fill" style="width:15%"></span></div>
+          </div>
+        </div>
+
+        <!-- Popup live de validation de mission / série -->
+        <div id="sr-mission-popup" class="sr-mission-popup hidden" role="status" aria-live="polite">
+          <strong id="sr-mission-popup-title">🏆 Mission validée !</strong>
+          <span id="sr-mission-popup-sub"></span>
+        </div>
+
+        <!-- HUD flottant épuré -->
         <div class="sr-hud-top">
           <button type="button" id="runner-btn-pause" class="sr-pause-btn" aria-label="Pause">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -1170,8 +1184,13 @@
             </div>
 
             <div class="sr-sheet-head">
-              <h2 id="runner-overlay-title">Subway Rush 3D</h2>
-              <p id="runner-overlay-desc">Surfe sur les toits, évite les métros et bats l'IA !</p>
+              <h2 id="runner-overlay-title">Atlas Rush 3D</h2>
+              <p id="runner-overlay-desc">Surfe sur les toits dorés, réussis tes missions et bats l'IA !</p>
+            </div>
+
+            <div class="sr-missions-box">
+              <div id="runner-missions-header" class="sr-missions-head">🎯 Missions · Série #1 · x1</div>
+              <div id="runner-missions-list" class="sr-missions-list"></div>
             </div>
 
             <div class="sr-pills-row">
@@ -1333,11 +1352,13 @@
   </div>
 
   <script src="socket.io.min.js"></script>
-  <script src="words.js?v=19"></script>
-  <script src="cloud-sync.js?v=19"></script>
-  <script src="three.min.js?v=19"></script>
-  <script src="runner.js?v=19"></script>
-  <script src="math-sudoku.js?v=19"></script>
-  <script src="app.js?v=19"></script>
+  <script src="words.js?v=20"></script>
+  <script src="cloud-sync.js?v=20"></script>
+  <script src="three.min.js?v=20"></script>
+  <script src="asset-manager.js?v=20"></script>
+  <script src="mission-system.js?v=20"></script>
+  <script src="runner.js?v=20"></script>
+  <script src="math-sudoku.js?v=20"></script>
+  <script src="app.js?v=20"></script>
 </body>
 </html>

@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <!-- Typographie chaleureuse & ludique : Baloo Bhaijaan 2 + Changa pour les titres, Tajawal + Cairo pour le corps -->
   <link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@600;700;800&family=Cairo:wght@600;700;800;900&family=Changa:wght@700;800&family=Tajawal:wght@500;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=21" />
+  <link rel="stylesheet" href="style.css?v=25" />
 </head>
 <body>
   <!-- Lettres de calligraphie arabe flottantes décoratives (style fait-main) -->
@@ -1182,6 +1182,7 @@
     <section id="screen-runner" class="screen">
       <div class="sr-root" dir="ltr">
         <canvas id="runner-canvas" class="sr-canvas-full"></canvas>
+        <canvas id="runner-fx-canvas" class="sr-fx-canvas" aria-hidden="true"></canvas>
 
         <!-- Écran de chargement asynchrone des atlas -->
         <div id="sr-loader" class="sr-loader hidden">
@@ -1191,14 +1192,15 @@
           </div>
         </div>
 
-        <!-- Popup live de validation de mission / série -->
-        <div id="sr-mission-popup" class="sr-mission-popup hidden" role="status" aria-live="polite">
-          <strong id="sr-mission-popup-title">🏆 Mission validée !</strong>
-          <span id="sr-mission-popup-sub"></span>
-        </div>
-
-        <!-- HUD flottant épuré -->
+        <!-- HUD flottant épuré (zones sûres & encoche iPhone respectées) -->
         <div class="sr-hud-top">
+          <!-- Haut gauche : score en grand + multiplicateur à côté -->
+          <div class="sr-hud-left">
+            <strong id="runner-score-val" class="sr-score-num">000000</strong>
+            <span id="runner-mult-val" class="sr-mult">x1</span>
+          </div>
+
+          <!-- Haut centre : bouton pause -->
           <button type="button" id="runner-btn-pause" class="sr-pause-btn" aria-label="Pause">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
               <rect x="6" y="4" width="4.5" height="16" rx="1.5" />
@@ -1206,19 +1208,28 @@
             </svg>
           </button>
 
+          <!-- Haut droite : compteur de pièces avec icône dorée brillante -->
           <div class="sr-hud-right">
-            <div class="sr-score-pill">
-              <span id="runner-mult-val" class="sr-mult">x1</span>
-              <span class="sr-star" aria-hidden="true">⭐</span>
-              <strong id="runner-score-val">00000</strong>
-            </div>
-            <div class="sr-coins-pill">
-              <strong id="runner-coins-val">0</strong>
-              <span aria-hidden="true">🪙</span>
-            </div>
+            <span class="sr-coin-icon" aria-hidden="true">
+              <svg class="sr-coin-svg" viewBox="0 0 32 32" width="30" height="30">
+                <defs>
+                  <radialGradient id="srCoinGrad" cx="35%" cy="30%" r="70%">
+                    <stop offset="0%" stop-color="#FFFBEB"/>
+                    <stop offset="40%" stop-color="#FDE047"/>
+                    <stop offset="85%" stop-color="#F59E0B"/>
+                    <stop offset="100%" stop-color="#B45309"/>
+                  </radialGradient>
+                </defs>
+                <circle cx="16" cy="16" r="14" fill="url(#srCoinGrad)" stroke="#78350F" stroke-width="2.2"/>
+                <circle cx="16" cy="16" r="9.5" fill="none" stroke="#FEF08A" stroke-width="1.6" opacity="0.85"/>
+                <path d="M16 9.5L17.8 14L22.5 14.4L18.9 17.5L20 22L16 19.5L12 22L13.1 17.5L9.5 14.4L14.2 14Z" fill="#FFFBEB" opacity="0.9"/>
+              </svg>
+            </span>
+            <strong id="runner-coins-val" class="sr-coins-num">0</strong>
           </div>
         </div>
 
+        <!-- Barre IA centrée sous le bouton pause (ne bloque jamais le score) -->
         <div id="runner-ai-hud" class="sr-ai-hud hidden">
           <span id="runner-ai-dist-lbl">IA 0m</span>
           <div class="sr-ai-bar">
@@ -1227,15 +1238,38 @@
           </div>
         </div>
 
-        <div id="runner-active-powers" class="sr-powers-row"></div>
+        <!-- Notifications système non bloquantes (sous la barre de score) -->
+        <div id="sr-mission-popup" class="sr-mission-popup hidden" role="status" aria-live="polite">
+          <strong id="sr-mission-popup-title">🏆 Mission validée !</strong>
+          <span id="sr-mission-popup-sub"></span>
+        </div>
         <div id="runner-toast" class="sr-toast hidden"></div>
 
-        <button type="button" id="runner-btn-board" class="sr-board-fab hidden" aria-label="Activer Hoverboard">
-          <span aria-hidden="true">🛹</span>
-          <span id="runner-board-count-hud" class="sr-board-badge">2</span>
-        </button>
+        <!-- Bas gauche : bouton Skateboard dans la zone du pouce + timer circulaire -->
+        <div class="sr-thumb-left">
+          <button type="button" id="runner-btn-board" class="sr-board-fab hidden" aria-label="Activer Skateboard">
+            <svg class="sr-ring-svg" viewBox="0 0 56 56" aria-hidden="true">
+              <circle class="sr-ring-bg" cx="28" cy="28" r="24"/>
+              <circle id="runner-ring-board" class="sr-ring-fg" cx="28" cy="28" r="24"/>
+            </svg>
+            <span class="sr-fab-emoji" aria-hidden="true">🛹</span>
+            <span id="runner-board-count-hud" class="sr-board-badge">2</span>
+          </button>
+        </div>
 
-        <!-- Overlay transparent Start / Pause / Game Over sur la scène 3D en direct -->
+        <!-- Bas droite : power-ups actifs en cercles avec timer radial + action rapide -->
+        <div class="sr-thumb-right">
+          <button type="button" id="runner-btn-boost" class="sr-boost-fab hidden" aria-label="Bonus rapide">
+            <svg class="sr-ring-svg" viewBox="0 0 56 56" aria-hidden="true">
+              <circle class="sr-ring-bg" cx="28" cy="28" r="24"/>
+              <circle id="runner-ring-boost" class="sr-ring-fg" cx="28" cy="28" r="24"/>
+            </svg>
+            <span id="runner-boost-emoji" class="sr-fab-emoji" aria-hidden="true">⚡</span>
+          </button>
+          <div id="runner-active-powers" class="sr-powers-row"></div>
+        </div>
+
+        <!-- Overlay transparent Start / Pause / Game Over sur la scène 3D plein écran -->
         <div id="runner-overlay" class="sr-overlay">
           <div class="sr-sheet">
             <div class="sr-sheet-top">
@@ -1251,22 +1285,56 @@
               <p id="runner-overlay-desc">Surfe sur les toits dorés, réussis tes missions et bats l'IA !</p>
             </div>
 
-            <div class="sr-missions-box">
-              <div id="runner-missions-header" class="sr-missions-head">🎯 Missions · Série #1 · x1</div>
-              <div id="runner-missions-list" class="sr-missions-list"></div>
+            <!-- Écran de fin : Score & Meilleur Score -->
+            <div id="runner-gameover-stats" class="sr-go-stats hidden">
+              <div id="runner-new-best" class="sr-new-best hidden">🏆 NOUVEAU RECORD !</div>
+              <div class="sr-go-grid">
+                <div class="sr-go-card">
+                  <small id="runner-lbl-score">Score</small>
+                  <strong id="runner-final-score">0</strong>
+                </div>
+                <div class="sr-go-card best">
+                  <small id="runner-lbl-best">Meilleur</small>
+                  <strong id="runner-best-score">0</strong>
+                </div>
+              </div>
+              <div class="sr-go-mini">
+                <span>📏 <strong id="runner-final-dist">0m</strong></span>
+                <span>🪙 <strong id="runner-final-coins">+0</strong></span>
+              </div>
+            </div>
+
+            <!-- Onglets compacts Boutique : Persos / Skates / Missions -->
+            <div class="sr-shop-tabs" role="tablist">
+              <button type="button" class="sr-tab-btn active" role="tab" aria-selected="true" data-sr-tab="chars" id="runner-tab-chars">🏃 Persos</button>
+              <button type="button" class="sr-tab-btn" role="tab" aria-selected="false" data-sr-tab="boards" id="runner-tab-boards">🛹 Skates</button>
+              <button type="button" class="sr-tab-btn" role="tab" aria-selected="false" data-sr-tab="missions" id="runner-tab-missions">🎯 Missions</button>
+            </div>
+
+            <div class="sr-tab-panel" data-sr-panel="chars">
+              <div id="runner-char-grid" class="sr-char-grid"></div>
+            </div>
+
+            <div class="sr-tab-panel hidden" data-sr-panel="boards">
+              <div id="runner-board-grid" class="sr-board-grid"></div>
+            </div>
+
+            <div class="sr-tab-panel hidden" data-sr-panel="missions">
+              <div class="sr-missions-box">
+                <div id="runner-missions-header" class="sr-missions-head">🎯 Missions · Série #1 · x1</div>
+                <div id="runner-missions-list" class="sr-missions-list"></div>
+              </div>
             </div>
 
             <div class="sr-pills-row">
               <button type="button" class="arcade-pill active" id="runner-mode-ai" data-runner-mode="vs_ai">Duel VS IA</button>
-              <button type="button" class="arcade-pill" id="runner-mode-solo" data-runner-mode="solo">Solo Extrême</button>
+              <button type="button" class="arcade-pill" id="runner-mode-solo" data-runner-mode="solo">Solo</button>
             </div>
             <div class="sr-pills-row">
               <button type="button" class="arcade-pill diff-pill" data-runner-diff="hard">Difficile</button>
               <button type="button" class="arcade-pill diff-pill active" data-runner-diff="extreme">Très Difficile</button>
               <button type="button" class="arcade-pill diff-pill" data-runner-diff="nightmare">Cauchemar</button>
             </div>
-
-            <div id="runner-char-grid" class="sr-char-grid"></div>
 
             <button type="button" id="runner-btn-start" class="sr-play-cta">▶ JOUER</button>
           </div>
@@ -1416,11 +1484,11 @@
 
   <script src="/socket.io/socket.io.js"></script>
   <script src="words.js?v=20"></script>
-  <script src="cloud-sync.js?v=20"></script>
+  <script src="cloud-sync.js?v=22"></script>
   <script src="three.min.js?v=20"></script>
-  <script src="asset-manager.js?v=20"></script>
+  <script src="asset-manager.js?v=23"></script>
   <script src="mission-system.js?v=20"></script>
-  <script src="runner.js?v=20"></script>
+  <script src="runner.js?v=24"></script>
   <script src="math-sudoku.js?v=20"></script>
   <script src="app.js?v=20"></script>
 </body>

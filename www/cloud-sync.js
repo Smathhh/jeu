@@ -6,6 +6,7 @@
   const TOKEN_KEY = "kalimaplay_cloud_token";
   const ACCOUNT_KEY = "kalimaplay_cloud_account";
   const DEFAULT_UNLOCKED = ["kimo", "nora"];
+  const DEFAULT_BOARDS = ["classic"];
   const LEGACY_CHAR_MAP = { jake: "kimo", tricky: "nora", fresh: "sami", ninja: "rayan", cyber: "maya", king: "tarik" };
   const RENDER_FALLBACK_URL = "https://jeu-itj4.onrender.com";
 
@@ -42,10 +43,19 @@
     };
     const rawSel = typeof src.selectedChar === "string" ? src.selectedChar.toLowerCase() : "kimo";
     const mappedSel = LEGACY_CHAR_MAP[rawSel] || rawSel;
+    const unlockedBoards = new Set(DEFAULT_BOARDS);
+    if (Array.isArray(src.unlockedBoards)) {
+      src.unlockedBoards.forEach((b) => {
+        if (typeof b === "string" && b.length >= 2) unlockedBoards.add(b.toLowerCase());
+      });
+    }
+    const rawBoard = typeof src.selectedBoard === "string" ? src.selectedBoard.toLowerCase() : "classic";
     return {
       coins: num(src.coins, 0),
       unlockedChars: Array.from(unlocked),
       selectedChar: unlocked.has(mappedSel) ? mappedSel : "kimo",
+      unlockedBoards: Array.from(unlockedBoards),
+      selectedBoard: unlockedBoards.has(rawBoard) ? rawBoard : "classic",
       hoverboards: num(src.hoverboards, 2),
       runnerBest: num(src.runnerBest, 0),
       runnerBestDist: num(src.runnerBestDist, 0),
@@ -211,10 +221,12 @@
       if (data && data.ok && data.progress) {
         const local = getProgress();
         const unlocked = Array.from(new Set([...local.unlockedChars, ...(data.progress.unlockedChars || [])]));
+        const unlockedBoards = Array.from(new Set([...(local.unlockedBoards || DEFAULT_BOARDS), ...(data.progress.unlockedBoards || [])]));
         const localNewer = (local.updatedAt || 0) > (data.progress.updatedAt || 0);
         const merged = {
           ...(localNewer ? local : data.progress),
           unlockedChars: unlocked,
+          unlockedBoards,
           runnerBest: Math.max(local.runnerBest, data.progress.runnerBest || 0),
           runnerBestDist: Math.max(local.runnerBestDist, data.progress.runnerBestDist || 0),
           runnerAiWins: Math.max(local.runnerAiWins, data.progress.runnerAiWins || 0),
@@ -291,6 +303,7 @@
       coins: Math.max(local.coins, Number(parsed.coins) || 0),
       hoverboards: Math.max(local.hoverboards, Number(parsed.hoverboards) || 0),
       unlockedChars: Array.from(new Set([...local.unlockedChars, ...(parsed.unlockedChars || [])])),
+      unlockedBoards: Array.from(new Set([...(local.unlockedBoards || DEFAULT_BOARDS), ...(parsed.unlockedBoards || [])])),
       runnerBest: Math.max(local.runnerBest, Number(parsed.runnerBest) || 0),
       runnerBestDist: Math.max(local.runnerBestDist, Number(parsed.runnerBestDist) || 0),
       runnerAiWins: Math.max(local.runnerAiWins, Number(parsed.runnerAiWins) || 0),

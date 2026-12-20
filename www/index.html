@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>KalimaPlay — لعبة السهرة مع العائلة والصحاب</title>
-  <meta name="theme-color" content="#FFF4E0" />
+  <meta name="theme-color" content="#1D6FE8" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="KalimaPlay" />
@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <!-- Typographie chaleureuse & ludique : Baloo Bhaijaan 2 + Changa pour les titres, Tajawal + Cairo pour le corps -->
   <link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@600;700;800&family=Cairo:wght@600;700;800;900&family=Changa:wght@700;800&family=Tajawal:wght@500;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20" />
+  <link rel="stylesheet" href="style.css?v=25" />
 </head>
 <body>
   <!-- Lettres de calligraphie arabe flottantes décoratives (style fait-main) -->
@@ -49,10 +49,22 @@
       <div class="brand" id="btn-brand-home" style="cursor:pointer">
         <span class="brand-speech-icon" aria-hidden="true">
           <!-- Icône bulle de BD dessinée à la main -->
-          <svg width="42" height="42" viewBox="0 0 48 48" fill="none">
-            <path d="M8 12C8 7.58172 11.5817 4 16 4H34C38.4183 4 42 7.58172 42 12V26C42 30.4183 38.4183 34 34 34H22L12 42V34H16C11.5817 34 8 30.4183 8 26V12Z" fill="#F4A226" stroke="#0F4C5C" stroke-width="3.5" stroke-linejoin="round"/>
-            <path d="M18 17H32M18 24H26" stroke="#0F4C5C" stroke-width="3.5" stroke-linecap="round"/>
-            <circle cx="35" cy="10" r="5" fill="#E04F33" stroke="#0F4C5C" stroke-width="2.5"/>
+          <svg width="44" height="44" viewBox="0 0 48 48" fill="none">
+            <defs>
+              <linearGradient id="kpBubbleFace" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#4C94FF"/>
+                <stop offset="1" stop-color="#1659C8"/>
+              </linearGradient>
+              <radialGradient id="kpDot" cx="0.35" cy="0.3" r="0.75">
+                <stop offset="0" stop-color="#FFF099"/>
+                <stop offset="1" stop-color="#F59E0B"/>
+              </radialGradient>
+            </defs>
+            <path d="M8 14C8 9.6 11.6 6 16 6H34C38.4 6 42 9.6 42 14V28C42 32.4 38.4 36 34 36H22L12 44V36H16C11.6 36 8 32.4 8 28V14Z" fill="#0E3C8F"/>
+            <path d="M8 12C8 7.6 11.6 4 16 4H34C38.4 4 42 7.6 42 12V26C42 30.4 38.4 34 34 34H22L12 42V34H16C11.6 34 8 30.4 8 26V12Z" fill="url(#kpBubbleFace)"/>
+            <path d="M14 8H36C37.5 8 38 9 37 10C33 12 17 12 13 10C12 9 12.5 8 14 8Z" fill="#FFFFFF" opacity="0.35"/>
+            <path d="M17 17H33M17 24H26" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round"/>
+            <circle cx="36" cy="9" r="6" fill="url(#kpDot)" stroke="#B45309" stroke-width="1.5"/>
           </svg>
         </span>
         <span class="brand-wordmark">Kalima<span>Play</span></span>
@@ -122,7 +134,27 @@
           <div class="card-illustration illus-imposter" aria-hidden="true">
             <svg viewBox="0 0 340 165" width="100%" height="100%" fill="none">
               <!-- Fond décoratif arche marocaine & bulles -->
-              <rect x="8" y="8" width="324" height="149" rx="18" fill="#FFE3D3" stroke="#0F4C5C" stroke-width="2.5"/>
+              <defs>
+                <linearGradient id="imStage" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#5B4BEA"/>
+                  <stop offset="0.62" stop-color="#8A6CF5"/>
+                  <stop offset="1" stop-color="#F2A3C4"/>
+                </linearGradient>
+                <radialGradient id="imSpot" cx="0.5" cy="0.15" r="0.7">
+                  <stop offset="0" stop-color="#FFF3C4" stop-opacity="0.75"/>
+                  <stop offset="1" stop-color="#FFF3C4" stop-opacity="0"/>
+                </radialGradient>
+                <radialGradient id="imFloorShadow" cx="0.5" cy="0.5" r="0.5">
+                  <stop offset="0" stop-color="#1B1250" stop-opacity="0.45"/>
+                  <stop offset="1" stop-color="#1B1250" stop-opacity="0"/>
+                </radialGradient>
+              </defs>
+              <rect x="0" y="0" width="340" height="165" fill="url(#imStage)"/>
+              <path d="M70 0 L270 0 L230 165 L110 165 Z" fill="url(#imSpot)"/>
+              <ellipse cx="170" cy="158" rx="160" ry="14" fill="#3A2CA8" opacity="0.55"/>
+              <ellipse cx="80" cy="153" rx="34" ry="7" fill="url(#imFloorShadow)"/>
+              <ellipse cx="170" cy="156" rx="44" ry="8" fill="url(#imFloorShadow)"/>
+              <ellipse cx="262" cy="153" rx="34" ry="7" fill="url(#imFloorShadow)"/>
               <!-- Lettres arabes flottantes dans l'illustration -->
               <text x="28" y="42" fill="#E04F33" font-family="Cairo, sans-serif" font-weight="900" font-size="22" opacity="0.45">؟</text>
               <text x="295" y="45" fill="#0F4C5C" font-family="Cairo, sans-serif" font-weight="900" font-size="20" opacity="0.35">سر</text>
@@ -209,7 +241,23 @@
           <!-- ILLUSTRATION FLAT / HAND-DRAWN : Deux équipes qui crient des réponses avec sablier -->
           <div class="card-illustration illus-teams" aria-hidden="true">
             <svg viewBox="0 0 340 135" width="100%" height="100%" fill="none">
-              <rect x="8" y="8" width="324" height="119" rx="18" fill="#D8F3DC" stroke="#0F4C5C" stroke-width="2.5"/>
+              <defs>
+                <linearGradient id="tmArena" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#22C08A"/>
+                  <stop offset="1" stop-color="#0F8A5C"/>
+                </linearGradient>
+                <radialGradient id="tmVs" cx="0.35" cy="0.3" r="0.8">
+                  <stop offset="0" stop-color="#FFF099"/>
+                  <stop offset="0.55" stop-color="#FCD34D"/>
+                  <stop offset="1" stop-color="#F59E0B"/>
+                </radialGradient>
+              </defs>
+              <rect x="0" y="0" width="340" height="135" fill="url(#tmArena)"/>
+              <rect x="0" y="0" width="170" height="135" fill="#1659C8" opacity="0.35"/>
+              <rect x="170" y="0" width="170" height="135" fill="#E53E26" opacity="0.3"/>
+              <ellipse cx="170" cy="128" rx="160" ry="10" fill="#064E33" opacity="0.45"/>
+              <ellipse cx="56" cy="123" rx="30" ry="6" fill="#04291B" opacity="0.35"/>
+              <ellipse cx="282" cy="123" rx="30" ry="6" fill="#04291B" opacity="0.35"/>
 
               <!-- Équipe A (Gauche) -->
               <g transform="translate(26, 36)">
@@ -223,7 +271,9 @@
 
               <!-- Éclairs & Bulles au centre (VS / Chrono) -->
               <g transform="translate(132, 24)">
-                <circle cx="38" cy="44" r="28" fill="#F4A226" stroke="#0F4C5C" stroke-width="3"/>
+                <circle cx="38" cy="47" r="28" fill="#B45309"/>
+                <circle cx="38" cy="44" r="28" fill="url(#tmVs)" stroke="#B45309" stroke-width="2"/>
+                <ellipse cx="30" cy="30" rx="12" ry="6" fill="#FFFFFF" opacity="0.55"/>
                 <text x="38" y="52" fill="#0F4C5C" font-family="Changa, sans-serif" font-weight="800" font-size="22" text-anchor="middle">VS</text>
                 <!-- Petites lignes d'énergie dessinées à la main -->
                 <path d="M2 24 L14 30 M62 30 L74 24 M4 62 L15 56 M61 56 L73 62" stroke="#E04F33" stroke-width="3" stroke-linecap="round"/>
@@ -265,8 +315,14 @@
 
           <div class="card-illustration illus-runner" aria-hidden="true">
             <svg viewBox="0 0 340 135" width="100%" height="100%" fill="none">
-              <rect x="8" y="8" width="324" height="119" rx="18" fill="#38BDF8" stroke="#0F4C5C" stroke-width="2.5"/>
-              <rect x="8" y="8" width="324" height="58" rx="18" fill="#1D4ED8" opacity="0.65"/>
+              <defs>
+                <linearGradient id="rnSky" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#1E6BE2"/>
+                  <stop offset="0.55" stop-color="#5FB8FF"/>
+                  <stop offset="1" stop-color="#FFD89A"/>
+                </linearGradient>
+              </defs>
+              <rect x="0" y="0" width="340" height="135" fill="url(#rnSky)"/>
               <!-- Nuages & gratte-ciel urbains originaux -->
               <circle cx="62" cy="28" r="11" fill="#FFFFFF" opacity="0.9"/>
               <circle cx="76" cy="25" r="13" fill="#FFFFFF" opacity="0.9"/>
@@ -326,7 +382,14 @@
 
           <div class="card-illustration illus-sudoku" aria-hidden="true">
             <svg viewBox="0 0 340 135" width="100%" height="100%" fill="none">
-              <rect x="8" y="8" width="324" height="119" rx="18" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2"/>
+              <defs>
+                <linearGradient id="smBg" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#FFF7DA"/>
+                  <stop offset="1" stop-color="#FFE3A3"/>
+                </linearGradient>
+              </defs>
+              <rect x="0" y="0" width="340" height="135" fill="url(#smBg)"/>
+              <ellipse cx="156" cy="124" rx="120" ry="9" fill="#B45309" opacity="0.18"/>
               <!-- Tuiles bois miel d'équations croisées Crossmath -->
               <g transform="translate(62, 18)" dir="ltr">
                 <!-- Ligne 1 : [ ] - 2 = [5] -->
@@ -732,7 +795,7 @@
                 <input type="number" id="input-imposter-timer" min="30" max="600" value="120" />
               </div>
 
-              <button id="btn-start-imposter-round" class="btn-primary-unified mt-12" style="background: linear-gradient(135deg, #e11d48, #f97316);">
+              <button id="btn-start-imposter-round" class="btn-primary-unified btn-coral-3d mt-12">
                 🕵️‍♂️ Distribuer les Rôles & Lancer l'Imposteur !
               </button>
             </div>
@@ -979,10 +1042,10 @@
             </div>
 
             <!-- Affiché si Imposteur -->
-            <div id="imposter-alert-box" class="spectator-box hidden" style="border-color:#E04F33; background:#FFE3D3;">
+            <div id="imposter-alert-box" class="spectator-box imposter-alert-card hidden">
               <div style="font-size:3rem;">🕵️‍♂️</div>
-              <h3 style="color:#8C1D0B; font-size:1.4rem; margin:6px 0;">VOUS ÊTES L'IMPOSTEUR !</h3>
-              <p class="helper-text" style="color:#8C1D0B;">
+              <h3>VOUS ÊTES L'IMPOSTEUR !</h3>
+              <p class="helper-text">
                 Vous n'avez pas le mot secret ! Écoutez les indices des autres joueurs dans la catégorie ci-dessus et bluffez pour ne pas être démasqué !
               </p>
             </div>
@@ -995,9 +1058,9 @@
 
         <!-- ÉTAPE B : INDICES À L'ORAL, DÉBAT & CHRONOMÈTRE (1 TÉLÉPHONE & MULTI-TÉLÉPHONES) -->
         <div id="imposter-state-discuss" class="game-state">
-          <div class="phase-banner steal-phase" style="border-color:#E04F33;">
+          <div class="phase-banner steal-phase imposter-debate-banner">
             <span>🕵️‍♂️ Débat & Indices à l'oral : Qui est l'Imposteur ?</span>
-            <span id="imposter-timer-badge" style="font-size:1.3rem; font-weight:900; color:#8C1D0B;">120s</span>
+            <span id="imposter-timer-badge" class="imposter-timer-value">120s</span>
           </div>
 
           <!-- En mode Multi-Téléphones : chaque joueur voit sa propre carte sur son téléphone avec bouton Masquer -->
@@ -1024,9 +1087,9 @@
                   <div class="word-text" id="imposter-online-en"></div>
                 </div>
               </div>
-              <div id="imposter-online-bluff-msg" class="spectator-box hidden" style="border-color:#E04F33; background:#FFE3D3;">
-                <h3 style="color:#8C1D0B;">🕵️‍♂️ VOUS ÊTES L'IMPOSTEUR !</h3>
-                <p class="helper-text" style="color:#8C1D0B;">Écoutez les indices des autres et faites semblant de connaître le mot !</p>
+              <div id="imposter-online-bluff-msg" class="spectator-box imposter-alert-card hidden">
+                <h3>🕵️‍♂️ VOUS ÊTES L'IMPOSTEUR !</h3>
+                <p class="helper-text">Écoutez les indices des autres et faites semblant de connaître le mot !</p>
               </div>
             </div>
           </div>
@@ -1037,14 +1100,14 @@
             <div id="imposter-speaking-order-list" class="photo-chips-container" style="justify-content:center; margin-top:12px;"></div>
           </div>
 
-          <button id="btn-imposter-go-vote" class="btn-primary-unified mt-16" style="background: linear-gradient(135deg, #e11d48, #f97316);">
+          <button id="btn-imposter-go-vote" class="btn-primary-unified btn-coral-3d mt-16">
             🗳️ Passer au Vote pour éliminer l'Imposteur !
           </button>
         </div>
 
         <!-- ÉTAPE C : VOTE INDIVIDUEL DE CHAQUE PERSONNE (1 TÉLÉPHONE & MULTI-TÉLÉPHONES) -->
         <div id="imposter-state-vote" class="game-state">
-          <div class="turn-badge" id="imposter-vote-progress-badge" style="background:rgba(244, 63, 94, 0.25); border-color:#f43f5e;">
+          <div class="turn-badge" id="imposter-vote-progress-badge">
             🗳️ Vote individuel (1 / 4)
           </div>
 
@@ -1119,6 +1182,7 @@
     <section id="screen-runner" class="screen">
       <div class="sr-root" dir="ltr">
         <canvas id="runner-canvas" class="sr-canvas-full"></canvas>
+        <canvas id="runner-fx-canvas" class="sr-fx-canvas" aria-hidden="true"></canvas>
 
         <!-- Écran de chargement asynchrone des atlas -->
         <div id="sr-loader" class="sr-loader hidden">
@@ -1128,14 +1192,15 @@
           </div>
         </div>
 
-        <!-- Popup live de validation de mission / série -->
-        <div id="sr-mission-popup" class="sr-mission-popup hidden" role="status" aria-live="polite">
-          <strong id="sr-mission-popup-title">🏆 Mission validée !</strong>
-          <span id="sr-mission-popup-sub"></span>
-        </div>
-
-        <!-- HUD flottant épuré -->
+        <!-- HUD flottant épuré (zones sûres & encoche iPhone respectées) -->
         <div class="sr-hud-top">
+          <!-- Haut gauche : score en grand + multiplicateur à côté -->
+          <div class="sr-hud-left">
+            <strong id="runner-score-val" class="sr-score-num">000000</strong>
+            <span id="runner-mult-val" class="sr-mult">x1</span>
+          </div>
+
+          <!-- Haut centre : bouton pause -->
           <button type="button" id="runner-btn-pause" class="sr-pause-btn" aria-label="Pause">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
               <rect x="6" y="4" width="4.5" height="16" rx="1.5" />
@@ -1143,19 +1208,28 @@
             </svg>
           </button>
 
+          <!-- Haut droite : compteur de pièces avec icône dorée brillante -->
           <div class="sr-hud-right">
-            <div class="sr-score-pill">
-              <span id="runner-mult-val" class="sr-mult">x1</span>
-              <span class="sr-star" aria-hidden="true">⭐</span>
-              <strong id="runner-score-val">00000</strong>
-            </div>
-            <div class="sr-coins-pill">
-              <strong id="runner-coins-val">0</strong>
-              <span aria-hidden="true">🪙</span>
-            </div>
+            <span class="sr-coin-icon" aria-hidden="true">
+              <svg class="sr-coin-svg" viewBox="0 0 32 32" width="30" height="30">
+                <defs>
+                  <radialGradient id="srCoinGrad" cx="35%" cy="30%" r="70%">
+                    <stop offset="0%" stop-color="#FFFBEB"/>
+                    <stop offset="40%" stop-color="#FDE047"/>
+                    <stop offset="85%" stop-color="#F59E0B"/>
+                    <stop offset="100%" stop-color="#B45309"/>
+                  </radialGradient>
+                </defs>
+                <circle cx="16" cy="16" r="14" fill="url(#srCoinGrad)" stroke="#78350F" stroke-width="2.2"/>
+                <circle cx="16" cy="16" r="9.5" fill="none" stroke="#FEF08A" stroke-width="1.6" opacity="0.85"/>
+                <path d="M16 9.5L17.8 14L22.5 14.4L18.9 17.5L20 22L16 19.5L12 22L13.1 17.5L9.5 14.4L14.2 14Z" fill="#FFFBEB" opacity="0.9"/>
+              </svg>
+            </span>
+            <strong id="runner-coins-val" class="sr-coins-num">0</strong>
           </div>
         </div>
 
+        <!-- Barre IA centrée sous le bouton pause (ne bloque jamais le score) -->
         <div id="runner-ai-hud" class="sr-ai-hud hidden">
           <span id="runner-ai-dist-lbl">IA 0m</span>
           <div class="sr-ai-bar">
@@ -1164,15 +1238,38 @@
           </div>
         </div>
 
-        <div id="runner-active-powers" class="sr-powers-row"></div>
+        <!-- Notifications système non bloquantes (sous la barre de score) -->
+        <div id="sr-mission-popup" class="sr-mission-popup hidden" role="status" aria-live="polite">
+          <strong id="sr-mission-popup-title">🏆 Mission validée !</strong>
+          <span id="sr-mission-popup-sub"></span>
+        </div>
         <div id="runner-toast" class="sr-toast hidden"></div>
 
-        <button type="button" id="runner-btn-board" class="sr-board-fab hidden" aria-label="Activer Hoverboard">
-          <span aria-hidden="true">🛹</span>
-          <span id="runner-board-count-hud" class="sr-board-badge">2</span>
-        </button>
+        <!-- Bas gauche : bouton Skateboard dans la zone du pouce + timer circulaire -->
+        <div class="sr-thumb-left">
+          <button type="button" id="runner-btn-board" class="sr-board-fab hidden" aria-label="Activer Skateboard">
+            <svg class="sr-ring-svg" viewBox="0 0 56 56" aria-hidden="true">
+              <circle class="sr-ring-bg" cx="28" cy="28" r="24"/>
+              <circle id="runner-ring-board" class="sr-ring-fg" cx="28" cy="28" r="24"/>
+            </svg>
+            <span class="sr-fab-emoji" aria-hidden="true">🛹</span>
+            <span id="runner-board-count-hud" class="sr-board-badge">2</span>
+          </button>
+        </div>
 
-        <!-- Overlay transparent Start / Pause / Game Over sur la scène 3D en direct -->
+        <!-- Bas droite : power-ups actifs en cercles avec timer radial + action rapide -->
+        <div class="sr-thumb-right">
+          <button type="button" id="runner-btn-boost" class="sr-boost-fab hidden" aria-label="Bonus rapide">
+            <svg class="sr-ring-svg" viewBox="0 0 56 56" aria-hidden="true">
+              <circle class="sr-ring-bg" cx="28" cy="28" r="24"/>
+              <circle id="runner-ring-boost" class="sr-ring-fg" cx="28" cy="28" r="24"/>
+            </svg>
+            <span id="runner-boost-emoji" class="sr-fab-emoji" aria-hidden="true">⚡</span>
+          </button>
+          <div id="runner-active-powers" class="sr-powers-row"></div>
+        </div>
+
+        <!-- Overlay transparent Start / Pause / Game Over sur la scène 3D plein écran -->
         <div id="runner-overlay" class="sr-overlay">
           <div class="sr-sheet">
             <div class="sr-sheet-top">
@@ -1188,22 +1285,56 @@
               <p id="runner-overlay-desc">Surfe sur les toits dorés, réussis tes missions et bats l'IA !</p>
             </div>
 
-            <div class="sr-missions-box">
-              <div id="runner-missions-header" class="sr-missions-head">🎯 Missions · Série #1 · x1</div>
-              <div id="runner-missions-list" class="sr-missions-list"></div>
+            <!-- Écran de fin : Score & Meilleur Score -->
+            <div id="runner-gameover-stats" class="sr-go-stats hidden">
+              <div id="runner-new-best" class="sr-new-best hidden">🏆 NOUVEAU RECORD !</div>
+              <div class="sr-go-grid">
+                <div class="sr-go-card">
+                  <small id="runner-lbl-score">Score</small>
+                  <strong id="runner-final-score">0</strong>
+                </div>
+                <div class="sr-go-card best">
+                  <small id="runner-lbl-best">Meilleur</small>
+                  <strong id="runner-best-score">0</strong>
+                </div>
+              </div>
+              <div class="sr-go-mini">
+                <span>📏 <strong id="runner-final-dist">0m</strong></span>
+                <span>🪙 <strong id="runner-final-coins">+0</strong></span>
+              </div>
+            </div>
+
+            <!-- Onglets compacts Boutique : Persos / Skates / Missions -->
+            <div class="sr-shop-tabs" role="tablist">
+              <button type="button" class="sr-tab-btn active" role="tab" aria-selected="true" data-sr-tab="chars" id="runner-tab-chars">🏃 Persos</button>
+              <button type="button" class="sr-tab-btn" role="tab" aria-selected="false" data-sr-tab="boards" id="runner-tab-boards">🛹 Skates</button>
+              <button type="button" class="sr-tab-btn" role="tab" aria-selected="false" data-sr-tab="missions" id="runner-tab-missions">🎯 Missions</button>
+            </div>
+
+            <div class="sr-tab-panel" data-sr-panel="chars">
+              <div id="runner-char-grid" class="sr-char-grid"></div>
+            </div>
+
+            <div class="sr-tab-panel hidden" data-sr-panel="boards">
+              <div id="runner-board-grid" class="sr-board-grid"></div>
+            </div>
+
+            <div class="sr-tab-panel hidden" data-sr-panel="missions">
+              <div class="sr-missions-box">
+                <div id="runner-missions-header" class="sr-missions-head">🎯 Missions · Série #1 · x1</div>
+                <div id="runner-missions-list" class="sr-missions-list"></div>
+              </div>
             </div>
 
             <div class="sr-pills-row">
               <button type="button" class="arcade-pill active" id="runner-mode-ai" data-runner-mode="vs_ai">Duel VS IA</button>
-              <button type="button" class="arcade-pill" id="runner-mode-solo" data-runner-mode="solo">Solo Extrême</button>
+              <button type="button" class="arcade-pill" id="runner-mode-solo" data-runner-mode="solo">Solo</button>
             </div>
             <div class="sr-pills-row">
               <button type="button" class="arcade-pill diff-pill" data-runner-diff="hard">Difficile</button>
               <button type="button" class="arcade-pill diff-pill active" data-runner-diff="extreme">Très Difficile</button>
               <button type="button" class="arcade-pill diff-pill" data-runner-diff="nightmare">Cauchemar</button>
             </div>
-
-            <div id="runner-char-grid" class="sr-char-grid"></div>
 
             <button type="button" id="runner-btn-start" class="sr-play-cta">▶ JOUER</button>
           </div>
@@ -1353,11 +1484,11 @@
 
   <script src="socket.io.min.js"></script>
   <script src="words.js?v=20"></script>
-  <script src="cloud-sync.js?v=20"></script>
+  <script src="cloud-sync.js?v=22"></script>
   <script src="three.min.js?v=20"></script>
-  <script src="asset-manager.js?v=20"></script>
+  <script src="asset-manager.js?v=23"></script>
   <script src="mission-system.js?v=20"></script>
-  <script src="runner.js?v=20"></script>
+  <script src="runner.js?v=24"></script>
   <script src="math-sudoku.js?v=20"></script>
   <script src="app.js?v=20"></script>
 </body>

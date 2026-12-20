@@ -617,6 +617,9 @@
     clearTimers();
     const won = result === "player_win";
     saveStats(won);
+    if (window.KalimaCloud && window.KalimaCloud.recordSudokuResult) {
+      window.KalimaCloud.recordSudokuResult({ won, score: state.playerScore });
+    }
 
     const banner = document.getElementById("ms-result-banner");
     const titleEl = document.getElementById("ms-result-title");

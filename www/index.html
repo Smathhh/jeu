@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <!-- Typographie chaleureuse & ludique : Baloo Bhaijaan 2 + Changa pour les titres, Tajawal + Cairo pour le corps -->
   <link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@600;700;800&family=Cairo:wght@600;700;800;900&family=Changa:wght@700;800&family=Tajawal:wght@500;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=16" />
+  <link rel="stylesheet" href="style.css?v=17" />
 </head>
 <body>
   <!-- Lettres de calligraphie arabe flottantes décoratives (style fait-main) -->
@@ -66,6 +66,11 @@
         </div>
 
         <span id="room-code-header-pill" class="room-pill hidden">CODE : <strong id="header-room-code">----</strong></span>
+
+        <button id="btn-open-cloud-sync" class="icon-btn cloud-header-btn" title="Sauvegarde Cloud / Google" aria-label="Sauvegarde Cloud">
+          <span aria-hidden="true">☁️</span>
+          <span id="cloud-status-dot" class="cloud-dot off" aria-hidden="true"></span>
+        </button>
 
         <button id="btn-theme-toggle" class="icon-btn" title="Mode Jour / Nuit" aria-label="Changer le thème">🌙</button>
 
@@ -261,39 +266,46 @@
 
           <div class="card-illustration illus-runner" aria-hidden="true">
             <svg viewBox="0 0 340 135" width="100%" height="100%" fill="none">
-              <rect x="8" y="8" width="324" height="119" rx="18" fill="#0F4C5C" stroke="#0F4C5C" stroke-width="2.5"/>
-              <!-- Ciel coucher de soleil & coupoles -->
-              <rect x="8" y="8" width="324" height="58" rx="18" fill="#E04F33" opacity="0.88"/>
-              <circle cx="170" cy="56" r="24" fill="#F4A226"/>
-              <path d="M18 66 L18 46 Q38 30 58 46 L58 66 Z M280 66 L280 42 Q302 26 324 42 L324 66 Z" fill="#173742"/>
-              <!-- 3 Rails en perspective -->
-              <path d="M138 66 L28 127 L312 127 L202 66 Z" fill="#243D45"/>
-              <path d="M158 66 L124 127 M182 66 L216 127" stroke="#FFF4E0" stroke-width="2" opacity="0.5"/>
-              <path d="M138 66 L28 127 M202 66 L312 127" stroke="#F4A226" stroke-width="3"/>
-              <!-- Tram marocain voie droite -->
-              <rect x="206" y="42" width="54" height="54" rx="8" fill="#B9351C" stroke="#FFF4E0" stroke-width="2.5"/>
-              <rect x="215" y="52" width="36" height="18" rx="4" fill="#173742"/>
-              <circle cx="220" cy="84" r="4" fill="#F4A226"/>
-              <circle cx="246" cy="84" r="4" fill="#F4A226"/>
-              <!-- Coureur joueur (Fez rouge) -->
-              <circle cx="144" cy="79" r="10" fill="#F4C29F" stroke="#0F4C5C" stroke-width="2"/>
-              <path d="M137 72 L139 63 H149 L151 72 Z" fill="#B9351C" stroke="#0F4C5C" stroke-width="1.5"/>
-              <rect x="133" y="90" width="22" height="24" rx="6" fill="#1B7268" stroke="#FFF4E0" stroke-width="2"/>
-              <!-- Coureur IA -->
-              <circle cx="102" cy="72" r="8" fill="#0F4C5C" stroke="#F4A226" stroke-width="2"/>
-              <rect x="93" y="81" width="18" height="19" rx="5" fill="#B9351C" stroke="#FFF4E0" stroke-width="1.5"/>
-              <rect x="86" y="48" width="32" height="14" rx="5" fill="#F4A226"/>
-              <text x="102" y="58" fill="#0F4C5C" font-family="Cairo, sans-serif" font-weight="900" font-size="9" text-anchor="middle">IA</text>
-              <!-- Pièces safran -->
-              <circle cx="170" cy="86" r="7" fill="#F4A226" stroke="#0F4C5C" stroke-width="2"/>
-              <circle cx="170" cy="105" r="8" fill="#F4A226" stroke="#0F4C5C" stroke-width="2"/>
+              <rect x="8" y="8" width="324" height="119" rx="18" fill="#38BDF8" stroke="#0F4C5C" stroke-width="2.5"/>
+              <rect x="8" y="8" width="324" height="58" rx="18" fill="#1D4ED8" opacity="0.65"/>
+              <!-- Nuages & gratte-ciel Subway Surfers -->
+              <circle cx="62" cy="28" r="11" fill="#FFFFFF" opacity="0.9"/>
+              <circle cx="76" cy="25" r="13" fill="#FFFFFF" opacity="0.9"/>
+              <circle cx="272" cy="26" r="10" fill="#FFFFFF" opacity="0.88"/>
+              <rect x="18" y="34" width="28" height="36" fill="#334155"/>
+              <rect x="294" y="28" width="30" height="42" fill="#475569"/>
+              <!-- Ballast & 3 voies ferrées -->
+              <path d="M128 64 L16 127 L324 127 L212 64 Z" fill="#57534E"/>
+              <path d="M128 64 L16 127 M212 64 L324 127" stroke="#FACC15" stroke-width="3.5"/>
+              <path d="M150 64 L96 127 M190 64 L244 127" stroke="#E2E8F0" stroke-width="2.5"/>
+              <!-- Train bleu graffiti + rampe jaune -->
+              <rect x="200" y="38" width="58" height="56" rx="7" fill="#2563EB" stroke="#0F172A" stroke-width="2.5"/>
+              <rect x="208" y="47" width="42" height="18" rx="3" fill="#0F172A"/>
+              <rect x="200" y="69" width="58" height="9" fill="#FACC15"/>
+              <circle cx="212" cy="85" r="4" fill="#FEF08A"/>
+              <circle cx="246" cy="85" r="4" fill="#FEF08A"/>
+              <path d="M200 94 L258 94 L248 112 L192 112 Z" fill="#FACC15" stroke="#0F172A" stroke-width="2"/>
+              <!-- Jake (bleu/casquette rouge) -->
+              <circle cx="144" cy="74" r="10" fill="#F4C29F" stroke="#0F172A" stroke-width="2"/>
+              <path d="M134 71 A10 10 0 0 1 154 71 Z" fill="#DC2626"/>
+              <rect x="133" y="85" width="22" height="24" rx="6" fill="#2563EB" stroke="#0F172A" stroke-width="2"/>
+              <!-- Ninja (noir/bandeau rouge) -->
+              <circle cx="102" cy="72" r="8.5" fill="#0F172A" stroke="#EF4444" stroke-width="1.8"/>
+              <rect x="93" y="69" width="18" height="4" fill="#EF4444"/>
+              <rect x="93" y="81" width="18" height="20" rx="5" fill="#1E293B" stroke="#0F172A" stroke-width="1.5"/>
+              <!-- Tricky (blanc/bonnet rose) -->
+              <circle cx="176" cy="77" r="7.5" fill="#F7CBA8" stroke="#0F172A" stroke-width="1.5"/>
+              <path d="M169 75 A7.5 7.5 0 0 1 183 75 Z" fill="#E11D48"/>
+              <rect x="169" y="85" width="14" height="17" rx="4" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.5"/>
+              <!-- Hoverboard cyan -->
+              <rect x="128" y="109" width="32" height="7" rx="3.5" fill="#06B6D4" stroke="#FFFFFF" stroke-width="1.5"/>
             </svg>
           </div>
 
           <div class="physical-card-body">
-            <h2 class="physical-card-title" data-i18n="game3Title">Medina Rush · سباق المدينة</h2>
+            <h2 class="physical-card-title" data-i18n="game3Title">Subway Rush 3D · سابوي رش</h2>
             <p class="physical-card-microcopy" data-i18n="game3Desc">
-              اهرب من الترام، اجمع القطع واهزم IA!
+              اركض فوق القطارات، افتح 6 شخصيات واهزم IA!
             </p>
           </div>
 
@@ -1103,9 +1115,17 @@
     <section id="screen-runner" class="screen">
       <div class="arcade-panel">
         <div class="arcade-header">
-          <h2 id="runner-title-text">Medina Rush</h2>
-          <p id="runner-subtitle-text" class="arcade-sub">Cours dans la médina, esquive les trams et bats l'IA !</p>
+          <h2 id="runner-title-text">Subway Rush 3D</h2>
+          <p id="runner-subtitle-text" class="arcade-sub">Surfe sur les trains, débloque 6 persos et bats l'IA !</p>
         </div>
+
+        <div class="runner-bank-bar">
+          <span class="bank-pill">🪙 <strong id="runner-bank-coins">0</strong></span>
+          <span class="bank-pill">🛹 <strong id="runner-board-count">2</strong></span>
+          <button type="button" id="runner-btn-buy-board" class="bank-buy-btn">+1 Board (100🪙)</button>
+        </div>
+
+        <div id="runner-char-grid" class="runner-char-grid" dir="ltr"></div>
 
         <div class="arcade-pills-row">
           <div class="arcade-seg" role="group" aria-label="Mode de jeu">
@@ -1152,9 +1172,10 @@
 
         <p id="runner-hint-text" class="arcade-hint">Glisse (← → ↑ ↓) ou utilise les boutons / flèches du clavier</p>
 
-        <div class="runner-controls" dir="ltr">
+        <div class="runner-controls runner-controls-5" dir="ltr">
           <button type="button" id="runner-btn-left" class="runner-ctrl-btn" aria-label="Gauche">⬅</button>
           <button type="button" id="runner-btn-jump" class="runner-ctrl-btn ctrl-accent" aria-label="Sauter">⬆</button>
+          <button type="button" id="runner-btn-board" class="runner-ctrl-btn ctrl-board" aria-label="Hoverboard">🛹</button>
           <button type="button" id="runner-btn-slide" class="runner-ctrl-btn ctrl-accent" aria-label="Glisser">⬇</button>
           <button type="button" id="runner-btn-right" class="runner-ctrl-btn" aria-label="Droite">➡</button>
         </div>
@@ -1229,10 +1250,55 @@
     </section>
   </div>
 
+  <!-- MODAL CLOUD SYNC & GOOGLE SIGN-IN (SAUVEGARDE PERMANENTE) -->
+  <div id="sheet-cloud-account" class="sheet-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="cloud-modal-title">
+    <div class="sheet-panel cloud-sheet-panel">
+      <div class="sheet-header">
+        <h3 id="cloud-modal-title">☁️ Sauvegarde Cloud & Google</h3>
+        <button type="button" id="btn-close-cloud-sheet" class="dismiss-btn" aria-label="Fermer">✕</button>
+      </div>
+
+      <p id="cloud-db-mode-badge" class="cloud-db-badge">💾 Sauvegarde serveur active</p>
+      <div id="cloud-status-banner" class="cloud-status-banner">⚠️ Mode local</div>
+      <div id="cloud-progress-summary" class="cloud-progress-summary"></div>
+
+      <div id="cloud-feedback" class="cloud-feedback hidden"></div>
+
+      <div id="cloud-auth-forms" class="cloud-auth-forms">
+        <div id="cloud-google-btn-slot" class="cloud-google-slot"></div>
+        <p id="cloud-google-note" class="cloud-google-note hidden"></p>
+
+        <div class="cloud-divider"><span>ou compte KalimaPlay</span></div>
+
+        <input id="cloud-input-id" type="text" class="cloud-input" placeholder="E-mail ou pseudo unique (ex: yassine)" autocomplete="username" />
+        <input id="cloud-input-pin" type="password" class="cloud-input" placeholder="Code PIN / mot de passe (4+ caractères)" autocomplete="current-password" />
+        <div class="cloud-btn-row">
+          <button type="button" id="btn-cloud-login" class="tactile-btn btn-teal">Connexion</button>
+          <button type="button" id="btn-cloud-register" class="tactile-btn btn-terracotta-aa">Créer un compte</button>
+        </div>
+      </div>
+
+      <div id="cloud-connected-box" class="cloud-connected-box hidden">
+        <button type="button" id="btn-cloud-sync-now" class="tactile-btn btn-teal">🔄 Synchroniser maintenant</button>
+        <button type="button" id="btn-cloud-logout" class="secondary-btn">Se déconnecter</button>
+      </div>
+
+      <div class="cloud-backup-box">
+        <h4>🔑 Code de sauvegarde portable (KLP)</h4>
+        <input id="cloud-save-code-input" type="text" class="cloud-input" placeholder="Collez un code KLP-... pour restaurer" />
+        <div class="cloud-btn-row">
+          <button type="button" id="btn-cloud-export-code" class="ms-tool-btn primary">📋 Copier mon code</button>
+          <button type="button" id="btn-cloud-import-code" class="ms-tool-btn active">📥 Restaurer</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script src="socket.io.min.js"></script>
-  <script src="words.js?v=16"></script>
-  <script src="runner.js?v=16"></script>
-  <script src="math-sudoku.js?v=16"></script>
-  <script src="app.js?v=16"></script>
+  <script src="words.js?v=17"></script>
+  <script src="cloud-sync.js?v=17"></script>
+  <script src="runner.js?v=17"></script>
+  <script src="math-sudoku.js?v=17"></script>
+  <script src="app.js?v=17"></script>
 </body>
 </html>

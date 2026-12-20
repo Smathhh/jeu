@@ -2,6 +2,8 @@ const express = require("express");
 const http = require("http");
 const path = require("path");
 const os = require("os");
+const fs = require("fs");
+const crypto = require("crypto");
 const { Server } = require("socket.io");
 const { WORD_DATABASE } = require("./words");
 
@@ -1238,14 +1240,363 @@ io.on("connection", (socket) => {
   });
 });
 
-const PORT = process.env.PORT || 3000;
-server.listen(PORT, "0.0.0.0", () => {
-  const ips = getLocalIpAddresses();
-  console.log(`====================================================`);
-  console.log(`🚀 KalimaPlay Multi-Mobile Server démarré sur le port ${PORT}`);
-  console.log(`💻 Local:   http://localhost:${PORT}`);
-  ips.forEach((ip) => {
-    console.log(`📱 Mobile (Wi-Fi): http://${ip}:${PORT}`);
+// ==================== CLOUD SYNC & GOOGLE SIGN-IN (PROGRESSION PERMANENTE) ====================
+const DATA_DIR = path.join(__dirname, "data");
+const PROFILES_FILE = path.join(DATA_DIR, "profiles.json");
+const CLOUD_SESSION_SECRET = process.env.CLOUD_SESSION_SECRET || "kalimaplay-cloud-secret-v1-change-in-prod";
+const GOOGLE_CLIENT_ID = (process.env.GOOGLE_CLIENT_ID || "").trim();
+const DEFAULT_UNLOCKED_CHARS = ["jake", "tricky"];
+
+let pgPool = null;
+const fileProfiles = new Map();
+
+function loadFileProfiles() {
+  try {
+    if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
+    if (fs.existsSync(PROFILES_FILE)) {
+      const raw = JSON.parse(fs.readFileSync(PROFILES_FILE, "utf8"));
+      Object.entries(raw || {}).forEach(([k, v]) => fileProfiles.set(k, v));
+    }
+  } catch (e) {
+    console.warn("Cloud file store init warning:", e.message);
+  }
+}
+
+function saveFileProfiles() {
+  try {
+    if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
+    const obj = Object.fromEntries(fileProfiles.entries());
+    fs.writeFileSync(PROFILES_FILE, JSON.stringify(obj, null, 2), "utf8");
+  } catch (e) {
+    console.warn("Cloud file store save warning:", e.message);
+  }
+}
+
+async function initCloudStore() {
+  if (process.env.DATABASE_URL) {
+    try {
+      const { Pool } = require("pg");
+      const pool = new Pool({
+        connectionString: process.env.DATABASE_URL,
+        ssl: process.env.DATABASE_SSL === "false" ? false : { rejectUnauthorized: false }
+      });
+      await pool.query(`
+        CREATE TABLE IF NOT EXISTS kalima_profiles (
+          account_key TEXT PRIMARY KEY,
+          email TEXT,
+          display_name TEXT,
+          password_hash TEXT,
+          provider TEXT,
+          progress JSONB NOT NULL DEFAULT '{}'::jsonb,
+          updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        );
+      `);
+      pgPool = pool;
+      console.log("✅ Cloud Sync PostgreSQL connecté (sauvegarde 100% permanente).");
+      return;
+    } catch (e) {
+      console.error("⚠️ Connexion PostgreSQL échouée, fallback fichier local:", e.message);
+      pgPool = null;
+    }
+  }
+  loadFileProfiles();
+  console.log("ℹ️ Cloud Sync actif en mode fichier local (ajoutez DATABASE_URL pour Postgres permanent).");
+}
+
+function sanitizeProgress(raw) {
+  const src = raw && typeof raw === "object" ? raw : {};
+  const unlocked = new Set(DEFAULT_UNLOCKED_CHARS);
+  if (Array.isArray(src.unlockedChars)) {
+    src.unlockedChars.forEach((c) => {
+      if (typeof c === "string" && /^[a-z0-9_-]{2,20}$/i.test(c)) unlocked.add(c.toLowerCase());
+    });
+  }
+  const num = (v, fallback = 0) => {
+    const n = Number(v);
+    return Number.isFinite(n) && n >= 0 ? Math.floor(n) : fallback;
+  };
+  return {
+    coins: Math.min(9999999, num(src.coins, 0)),
+    unlockedChars: Array.from(unlocked),
+    selectedChar: typeof src.selectedChar === "string" && unlocked.has(src.selectedChar.toLowerCase())
+      ? src.selectedChar.toLowerCase()
+      : "jake",
+    hoverboards: Math.min(999, num(src.hoverboards, 2)),
+    runnerBest: Math.min(99999999, num(src.runnerBest, 0)),
+    runnerBestDist: Math.min(9999999, num(src.runnerBestDist, 0)),
+    runnerAiWins: Math.min(999999, num(src.runnerAiWins, 0)),
+    sudokuWins: Math.min(999999, num(src.sudokuWins, 0)),
+    sudokuPlayed: Math.min(999999, num(src.sudokuPlayed, 0)),
+    sudokuBestScore: Math.min(9999999, num(src.sudokuBestScore, 0)),
+    playerName: typeof src.playerName === "string" ? src.playerName.trim().slice(0, 25) : "",
+    playerPhoto: typeof src.playerPhoto === "string" ? src.playerPhoto.slice(0, 500) : "",
+    updatedAt: num(src.updatedAt, Date.now())
+  };
+}
+
+function mergeProgress(cloudRaw, localRaw, preferUnionMax = false) {
+  const cloud = sanitizeProgress(cloudRaw);
+  const local = sanitizeProgress(localRaw);
+  const unlocked = new Set([...DEFAULT_UNLOCKED_CHARS, ...cloud.unlockedChars, ...local.unlockedChars]);
+  const localNewer = (local.updatedAt || 0) >= (cloud.updatedAt || 0);
+  const newer = localNewer ? local : cloud;
+
+  return {
+    coins: preferUnionMax ? Math.max(cloud.coins, local.coins) : newer.coins,
+    unlockedChars: Array.from(unlocked),
+    selectedChar: unlocked.has(newer.selectedChar) ? newer.selectedChar : "jake",
+    hoverboards: preferUnionMax ? Math.max(cloud.hoverboards, local.hoverboards) : newer.hoverboards,
+    runnerBest: Math.max(cloud.runnerBest, local.runnerBest),
+    runnerBestDist: Math.max(cloud.runnerBestDist, local.runnerBestDist),
+    runnerAiWins: Math.max(cloud.runnerAiWins, local.runnerAiWins),
+    sudokuWins: Math.max(cloud.sudokuWins, local.sudokuWins),
+    sudokuPlayed: Math.max(cloud.sudokuPlayed, local.sudokuPlayed),
+    sudokuBestScore: Math.max(cloud.sudokuBestScore, local.sudokuBestScore),
+    playerName: newer.playerName || cloud.playerName || local.playerName,
+    playerPhoto: newer.playerPhoto || cloud.playerPhoto || local.playerPhoto,
+    updatedAt: Math.max(cloud.updatedAt || 0, local.updatedAt || 0, Date.now())
+  };
+}
+
+function hashPin(pin) {
+  const salt = crypto.randomBytes(16).toString("hex");
+  const hash = crypto.scryptSync(String(pin), salt, 32).toString("hex");
+  return `${salt}:${hash}`;
+}
+
+function verifyPin(pin, stored) {
+  if (!stored || !stored.includes(":")) return false;
+  const [salt, keyHex] = stored.split(":");
+  const keyBuf = Buffer.from(keyHex, "hex");
+  const derived = crypto.scryptSync(String(pin), salt, 32);
+  return keyBuf.length === derived.length && crypto.timingSafeEqual(keyBuf, derived);
+}
+
+function signCloudToken(accountKey) {
+  const payload = Buffer.from(
+    JSON.stringify({ accountKey, exp: Date.now() + 30 * 24 * 60 * 60 * 1000 })
+  ).toString("base64url");
+  const sig = crypto.createHmac("sha256", CLOUD_SESSION_SECRET).update(payload).digest("base64url");
+  return `${payload}.${sig}`;
+}
+
+function verifyCloudToken(authHeader) {
+  if (!authHeader || !authHeader.startsWith("Bearer ")) return null;
+  const token = authHeader.slice(7).trim();
+  const parts = token.split(".");
+  if (parts.length !== 2) return null;
+  const [payload, sig] = parts;
+  const expected = crypto.createHmac("sha256", CLOUD_SESSION_SECRET).update(payload).digest("base64url");
+  const a = Buffer.from(sig);
+  const b = Buffer.from(expected);
+  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return null;
+  try {
+    const data = JSON.parse(Buffer.from(payload, "base64url").toString("utf8"));
+    if (!data.accountKey || data.exp < Date.now()) return null;
+    return data.accountKey;
+  } catch (_) {
+    return null;
+  }
+}
+
+async function getProfile(accountKey) {
+  if (pgPool) {
+    const { rows } = await pgPool.query(
+      "SELECT account_key, email, display_name, password_hash, provider, progress FROM kalima_profiles WHERE account_key = $1",
+      [accountKey]
+    );
+    if (!rows.length) return null;
+    const r = rows[0];
+    return {
+      accountKey: r.account_key,
+      email: r.email || "",
+      displayName: r.display_name || "",
+      passwordHash: r.password_hash || "",
+      provider: r.provider || "local",
+      progress: sanitizeProgress(r.progress)
+    };
+  }
+  const p = fileProfiles.get(accountKey);
+  return p ? { ...p, progress: sanitizeProgress(p.progress) } : null;
+}
+
+async function upsertProfile(profile) {
+  const clean = {
+    accountKey: profile.accountKey,
+    email: profile.email || "",
+    displayName: profile.displayName || "",
+    passwordHash: profile.passwordHash || "",
+    provider: profile.provider || "local",
+    progress: sanitizeProgress(profile.progress)
+  };
+  if (pgPool) {
+    await pgPool.query(
+      `INSERT INTO kalima_profiles (account_key, email, display_name, password_hash, provider, progress, updated_at)
+       VALUES ($1, $2, $3, $4, $5, $6::jsonb, NOW())
+       ON CONFLICT (account_key) DO UPDATE SET
+         email = EXCLUDED.email,
+         display_name = EXCLUDED.display_name,
+         password_hash = EXCLUDED.password_hash,
+         provider = EXCLUDED.provider,
+         progress = EXCLUDED.progress,
+         updated_at = NOW()`,
+      [clean.accountKey, clean.email, clean.displayName, clean.passwordHash, clean.provider, JSON.stringify(clean.progress)]
+    );
+  } else {
+    fileProfiles.set(clean.accountKey, clean);
+    saveFileProfiles();
+  }
+  return clean;
+}
+
+function publicAccount(profile) {
+  return {
+    accountKey: profile.accountKey,
+    email: profile.email,
+    displayName: profile.displayName,
+    provider: profile.provider
+  };
+}
+
+app.get("/api/cloud/config", (req, res) => {
+  res.json({
+    ok: true,
+    googleClientId: GOOGLE_CLIENT_ID,
+    persistentDb: Boolean(pgPool),
+    dbMode: pgPool ? "postgres" : "file"
   });
-  console.log(`====================================================`);
+});
+
+app.post("/api/cloud/auth", async (req, res) => {
+  try {
+    const { mode, identifier, pin, displayName, progress } = req.body || {};
+    const cleanId = String(identifier || "").trim().toLowerCase().slice(0, 80);
+    const cleanPin = String(pin || "").trim();
+    if (cleanId.length < 3) {
+      return res.status(400).json({ ok: false, error: "Identifiant / e-mail invalide (3 caractères min)." });
+    }
+    if (cleanPin.length < 4 || cleanPin.length > 32) {
+      return res.status(400).json({ ok: false, error: "Le code PIN / mot de passe doit contenir 4 à 32 caractères." });
+    }
+
+    const accountKey = `local:${cleanId}`;
+    const existing = await getProfile(accountKey);
+
+    if (mode === "register") {
+      if (existing) {
+        return res.status(409).json({ ok: false, error: "Ce compte existe déjà. Utilisez Connexion." });
+      }
+      const cleanName = String(displayName || cleanId.split("@")[0]).trim().slice(0, 25);
+      const saved = await upsertProfile({
+        accountKey,
+        email: cleanId,
+        displayName: cleanName,
+        passwordHash: hashPin(cleanPin),
+        provider: "local",
+        progress: sanitizeProgress(progress)
+      });
+      return res.json({
+        ok: true,
+        token: signCloudToken(accountKey),
+        account: publicAccount(saved),
+        progress: saved.progress
+      });
+    }
+
+    if (!existing || !verifyPin(cleanPin, existing.passwordHash)) {
+      return res.status(401).json({ ok: false, error: "Identifiant ou code PIN incorrect." });
+    }
+    const merged = mergeProgress(existing.progress, progress, true);
+    const saved = await upsertProfile({ ...existing, progress: merged });
+    return res.json({
+      ok: true,
+      token: signCloudToken(accountKey),
+      account: publicAccount(saved),
+      progress: saved.progress
+    });
+  } catch (e) {
+    console.error("Cloud auth error:", e);
+    return res.status(500).json({ ok: false, error: "Erreur serveur Cloud Sync." });
+  }
+});
+
+app.post("/api/cloud/google", async (req, res) => {
+  try {
+    const { idToken, progress } = req.body || {};
+    if (!idToken || typeof idToken !== "string") {
+      return res.status(400).json({ ok: false, error: "Jeton Google manquant." });
+    }
+    const resp = await fetch(`https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(idToken)}`);
+    if (!resp.ok) {
+      return res.status(401).json({ ok: false, error: "Jeton Google invalide ou expiré." });
+    }
+    const info = await resp.json();
+    if (!info.sub || (GOOGLE_CLIENT_ID && info.aud !== GOOGLE_CLIENT_ID)) {
+      return res.status(401).json({ ok: false, error: "Client Google non autorisé." });
+    }
+    const accountKey = `google:${info.sub}`;
+    const existing = await getProfile(accountKey);
+    const merged = existing
+      ? mergeProgress(existing.progress, progress, true)
+      : sanitizeProgress(progress);
+    const saved = await upsertProfile({
+      accountKey,
+      email: info.email || "",
+      displayName: (info.name || info.given_name || info.email || "Joueur").slice(0, 25),
+      passwordHash: "",
+      provider: "google",
+      progress: merged
+    });
+    return res.json({
+      ok: true,
+      token: signCloudToken(accountKey),
+      account: publicAccount(saved),
+      progress: saved.progress
+    });
+  } catch (e) {
+    console.error("Google auth error:", e);
+    return res.status(500).json({ ok: false, error: "Échec de vérification Google." });
+  }
+});
+
+app.get("/api/cloud/progress", async (req, res) => {
+  try {
+    const accountKey = verifyCloudToken(req.headers.authorization);
+    if (!accountKey) return res.status(401).json({ ok: false, error: "Session expirée." });
+    const profile = await getProfile(accountKey);
+    if (!profile) return res.status(404).json({ ok: false, error: "Compte introuvable." });
+    return res.json({ ok: true, account: publicAccount(profile), progress: profile.progress });
+  } catch (e) {
+    console.error("Cloud get error:", e);
+    return res.status(500).json({ ok: false, error: "Erreur lecture progression." });
+  }
+});
+
+app.post("/api/cloud/progress", async (req, res) => {
+  try {
+    const accountKey = verifyCloudToken(req.headers.authorization);
+    if (!accountKey) return res.status(401).json({ ok: false, error: "Session expirée." });
+    const profile = await getProfile(accountKey);
+    if (!profile) return res.status(404).json({ ok: false, error: "Compte introuvable." });
+    const merged = mergeProgress(profile.progress, req.body?.progress, false);
+    const saved = await upsertProfile({ ...profile, progress: merged });
+    return res.json({ ok: true, account: publicAccount(saved), progress: saved.progress });
+  } catch (e) {
+    console.error("Cloud save error:", e);
+    return res.status(500).json({ ok: false, error: "Erreur sauvegarde progression." });
+  }
+});
+
+const PORT = process.env.PORT || 3000;
+initCloudStore().finally(() => {
+  server.listen(PORT, "0.0.0.0", () => {
+    const ips = getLocalIpAddresses();
+    console.log(`====================================================`);
+    console.log(`🚀 KalimaPlay Multi-Mobile Server démarré sur le port ${PORT}`);
+    console.log(`💻 Local:   http://localhost:${PORT}`);
+    ips.forEach((ip) => {
+      console.log(`📱 Mobile (Wi-Fi): http://${ip}:${PORT}`);
+    });
+    console.log(`====================================================`);
+  });
 });

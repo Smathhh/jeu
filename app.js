@@ -225,8 +225,8 @@ const HOME_I18N = {
     tipText: "Si tu es l'Imposteur, hoche la tête avec assurance et donne un indice vague !",
     runnerBadge: "Action × IA 🔥",
     runnerDiffTag: "Extrême",
-    game3Title: "Medina Rush",
-    game3Desc: "Esquive les trams, ramasse les pièces et bats l'IA !",
+    game3Title: "Subway Rush 3D",
+    game3Desc: "Surfe sur les trains, débloque 6 persos et bats l'IA !",
     playRunnerBtn: "Lancer la course",
     sudokuBadge: "Maths × IA 🧠",
     sudokuDiffTag: "Cauchemar 9×9",
@@ -289,8 +289,8 @@ const HOME_I18N = {
     tipText: "إلى كنتي المحتال، متزربش فالجواب وتبع نفس الموجة ديالهم!",
     runnerBadge: "أكشن × IA 🔥",
     runnerDiffTag: "صعب جداً",
-    game3Title: "Medina Rush · سباق المدينة",
-    game3Desc: "اهرب من الترام، اجمع القطع واهزم IA!",
+    game3Title: "Subway Rush 3D · سابوي رش",
+    game3Desc: "اركض فوق القطارات، افتح 6 شخصيات واهزم IA!",
     playRunnerBtn: "ابدأ السباق",
     sudokuBadge: "رياضيات × IA 🧠",
     sudokuDiffTag: "كابوس 9×9",
@@ -353,8 +353,8 @@ const HOME_I18N = {
     tipText: "If you're the Impostor, nod confidently and give a clever, vague clue!",
     runnerBadge: "Action × AI 🔥",
     runnerDiffTag: "Extreme",
-    game3Title: "Medina Rush",
-    game3Desc: "Dodge trams, grab coins and outrun the AI!",
+    game3Title: "Subway Rush 3D",
+    game3Desc: "Surf train roofs, unlock 6 characters & beat the AI!",
     playRunnerBtn: "Start Running",
     sudokuBadge: "Math × AI 🧠",
     sudokuDiffTag: "Nightmare 9×9",
@@ -867,6 +867,14 @@ function bindHeaderAndMenuEvents() {
     cardSudoku.addEventListener("click", () => {
       showScreen("screen-math-sudoku", false);
       if (window.MathSudoku) window.MathSudoku.open();
+    });
+  }
+
+  // Bouton Cloud Sync / Google dans le header
+  const btnOpenCloud = document.getElementById("btn-open-cloud-sync");
+  if (btnOpenCloud) {
+    btnOpenCloud.addEventListener("click", () => {
+      if (window.KalimaCloud) window.KalimaCloud.openModal();
     });
   }
 

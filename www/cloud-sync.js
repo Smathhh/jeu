@@ -8,7 +8,7 @@
   const DEFAULT_UNLOCKED = ["kimo", "nora"];
   const DEFAULT_BOARDS = ["classic"];
   const LEGACY_CHAR_MAP = { jake: "kimo", tricky: "nora", fresh: "sami", ninja: "rayan", cyber: "maya", king: "tarik" };
-  const RENDER_FALLBACK_URL = "https://jeu-itj4.onrender.com";
+  const VERCEL_FALLBACK_URL = "https://kalimaplay.vercel.app";
 
   let serverConfig = { googleClientId: "", persistentDb: false, dbMode: "file" };
   let syncTimer = null;
@@ -21,7 +21,7 @@
     }
     const proto = window.location.protocol;
     if (proto === "file:" || proto === "capacitor:" || (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform())) {
-      return RENDER_FALLBACK_URL;
+      return VERCEL_FALLBACK_URL;
     }
     return window.location.origin;
   }

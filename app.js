@@ -78,19 +78,19 @@ const appState = {
 };
 
 // ==================== CONNEXION SOCKET.IO & PWA ====================
-const RENDER_BACKEND_URL = "https://jeu-itj4.onrender.com";
+const VERCEL_BACKEND_URL = "https://kalimaplay.vercel.app";
 const isNativeApp =
   window.location.protocol === "file:" ||
   window.location.protocol === "capacitor:" ||
   Boolean(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
 
-// Sur le Web (Render HTTPS ou localhost), toujours utiliser l'origine de la page pour éviter toute URL erronée dans localStorage
+// Sur le Web (Vercel HTTPS ou localhost), toujours utiliser l'origine de la page pour éviter toute URL erronée dans localStorage
 if (!isNativeApp) {
   localStorage.removeItem(SERVER_URL_KEY);
 }
-let savedBackendUrl = isNativeApp ? (localStorage.getItem(SERVER_URL_KEY) || RENDER_BACKEND_URL) : "";
+let savedBackendUrl = isNativeApp ? (localStorage.getItem(SERVER_URL_KEY) || VERCEL_BACKEND_URL) : "";
 if (isNativeApp) {
-  appState.serverBaseUrl = savedBackendUrl || RENDER_BACKEND_URL;
+  appState.serverBaseUrl = savedBackendUrl || VERCEL_BACKEND_URL;
 }
 
 let socket = null;

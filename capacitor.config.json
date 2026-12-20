@@ -3,11 +3,11 @@
   "appName": "KalimaPlay",
   "webDir": "www",
   "server": {
-    "url": "https://jeu-itj4.onrender.com",
+    "url": "https://kalimaplay.vercel.app",
     "cleartext": false,
     "errorPath": "index.html",
     "allowNavigation": [
-      "jeu-itj4.onrender.com"
+      "kalimaplay.vercel.app"
     ]
   },
   "ios": {

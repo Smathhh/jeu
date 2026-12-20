@@ -7,7 +7,17 @@ if (!fs.existsSync(wwwDir)) {
   fs.mkdirSync(wwwDir, { recursive: true });
 }
 
-const filesToCopy = ["index.html", "style.css", "words.js", "app.js", "manifest.json", "icon.svg", "sw.js"];
+const filesToCopy = [
+  "index.html",
+  "style.css",
+  "words.js",
+  "app.js",
+  "manifest.json",
+  "icon.svg",
+  "sw.js",
+  "privacy.html",
+  "support.html"
+];
 
 filesToCopy.forEach((file) => {
   const src = path.join(__dirname, file);

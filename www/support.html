@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Support & Aide — KalimaPlay</title>
+  <style>
+    :root {
+      --sand-bg: #FFF4E0;
+      --paper-card: #FFFFFF;
+      --ink-teal: #0F4C5C;
+      --ink-body: #173742;
+      --terracotta: #E04F33;
+      --saffron: #F4A226;
+      --mint: #2A9D8F;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Cairo", sans-serif;
+      background: var(--sand-bg);
+      color: var(--ink-body);
+      line-height: 1.65;
+      padding: 24px 16px 48px;
+    }
+    .wrap { max-width: 780px; margin: 0 auto; }
+    .card {
+      background: var(--paper-card);
+      border: 3px solid var(--ink-teal);
+      border-radius: 22px;
+      padding: 24px;
+      box-shadow: 6px 6px 0 var(--ink-teal);
+      margin-bottom: 20px;
+    }
+    h1 { font-size: 1.9rem; color: var(--ink-teal); margin-bottom: 8px; }
+    h1 span { color: var(--terracotta); }
+    h2 {
+      font-size: 1.25rem;
+      color: var(--ink-teal);
+      margin-bottom: 10px;
+      border-bottom: 2px solid var(--saffron);
+      display: inline-block;
+      padding-bottom: 2px;
+    }
+    h3 { font-size: 1.02rem; color: var(--terracotta); margin: 12px 0 4px; }
+    p, li { font-size: 0.98rem; margin-bottom: 6px; }
+    ul { padding-left: 20px; }
+    .rtl { direction: rtl; text-align: right; }
+    .rtl ul { padding-left: 0; padding-right: 20px; }
+    .btn {
+      display: inline-block;
+      margin-top: 10px;
+      margin-right: 10px;
+      padding: 10px 18px;
+      background: var(--terracotta);
+      color: #FFFFFF;
+      text-decoration: none;
+      border-radius: 14px;
+      border: 2.5px solid var(--ink-teal);
+      box-shadow: 3px 3px 0 var(--ink-teal);
+      font-weight: 700;
+    }
+    .btn-alt { background: var(--mint); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>Kalima<span>Play</span> — Support & Aide</h1>
+      <p>Besoin d'aide avec <strong>KalimaPlay</strong> (Kalima Teams ou Imposteur) ? Retrouvez les réponses rapides ci-dessous ou contactez-nous.</p>
+      <a class="btn" href="https://github.com/Smathhh/jeu/issues" target="_blank" rel="noopener">📩 Signaler un problème</a>
+      <a class="btn btn-alt" href="./">← Retour au jeu</a>
+    </div>
+
+    <div class="card">
+      <h2>🎮 Comment jouer ?</h2>
+      <h3>1. Kalima Teams (Jeu d'équipes)</h3>
+      <p>Répartissez les joueurs en équipes, choisissez vos catégories de mots (FR / العربية / EN). À chaque tour, l'explicateur fait deviner le mot à son équipe sans le prononcer avant la fin du chrono. Si l'équipe ne sait pas, l'équipe adverse obtient un délai bonus pour voler le point.</p>
+      <h3>2. Imposteur (Bluff & Vote)</h3>
+      <p>Tous les joueurs reçoivent le même mot secret sauf l'Imposteur. Chacun donne un indice oral à tour de rôle, puis tout le groupe vote pour démasquer l'Imposteur. Les points sont attribués selon les rôles (Citoyen vs Imposteur).</p>
+    </div>
+
+    <div class="card">
+      <h2>❓ Questions fréquentes (FAQ)</h2>
+      <h3>Puis-je jouer sans connexion Internet ?</h3>
+      <p>Oui ! Choisissez le mode <strong>Un seul téléphone (Hors-ligne)</strong> : plus de 600 mots trilingues vérifiés sont intégrés directement dans l'application.</p>
+      <h3>Comment jouer chacun sur son téléphone ?</h3>
+      <p>Choisissez <strong>Chacun son téléphone</strong>, créez une salle pour obtenir un code à 4 lettres et un QR code, puis demandez à vos amis de rejoindre la même salle.</p>
+      <h3>La première connexion en mode en ligne est un peu lente ?</h3>
+      <p>Le serveur multijoueur gratuit se met en veille lorsqu'il n'est pas utilisé et met 20 à 40 secondes à se réveiller au premier lancement.</p>
+      <h3>Politique de confidentialité</h3>
+      <p><a href="./privacy.html">Consulter notre politique de confidentialité</a>.</p>
+    </div>
+
+    <div class="card rtl">
+      <h2>🇲🇦 المساعدة والدعم الفني</h2>
+      <p>لأي استفسار أو للإبلاغ عن مشكل في لعبة <strong>KalimaPlay</strong> (تحدي الفرق أو لعبة المحتال)، يمكنك التواصل معنا عبر <a href="https://github.com/Smathhh/jeu/issues" target="_blank" rel="noopener">GitHub Issues</a>.</p>
+      <ul>
+        <li><strong>وضع هاتف واحد:</strong> يعمل بدون إنترنت ويضم أكثر من 600 كلمة بالعربية والفرنسية والإنجليزية.</li>
+        <li><strong>وضع كل لاعب بهاتفه:</strong> أنشئ غرفة واحصل على رمز من 4 أحرف وQR كود لينضم أصدقاؤك مباشرة.</li>
+      </ul>
+    </div>
+  </div>
+</body>
+</html>

@@ -79,13 +79,19 @@ const appState = {
 
 // ==================== CONNEXION SOCKET.IO & PWA ====================
 const RENDER_BACKEND_URL = "https://jeu-itj4.onrender.com";
-const isNativeApp = window.location.protocol === "file:" || window.location.protocol === "capacitor:";
+const isNativeApp =
+  window.location.protocol === "file:" ||
+  window.location.protocol === "capacitor:" ||
+  Boolean(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
 
 // Sur le Web (Render HTTPS ou localhost), toujours utiliser l'origine de la page pour éviter toute URL erronée dans localStorage
 if (!isNativeApp) {
   localStorage.removeItem(SERVER_URL_KEY);
 }
 let savedBackendUrl = isNativeApp ? (localStorage.getItem(SERVER_URL_KEY) || RENDER_BACKEND_URL) : "";
+if (isNativeApp) {
+  appState.serverBaseUrl = savedBackendUrl || RENDER_BACKEND_URL;
+}
 
 let socket = null;
 
@@ -113,7 +119,7 @@ function connectSocket(customUrl) {
 }
 
 // Nettoyer les anciens Service Workers qui pourraient bloquer ou servir un ancien cache
-if ("serviceWorker" in navigator) {
+if ("serviceWorker" in navigator && !isNativeApp) {
   window.addEventListener("load", () => {
     navigator.serviceWorker.getRegistrations().then((regs) => {
       regs.forEach((reg) => reg.update());
@@ -438,15 +444,17 @@ document.addEventListener("DOMContentLoaded", async () => {
   renderMenuAvatarGallery();
   applyUiLanguage(currentUiLang);
 
-  try {
-    const res = await fetch("/api/server-info");
-    if (res.ok) {
-      const info = await res.json();
-      if (info.suggestedUrl && window.location.hostname === "localhost") {
-        appState.serverBaseUrl = info.suggestedUrl;
+  if (!isNativeApp) {
+    try {
+      const res = await fetch("/api/server-info");
+      if (res.ok) {
+        const info = await res.json();
+        if (info.suggestedUrl && window.location.hostname === "localhost") {
+          appState.serverBaseUrl = info.suggestedUrl;
+        }
       }
-    }
-  } catch (e) {}
+    } catch (e) {}
+  }
 
   bindHeaderAndMenuEvents();
   bindLobbyEvents();

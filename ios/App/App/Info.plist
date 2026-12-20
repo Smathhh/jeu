@@ -45,5 +45,11 @@
 	</array>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<true/>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
+	<key>NSCameraUsageDescription</key>
+	<string>KalimaPlay utilise l'appareil photo uniquement si vous choisissez de prendre une photo de profil pour votre avatar de joueur.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>KalimaPlay accède à votre photothèque uniquement si vous choisissez une photo de profil pour votre avatar de joueur.</string>
 </dict>
 </plist>

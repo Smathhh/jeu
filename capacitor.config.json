@@ -2,6 +2,14 @@
   "appId": "com.kalimaplay.game",
   "appName": "KalimaPlay",
   "webDir": "www",
+  "server": {
+    "url": "https://jeu-itj4.onrender.com",
+    "cleartext": false,
+    "errorPath": "index.html",
+    "allowNavigation": [
+      "jeu-itj4.onrender.com"
+    ]
+  },
   "ios": {
     "contentInset": "automatic",
     "backgroundColor": "#FFF4E0"

@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Atlas Rush 3D — Unity WebGL</title>
+  <meta name="theme-color" content="#1472c8" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Atlas Rush" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png" />
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: linear-gradient(180deg, #0c1b33 0%, #1472c8 100%);
+      color: #ffffff;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "Segoe UI", Roboto, sans-serif;
+      overscroll-behavior: none;
+      touch-action: none;
+    }
+    #unity-canvas {
+      display: block;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      background: #0c1b33;
+      touch-action: none;
+    }
+    .overlay {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: calc(env(safe-area-inset-top, 16px) + 20px) 22px calc(env(safe-area-inset-bottom, 16px) + 24px);
+      background: linear-gradient(180deg, rgba(12, 27, 51, 0.96) 0%, rgba(20, 114, 200, 0.92) 100%);
+      text-align: center;
+      z-index: 20;
+      transition: opacity 0.35s ease;
+    }
+    .overlay.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .logo {
+      width: 92px;
+      height: 92px;
+      border-radius: 22px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.38);
+      margin-bottom: 16px;
+    }
+    h1 {
+      margin: 0 0 6px;
+      font-size: 28px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      text-shadow: 0 3px 0 rgba(0, 0, 0, 0.3);
+    }
+    .subtitle {
+      margin: 0 0 20px;
+      font-size: 14px;
+      opacity: 0.9;
+      max-width: 340px;
+      line-height: 1.45;
+    }
+    .progress-wrap {
+      width: min(290px, 82vw);
+      height: 16px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.2);
+      border: 2px solid rgba(255, 255, 255, 0.45);
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+    .progress-bar {
+      width: 0%;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #ffdd00 0%, #37e359 100%);
+      transition: width 0.2s ease;
+    }
+    .status {
+      font-size: 13px;
+      font-weight: 700;
+      opacity: 0.92;
+      margin-bottom: 18px;
+    }
+    .card {
+      width: min(390px, 100%);
+      background: rgba(8, 20, 40, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 20px;
+      padding: 18px 16px;
+      margin-top: 8px;
+      text-align: left;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .card strong { color: #ffdd00; }
+    .file-list {
+      margin: 10px 0 0;
+      padding-left: 18px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      color: #d8eeff;
+    }
+    .tip {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(255, 221, 0, 0.14);
+      border: 1px solid rgba(255, 221, 0, 0.35);
+      font-size: 12.5px;
+      color: #fff6c9;
+    }
+    .cta {
+      display: inline-block;
+      margin-top: 18px;
+      padding: 14px 28px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #52f068 0%, #24c245 100%);
+      color: #07290f;
+      font-weight: 900;
+      font-size: 16px;
+      text-decoration: none;
+      box-shadow: 0 5px 0 #16802c, 0 12px 24px rgba(0, 0, 0, 0.32);
+    }
+    .cta:active { transform: translateY(3px); box-shadow: 0 2px 0 #16802c; }
+    .back-link {
+      display: inline-block;
+      margin-top: 12px;
+      color: #d8eeff;
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="unity-canvas" tabindex="-1"></canvas>
+
+  <div id="overlay" class="overlay">
+    <img src="/apple-touch-icon.png" alt="Atlas Rush 3D" class="logo" />
+    <h1 id="title">Atlas Rush 3D</h1>
+    <p id="subtitle" class="subtitle">Checking Unity WebGL build on Vercel…</p>
+
+    <div id="progress-wrap" class="progress-wrap">
+      <div id="progress-bar" class="progress-bar"></div>
+    </div>
+    <div id="status" class="status">Initializing…</div>
+
+    <div id="setup-card" class="card" style="display:none;">
+      <strong>Unity WebGL Host is ready on Vercel!</strong><br />
+      No Unity export has been uploaded into <code>unity/Build/</code> yet.
+      Once you build WebGL from Unity, copy these files here and push to <code>main</code>:
+      <ul id="expected-files" class="file-list"></ul>
+      <div class="tip">
+        <strong>iPhone Install:</strong> Open <strong>https://kalimaplay.vercel.app/?play=runner</strong> in Safari, tap <strong>Share</strong> → <strong>Add to Home Screen</strong> to install the fullscreen 3D game right now.
+      </div>
+    </div>
+
+    <a id="fallback-cta" class="cta" href="/?play=runner" style="display:none;">PLAY LIVE 3D RUNNER NOW</a>
+    <a id="back-link" class="back-link" href="/" style="display:none;">← Back to KalimaPlay Home</a>
+  </div>
+
+  <script>
+    (function () {
+      const overlay = document.getElementById("overlay");
+      const titleEl = document.getElementById("title");
+      const subtitleEl = document.getElementById("subtitle");
+      const progressWrap = document.getElementById("progress-wrap");
+      const progressBar = document.getElementById("progress-bar");
+      const statusEl = document.getElementById("status");
+      const setupCard = document.getElementById("setup-card");
+      const expectedFilesEl = document.getElementById("expected-files");
+      const fallbackCta = document.getElementById("fallback-cta");
+      const backLink = document.getElementById("back-link");
+      const canvas = document.getElementById("unity-canvas");
+
+      function showHostReady(cfg, reason) {
+        progressWrap.style.display = "none";
+        statusEl.style.display = "none";
+        titleEl.textContent = (cfg && cfg.productName) || "Atlas Rush 3D";
+        subtitleEl.textContent = reason || "Unity WebGL host configured with Brotli, Gzip, WASM, COOP & COEP headers.";
+        const base = (cfg && cfg.buildName) || "AtlasRush";
+        const ext = cfg && cfg.compression ? "." + cfg.compression : "";
+        const files = [
+          "unity/Build/" + base + ".loader.js",
+          "unity/Build/" + base + ".data" + ext,
+          "unity/Build/" + base + ".framework.js" + ext,
+          "unity/Build/" + base + ".wasm" + ext
+        ];
+        expectedFilesEl.innerHTML = files.map((f) => "<li>" + f + "</li>").join("");
+        setupCard.style.display = "block";
+        fallbackCta.style.display = "inline-block";
+        backLink.style.display = "inline-block";
+      }
+
+      async function boot() {
+        let cfg = {
+          productName: "Atlas Rush 3D",
+          companyName: "KalimaPlay",
+          productVersion: "2.1.0",
+          buildName: "AtlasRush",
+          compression: "br",
+          maxDevicePixelRatio: 2
+        };
+
+        try {
+          const res = await fetch("./build-config.json", { cache: "no-store" });
+          if (res.ok) cfg = Object.assign(cfg, await res.json());
+        } catch (_) {}
+
+        titleEl.textContent = cfg.productName;
+        const base = cfg.buildName || "AtlasRush";
+        const ext = cfg.compression ? "." + cfg.compression : "";
+        const loaderUrl = "./Build/" + base + ".loader.js";
+
+        try {
+          const probe = await fetch(loaderUrl, { method: "HEAD", cache: "no-store" });
+          if (!probe.ok) {
+            showHostReady(cfg);
+            return;
+          }
+        } catch (_) {
+          showHostReady(cfg);
+          return;
+        }
+
+        subtitleEl.textContent = "Loading Unity WebGL engine…";
+        const dprCap = Number(cfg.maxDevicePixelRatio) > 0 ? Number(cfg.maxDevicePixelRatio) : 2;
+        const unityConfig = {
+          dataUrl: "./Build/" + base + ".data" + ext,
+          frameworkUrl: "./Build/" + base + ".framework.js" + ext,
+          codeUrl: "./Build/" + base + ".wasm" + ext,
+          streamingAssetsUrl: "StreamingAssets",
+          companyName: cfg.companyName,
+          productName: cfg.productName,
+          productVersion: cfg.productVersion,
+          devicePixelRatio: Math.min(window.devicePixelRatio || 1, dprCap)
+        };
+
+        const script = document.createElement("script");
+        script.src = loaderUrl;
+        script.async = true;
+        script.onload = function () {
+          if (typeof window.createUnityInstance !== "function") {
+            showHostReady(cfg, "Unity loader loaded, but createUnityInstance was not found.");
+            return;
+          }
+          window.createUnityInstance(canvas, unityConfig, function (progress) {
+            const pct = Math.round(progress * 100);
+            progressBar.style.width = pct + "%";
+            statusEl.textContent = pct < 100 ? "Loading " + pct + "%" : "Starting game…";
+          }).then(function () {
+            overlay.classList.add("hidden");
+          }).catch(function (err) {
+            showHostReady(cfg, "Unity WebGL failed to start: " + (err && err.message ? err.message : err));
+          });
+        };
+        script.onerror = function () {
+          showHostReady(cfg, "Failed to load " + loaderUrl);
+        };
+        document.body.appendChild(script);
+      }
+
+      boot();
+    })();
+  </script>
+</body>
+</html>

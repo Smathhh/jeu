@@ -41,6 +41,14 @@ filesToCopy.forEach((file) => {
   }
 });
 
+// Copier les icônes PNG en binaire pour l'app native iOS/Android & le Home Screen iPhone
+["apple-touch-icon.png", "icon-512.png"].forEach((binFile) => {
+  const src = path.join(__dirname, binFile);
+  if (fs.existsSync(src)) {
+    fs.copyFileSync(src, path.join(wwwDir, binFile));
+  }
+});
+
 // Copier le client Socket.IO dans www/ pour que l'APK Android et l'app iOS l'aient hors-ligne
 const socketClientSrc = path.join(__dirname, "node_modules", "socket.io-client", "dist", "socket.io.min.js");
 if (fs.existsSync(socketClientSrc)) {

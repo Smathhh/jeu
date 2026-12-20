@@ -1,0 +1,24 @@
+{
+  "name": "Atlas Rush 3D — Unity WebGL",
+  "short_name": "Atlas Rush",
+  "description": "Endless runner 3D (Unity WebGL) hosted on Vercel",
+  "start_url": "/unity/",
+  "scope": "/unity/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0c1b33",
+  "theme_color": "#1472c8",
+  "icons": [
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

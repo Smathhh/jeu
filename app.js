@@ -228,10 +228,10 @@ const HOME_I18N = {
     game3Title: "Subway Rush 3D",
     game3Desc: "Surfe sur les trains, débloque 6 persos et bats l'IA !",
     playRunnerBtn: "Lancer la course",
-    sudokuBadge: "Maths × IA 🧠",
-    sudokuDiffTag: "Cauchemar 9×9",
-    game4Title: "Math Sudoku Pro",
-    game4Desc: "Cages (+ − × ÷) ultra difficiles & duel contre l'IA !",
+    sudokuBadge: "Maths × IA",
+    sudokuDiffTag: "56 niveaux",
+    game4Title: "Crossmath Pro",
+    game4Desc: "Équations croisées (+ − × ÷) & duel contre l'IA !",
     playSudokuBtn: "Défier l'IA"
   },
   ar: {
@@ -292,10 +292,10 @@ const HOME_I18N = {
     game3Title: "Subway Rush 3D · سابوي رش",
     game3Desc: "اركض فوق القطارات، افتح 6 شخصيات واهزم IA!",
     playRunnerBtn: "ابدأ السباق",
-    sudokuBadge: "رياضيات × IA 🧠",
-    sudokuDiffTag: "كابوس 9×9",
-    game4Title: "Math Sudoku Pro · سودوكو الرياضيات",
-    game4Desc: "مربعات (+ − × ÷) بمستوى كابوس ومبارزة IA!",
+    sudokuBadge: "رياضيات × IA",
+    sudokuDiffTag: "56 مرحلة",
+    game4Title: "Crossmath Pro · لغز المعادلات",
+    game4Desc: "معادلات متقاطعة (+ − × ÷) ومبارزة ضد IA!",
     playSudokuBtn: "تحدّى الذكاء الاصطناعي"
   },
   en: {
@@ -356,10 +356,10 @@ const HOME_I18N = {
     game3Title: "Subway Rush 3D",
     game3Desc: "Surf train roofs, unlock 6 characters & beat the AI!",
     playRunnerBtn: "Start Running",
-    sudokuBadge: "Math × AI 🧠",
-    sudokuDiffTag: "Nightmare 9×9",
-    game4Title: "Math Sudoku Pro",
-    game4Desc: "Brutal (+ − × ÷) cages & live duels VS AI!",
+    sudokuBadge: "Math × AI",
+    sudokuDiffTag: "56 stages",
+    game4Title: "Crossmath Pro",
+    game4Desc: "Interlocking (+ − × ÷) equations & AI duels!",
     playSudokuBtn: "Challenge AI"
   }
 };

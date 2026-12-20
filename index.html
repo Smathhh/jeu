@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <!-- Typographie chaleureuse & ludique : Baloo Bhaijaan 2 + Changa pour les titres, Tajawal + Cairo pour le corps -->
   <link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@600;700;800&family=Cairo:wght@600;700;800;900&family=Changa:wght@700;800&family=Tajawal:wght@500;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=17" />
+  <link rel="stylesheet" href="style.css?v=18" />
 </head>
 <body>
   <!-- Lettres de calligraphie arabe flottantes décoratives (style fait-main) -->
@@ -97,7 +97,6 @@
       <!-- SALUTATION CHALEUREUSE + AVATAR CLIQUABLE -->
       <div class="warm-greeting-bar">
         <div class="greeting-text-wrap">
-          <p class="greeting-eyebrow" data-i18n="greetingEyebrow">سهرة النشاط والضحك 🍵</p>
           <h1 class="greeting-headline" id="greeting-headline-text">
             Salam <span id="hub-player-name-display" class="greeting-name-highlight">smath</span> 👋 <span data-i18n="greetingQuestion">واش نلعبو؟</span>
           </h1>
@@ -318,47 +317,52 @@
           </button>
         </article>
 
-        <!-- JEU 4 : MATH SUDOKU PRO (CAGES + COURSE & DUEL IA) -->
+        <!-- JEU 4 : CROSSMATH PRO (ÉQUATIONS CROISÉES + COURSE & DUEL IA) -->
         <article class="physical-play-card card-math-sudoku bounce-in-2" id="card-select-game-sudoku">
           <div class="physical-card-top">
-            <span class="hand-tag tag-teal" data-i18n="sudokuBadge">رياضيات × IA 🧠</span>
-            <span class="hand-tag tag-players" data-i18n="sudokuDiffTag">كابوس 9×9</span>
+            <span class="hand-tag tag-teal" data-i18n="sudokuBadge">رياضيات × IA</span>
+            <span class="hand-tag tag-players" data-i18n="sudokuDiffTag">56 مرحلة</span>
           </div>
 
           <div class="card-illustration illus-sudoku" aria-hidden="true">
             <svg viewBox="0 0 340 135" width="100%" height="100%" fill="none">
-              <rect x="8" y="8" width="324" height="119" rx="18" fill="#FFF4E0" stroke="#0F4C5C" stroke-width="2.5"/>
-              <!-- Mini grille cages mathématiques -->
-              <g transform="translate(88, 19)" dir="ltr">
-                <rect x="0" y="0" width="164" height="96" rx="10" fill="#FFFFFF" stroke="#0F4C5C" stroke-width="3"/>
-                <rect x="2" y="2" width="106" height="46" rx="4" fill="#FFE3D3"/>
-                <rect x="110" y="2" width="52" height="92" rx="4" fill="#D8F3DC"/>
-                <rect x="2" y="50" width="52" height="44" rx="4" fill="#FFF1C1"/>
-                <rect x="56" y="50" width="52" height="44" rx="4" fill="#D9ECFF"/>
-                <path d="M55 0 V96 M109 0 V96 M0 48 H164" stroke="#0F4C5C" stroke-width="2.5"/>
-                <text x="8" y="15" fill="#B9351C" font-family="Cairo, sans-serif" font-weight="900" font-size="11">24×</text>
-                <text x="116" y="15" fill="#1B7268" font-family="Cairo, sans-serif" font-weight="900" font-size="11">9+</text>
-                <text x="8" y="63" fill="#0F4C5C" font-family="Cairo, sans-serif" font-weight="900" font-size="11">3÷</text>
-                <text x="62" y="63" fill="#0F4C5C" font-family="Cairo, sans-serif" font-weight="900" font-size="11">5−</text>
-                <text x="28" y="37" fill="#0F4C5C" font-family="Changa, sans-serif" font-weight="800" font-size="22" text-anchor="middle">4</text>
-                <text x="82" y="37" fill="#B9351C" font-family="Changa, sans-serif" font-weight="800" font-size="22" text-anchor="middle">6</text>
-                <text x="136" y="37" fill="#1B7268" font-family="Changa, sans-serif" font-weight="800" font-size="22" text-anchor="middle">7</text>
-                <text x="28" y="84" fill="#0F4C5C" font-family="Changa, sans-serif" font-weight="800" font-size="22" text-anchor="middle">9</text>
-                <text x="82" y="84" fill="#0F4C5C" font-family="Changa, sans-serif" font-weight="800" font-size="22" text-anchor="middle">3</text>
-                <text x="136" y="84" fill="#B9351C" font-family="Changa, sans-serif" font-weight="800" font-size="22" text-anchor="middle">2</text>
+              <rect x="8" y="8" width="324" height="119" rx="18" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2"/>
+              <!-- Tuiles bois miel d'équations croisées Crossmath -->
+              <g transform="translate(62, 18)" dir="ltr">
+                <!-- Ligne 1 : [ ] - 2 = [5] -->
+                <rect x="0" y="0" width="34" height="30" rx="6" fill="#FAF3DF" stroke="#D9C396" stroke-width="1.8"/>
+                <rect x="38" y="0" width="34" height="30" rx="6" fill="#FCE9B8" stroke="#C8A152" stroke-width="1.8"/>
+                <text x="55" y="21" fill="#1E293B" font-family="Cairo, sans-serif" font-weight="800" font-size="18" text-anchor="middle">−</text>
+                <rect x="76" y="0" width="34" height="30" rx="6" fill="#FCE9B8" stroke="#C8A152" stroke-width="1.8"/>
+                <text x="93" y="21" fill="#1E293B" font-family="Cairo, sans-serif" font-weight="800" font-size="17" text-anchor="middle">2</text>
+                <rect x="114" y="0" width="34" height="30" rx="6" fill="#FCE9B8" stroke="#C8A152" stroke-width="1.8"/>
+                <text x="131" y="21" fill="#1E293B" font-family="Cairo, sans-serif" font-weight="800" font-size="18" text-anchor="middle">=</text>
+                <rect x="152" y="0" width="34" height="30" rx="6" fill="#E8F8F0" stroke="#0F6A3B" stroke-width="2"/>
+                <text x="169" y="21" fill="#0B6B3A" font-family="Cairo, sans-serif" font-weight="800" font-size="17" text-anchor="middle">5</text>
+
+                <!-- Colonne croisée : 7 x [ ] = 35 -->
+                <rect x="0" y="34" width="34" height="30" rx="6" fill="#FCE9B8" stroke="#C8A152" stroke-width="1.8"/>
+                <text x="17" y="55" fill="#1E293B" font-family="Cairo, sans-serif" font-weight="800" font-size="17" text-anchor="middle">×</text>
+                <rect x="0" y="68" width="34" height="30" rx="6" fill="#FCE9B8" stroke="#C8A152" stroke-width="1.8"/>
+                <text x="17" y="89" fill="#1E293B" font-family="Cairo, sans-serif" font-weight="800" font-size="17" text-anchor="middle">5</text>
+
+                <!-- Ligne bas croisée : 5 + 3 = 8 -->
+                <rect x="38" y="68" width="34" height="30" rx="6" fill="#FCE9B8" stroke="#C8A152" stroke-width="1.8"/>
+                <text x="55" y="89" fill="#1E293B" font-family="Cairo, sans-serif" font-weight="800" font-size="18" text-anchor="middle">+</text>
+                <rect x="76" y="68" width="34" height="30" rx="6" fill="#E8F8F0" stroke="#0F6A3B" stroke-width="2"/>
+                <text x="93" y="89" fill="#0B6B3A" font-family="Cairo, sans-serif" font-weight="800" font-size="17" text-anchor="middle">3</text>
+                <rect x="114" y="68" width="34" height="30" rx="6" fill="#FCE9B8" stroke="#C8A152" stroke-width="1.8"/>
+                <text x="131" y="89" fill="#1E293B" font-family="Cairo, sans-serif" font-weight="800" font-size="18" text-anchor="middle">=</text>
+                <rect x="152" y="68" width="34" height="30" rx="6" fill="#FCE9B8" stroke="#C8A152" stroke-width="1.8"/>
+                <text x="169" y="89" fill="#1E293B" font-family="Cairo, sans-serif" font-weight="800" font-size="17" text-anchor="middle">8</text>
               </g>
-              <!-- Symboles maths décoratifs -->
-              <text x="42" y="54" fill="#B9351C" font-family="Changa, sans-serif" font-weight="800" font-size="28" opacity="0.75">×</text>
-              <text x="42" y="96" fill="#1B7268" font-family="Changa, sans-serif" font-weight="800" font-size="26" opacity="0.75">÷</text>
-              <text x="294" y="54" fill="#0F4C5C" font-family="Changa, sans-serif" font-weight="800" font-size="28" opacity="0.7">+</text>
-              <text x="294" y="96" fill="#B9351C" font-family="Changa, sans-serif" font-weight="800" font-size="26" opacity="0.7">−</text>
             </svg>
           </div>
 
           <div class="physical-card-body">
-            <h2 class="physical-card-title" data-i18n="game4Title">Math Sudoku Pro · سودوكو الرياضيات</h2>
+            <h2 class="physical-card-title" data-i18n="game4Title">Crossmath Pro · لغز المعادلات</h2>
             <p class="physical-card-microcopy" data-i18n="game4Desc">
-              مربعات (+ − × ÷) بمستوى كابوس ومبارزة IA!
+              معادلات متقاطعة (+ − × ÷) ومبارزة ضد IA!
             </p>
           </div>
 
@@ -1182,69 +1186,97 @@
       </div>
     </section>
 
-    <!-- ==================== ÉCRAN 6 : MATH SUDOKU PRO (CAGES + COURSE & DUEL IA) ==================== -->
+    <!-- ==================== ÉCRAN 6 : CROSSMATH PRO (ÉQUATIONS CROISÉES + COURSE & DUEL IA) ==================== -->
     <section id="screen-math-sudoku" class="screen">
-      <div class="arcade-panel">
-        <div class="arcade-header">
-          <h2 id="ms-title-text">Math Sudoku Pro</h2>
-          <p id="ms-subtitle-text" class="arcade-sub">Cages arithmétiques (+ − × ÷) · Niveau extrême & Duel IA</p>
+      <div class="cm-studio">
+        <!-- Top bar épurée façon jeu mobile premium -->
+        <div class="cm-topbar">
+          <div class="cm-stage-head">
+            <h2 id="ms-stage-name" class="cm-stage-title">The Grand Canyon</h2>
+            <span id="ms-stage-progress" class="cm-stage-pill">1 / 56</span>
+          </div>
+          <div class="cm-top-icons">
+            <button type="button" id="ms-btn-new" class="cm-circle-btn" aria-label="Nouvelle grille" title="Nouvelle grille">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+                <polyline points="21 3 21 9 15 9" />
+              </svg>
+            </button>
+            <button type="button" id="ms-btn-pause" class="cm-circle-btn" aria-label="Pause" aria-pressed="false" title="Pause">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="6" y="4" width="4" height="16" rx="1" />
+                <rect x="14" y="4" width="4" height="16" rx="1" />
+              </svg>
+            </button>
+          </div>
         </div>
 
-        <div class="arcade-pills-row">
+        <!-- Mode & difficulté compacts -->
+        <div class="cm-filters">
           <div class="arcade-seg" role="group" aria-label="Mode de jeu">
             <button type="button" class="arcade-pill" id="ms-mode-solo" data-ms-mode="solo">Solo</button>
             <button type="button" class="arcade-pill active" id="ms-mode-race" data-ms-mode="race_ai">Course IA</button>
             <button type="button" class="arcade-pill" id="ms-mode-duel" data-ms-mode="duel_ai">Duel IA</button>
           </div>
           <div class="arcade-seg" role="group" aria-label="Difficulté">
-            <button type="button" class="arcade-pill diff-pill" data-ms-diff="hard">Difficile 6×6</button>
-            <button type="button" class="arcade-pill diff-pill active" data-ms-diff="extreme">Très Difficile 9×9</button>
-            <button type="button" class="arcade-pill diff-pill" data-ms-diff="nightmare">Cauchemar 9×9</button>
+            <button type="button" class="arcade-pill diff-pill" data-ms-diff="hard">Difficile</button>
+            <button type="button" class="arcade-pill diff-pill active" data-ms-diff="extreme">Très Difficile</button>
+            <button type="button" class="arcade-pill diff-pill" data-ms-diff="nightmare">Cauchemar</button>
           </div>
         </div>
 
-        <div class="ms-scoreboard">
-          <div class="ms-score-box you">
-            <span id="ms-lbl-you">Vous</span>
-            <strong id="ms-player-score">0</strong>
-            <small id="ms-player-pct">0%</small>
-          </div>
-          <div class="ms-score-box center-meta">
-            <strong id="ms-timer-val">00:00</strong>
-            <small><span id="ms-lbl-mistakes">Erreurs</span>: <span id="ms-mistakes-val">0/3</span></small>
-            <small><span id="ms-lbl-streak">Série</span>: <span id="ms-streak-val">0</span></small>
-          </div>
-          <div class="ms-score-box ai" id="ms-ai-score-box">
-            <span id="ms-lbl-ai">IA</span>
-            <strong id="ms-ai-score">0</strong>
-            <small id="ms-ai-pct">0%</small>
-          </div>
+        <!-- Ligne méta : Erreurs | VS IA | Chrono -->
+        <div class="cm-meta-row">
+          <span id="ms-mistakes-text" class="cm-meta-item">Erreurs: 0/4</span>
+          <span id="ms-vs-pill" class="cm-vs-pill">Vous 0% VS IA 0%</span>
+          <span id="ms-timer-val" class="cm-meta-item cm-timer">00:00</span>
         </div>
 
-        <div id="ms-live-status" class="ms-live-status"></div>
-        <div id="ms-cage-banner" class="ms-cage-banner"></div>
+        <div id="ms-live-status" class="cm-live-status"></div>
+        <div id="ms-eq-banner" class="cm-eq-banner" dir="ltr"></div>
 
         <div id="ms-result-banner" class="ms-result-banner hidden">
           <h3 id="ms-result-title"></h3>
           <p id="ms-result-desc"></p>
-          <button type="button" id="ms-btn-replay" class="tactile-btn btn-terracotta-aa">🔄 Rejouer</button>
+          <button type="button" id="ms-btn-replay" class="tactile-btn btn-terracotta-aa">▶ Niveau suivant</button>
         </div>
 
-        <div class="ms-board-layout">
-          <div id="ms-grid" class="ms-grid ms-size-9" dir="ltr"></div>
-          <aside id="ms-ai-radar-wrap" class="ms-ai-radar-wrap">
-            <span id="ms-radar-title" class="ms-radar-title">Radar IA</span>
-            <div id="ms-ai-radar" class="ms-ai-radar" dir="ltr"></div>
-          </aside>
+        <!-- Plateau d'équations croisées (tuiles bois miel + cases ivoire) -->
+        <div class="cm-board-wrap">
+          <div id="ms-board" class="cm-board" dir="ltr"></div>
+          <div id="ms-pause-overlay" class="cm-pause-overlay hidden">
+            <p id="ms-pause-text">En pause</p>
+            <button type="button" id="ms-btn-resume" class="tactile-btn btn-teal">Reprendre</button>
+          </div>
         </div>
 
-        <div id="ms-numpad" class="ms-numpad" dir="ltr"></div>
+        <!-- Plateau des tuiles nombres vert menthe (fidèle à la maquette) -->
+        <div class="cm-tray-wrap">
+          <div id="ms-tray" class="cm-tray" dir="ltr"></div>
+        </div>
 
-        <div class="ms-tools-row">
-          <button type="button" id="ms-btn-notes" class="ms-tool-btn">✏️ Notes</button>
-          <button type="button" id="ms-btn-erase" class="ms-tool-btn">⌫ Effacer</button>
-          <button type="button" id="ms-btn-hint" class="ms-tool-btn">💡 Indice (-150)</button>
-          <button type="button" id="ms-btn-new" class="ms-tool-btn primary">🔄 Nouvelle grille</button>
+        <!-- Barre d'actions inférieure épurée avec icônes SVG -->
+        <div class="cm-bottom-bar">
+          <button type="button" id="ms-btn-sort" class="cm-circle-btn" aria-label="Trier les nombres" title="Trier">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 6h10M3 12h7M3 18h4" />
+              <path d="M17 4v16m0 0-3-3m3 3 3-3" />
+            </svg>
+          </button>
+
+          <button type="button" id="ms-btn-undo" class="cm-circle-btn" aria-label="Annuler" title="Annuler">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 14 4 9l5-5" />
+              <path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" />
+            </svg>
+          </button>
+
+          <button type="button" id="ms-btn-hint" class="cm-circle-btn cm-hint-btn" aria-label="Indice" title="Indice">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="#FBBF24" stroke="#B45309" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.74V16h8v-1.26A7 7 0 0 0 12 2Z" />
+            </svg>
+            <span id="ms-hint-count" class="cm-hint-badge">×2</span>
+          </button>
         </div>
       </div>
     </section>
@@ -1295,10 +1327,10 @@
   </div>
 
   <script src="/socket.io/socket.io.js"></script>
-  <script src="words.js?v=17"></script>
-  <script src="cloud-sync.js?v=17"></script>
-  <script src="runner.js?v=17"></script>
-  <script src="math-sudoku.js?v=17"></script>
-  <script src="app.js?v=17"></script>
+  <script src="words.js?v=18"></script>
+  <script src="cloud-sync.js?v=18"></script>
+  <script src="runner.js?v=18"></script>
+  <script src="math-sudoku.js?v=18"></script>
+  <script src="app.js?v=18"></script>
 </body>
 </html>

@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <!-- Typographie chaleureuse & ludique : Baloo Bhaijaan 2 + Changa pour les titres, Tajawal + Cairo pour le corps -->
   <link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@600;700;800&family=Cairo:wght@600;700;800;900&family=Changa:wght@700;800&family=Tajawal:wght@500;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=15" />
+  <link rel="stylesheet" href="style.css?v=16" />
 </head>
 <body>
   <!-- Lettres de calligraphie arabe flottantes décoratives (style fait-main) -->
@@ -245,6 +245,113 @@
 
           <button type="button" class="tactile-btn btn-teal">
             <span data-i18n="playTeamsBtn">العب مع فرقتك</span>
+            <svg class="icon-directional" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14" />
+              <path d="m12 5 7 7-7 7" />
+            </svg>
+          </button>
+        </article>
+
+        <!-- JEU 3 : MEDINA RUSH (SUBWAY SURFERS-STYLE + VS IA) -->
+        <article class="physical-play-card card-runner-rush bounce-in-2" id="card-select-game-runner">
+          <div class="physical-card-top">
+            <span class="hand-tag tag-new" data-i18n="runnerBadge">أكشن × IA 🔥</span>
+            <span class="hand-tag tag-players" data-i18n="runnerDiffTag">صعب جداً</span>
+          </div>
+
+          <div class="card-illustration illus-runner" aria-hidden="true">
+            <svg viewBox="0 0 340 135" width="100%" height="100%" fill="none">
+              <rect x="8" y="8" width="324" height="119" rx="18" fill="#0F4C5C" stroke="#0F4C5C" stroke-width="2.5"/>
+              <!-- Ciel coucher de soleil & coupoles -->
+              <rect x="8" y="8" width="324" height="58" rx="18" fill="#E04F33" opacity="0.88"/>
+              <circle cx="170" cy="56" r="24" fill="#F4A226"/>
+              <path d="M18 66 L18 46 Q38 30 58 46 L58 66 Z M280 66 L280 42 Q302 26 324 42 L324 66 Z" fill="#173742"/>
+              <!-- 3 Rails en perspective -->
+              <path d="M138 66 L28 127 L312 127 L202 66 Z" fill="#243D45"/>
+              <path d="M158 66 L124 127 M182 66 L216 127" stroke="#FFF4E0" stroke-width="2" opacity="0.5"/>
+              <path d="M138 66 L28 127 M202 66 L312 127" stroke="#F4A226" stroke-width="3"/>
+              <!-- Tram marocain voie droite -->
+              <rect x="206" y="42" width="54" height="54" rx="8" fill="#B9351C" stroke="#FFF4E0" stroke-width="2.5"/>
+              <rect x="215" y="52" width="36" height="18" rx="4" fill="#173742"/>
+              <circle cx="220" cy="84" r="4" fill="#F4A226"/>
+              <circle cx="246" cy="84" r="4" fill="#F4A226"/>
+              <!-- Coureur joueur (Fez rouge) -->
+              <circle cx="144" cy="79" r="10" fill="#F4C29F" stroke="#0F4C5C" stroke-width="2"/>
+              <path d="M137 72 L139 63 H149 L151 72 Z" fill="#B9351C" stroke="#0F4C5C" stroke-width="1.5"/>
+              <rect x="133" y="90" width="22" height="24" rx="6" fill="#1B7268" stroke="#FFF4E0" stroke-width="2"/>
+              <!-- Coureur IA -->
+              <circle cx="102" cy="72" r="8" fill="#0F4C5C" stroke="#F4A226" stroke-width="2"/>
+              <rect x="93" y="81" width="18" height="19" rx="5" fill="#B9351C" stroke="#FFF4E0" stroke-width="1.5"/>
+              <rect x="86" y="48" width="32" height="14" rx="5" fill="#F4A226"/>
+              <text x="102" y="58" fill="#0F4C5C" font-family="Cairo, sans-serif" font-weight="900" font-size="9" text-anchor="middle">IA</text>
+              <!-- Pièces safran -->
+              <circle cx="170" cy="86" r="7" fill="#F4A226" stroke="#0F4C5C" stroke-width="2"/>
+              <circle cx="170" cy="105" r="8" fill="#F4A226" stroke="#0F4C5C" stroke-width="2"/>
+            </svg>
+          </div>
+
+          <div class="physical-card-body">
+            <h2 class="physical-card-title" data-i18n="game3Title">Medina Rush · سباق المدينة</h2>
+            <p class="physical-card-microcopy" data-i18n="game3Desc">
+              اهرب من الترام، اجمع القطع واهزم IA!
+            </p>
+          </div>
+
+          <button type="button" class="tactile-btn btn-terracotta-aa">
+            <span data-i18n="playRunnerBtn">ابدأ السباق</span>
+            <svg class="icon-directional" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14" />
+              <path d="m12 5 7 7-7 7" />
+            </svg>
+          </button>
+        </article>
+
+        <!-- JEU 4 : MATH SUDOKU PRO (CAGES + COURSE & DUEL IA) -->
+        <article class="physical-play-card card-math-sudoku bounce-in-2" id="card-select-game-sudoku">
+          <div class="physical-card-top">
+            <span class="hand-tag tag-teal" data-i18n="sudokuBadge">رياضيات × IA 🧠</span>
+            <span class="hand-tag tag-players" data-i18n="sudokuDiffTag">كابوس 9×9</span>
+          </div>
+
+          <div class="card-illustration illus-sudoku" aria-hidden="true">
+            <svg viewBox="0 0 340 135" width="100%" height="100%" fill="none">
+              <rect x="8" y="8" width="324" height="119" rx="18" fill="#FFF4E0" stroke="#0F4C5C" stroke-width="2.5"/>
+              <!-- Mini grille cages mathématiques -->
+              <g transform="translate(88, 19)" dir="ltr">
+                <rect x="0" y="0" width="164" height="96" rx="10" fill="#FFFFFF" stroke="#0F4C5C" stroke-width="3"/>
+                <rect x="2" y="2" width="106" height="46" rx="4" fill="#FFE3D3"/>
+                <rect x="110" y="2" width="52" height="92" rx="4" fill="#D8F3DC"/>
+                <rect x="2" y="50" width="52" height="44" rx="4" fill="#FFF1C1"/>
+                <rect x="56" y="50" width="52" height="44" rx="4" fill="#D9ECFF"/>
+                <path d="M55 0 V96 M109 0 V96 M0 48 H164" stroke="#0F4C5C" stroke-width="2.5"/>
+                <text x="8" y="15" fill="#B9351C" font-family="Cairo, sans-serif" font-weight="900" font-size="11">24×</text>
+                <text x="116" y="15" fill="#1B7268" font-family="Cairo, sans-serif" font-weight="900" font-size="11">9+</text>
+                <text x="8" y="63" fill="#0F4C5C" font-family="Cairo, sans-serif" font-weight="900" font-size="11">3÷</text>
+                <text x="62" y="63" fill="#0F4C5C" font-family="Cairo, sans-serif" font-weight="900" font-size="11">5−</text>
+                <text x="28" y="37" fill="#0F4C5C" font-family="Changa, sans-serif" font-weight="800" font-size="22" text-anchor="middle">4</text>
+                <text x="82" y="37" fill="#B9351C" font-family="Changa, sans-serif" font-weight="800" font-size="22" text-anchor="middle">6</text>
+                <text x="136" y="37" fill="#1B7268" font-family="Changa, sans-serif" font-weight="800" font-size="22" text-anchor="middle">7</text>
+                <text x="28" y="84" fill="#0F4C5C" font-family="Changa, sans-serif" font-weight="800" font-size="22" text-anchor="middle">9</text>
+                <text x="82" y="84" fill="#0F4C5C" font-family="Changa, sans-serif" font-weight="800" font-size="22" text-anchor="middle">3</text>
+                <text x="136" y="84" fill="#B9351C" font-family="Changa, sans-serif" font-weight="800" font-size="22" text-anchor="middle">2</text>
+              </g>
+              <!-- Symboles maths décoratifs -->
+              <text x="42" y="54" fill="#B9351C" font-family="Changa, sans-serif" font-weight="800" font-size="28" opacity="0.75">×</text>
+              <text x="42" y="96" fill="#1B7268" font-family="Changa, sans-serif" font-weight="800" font-size="26" opacity="0.75">÷</text>
+              <text x="294" y="54" fill="#0F4C5C" font-family="Changa, sans-serif" font-weight="800" font-size="28" opacity="0.7">+</text>
+              <text x="294" y="96" fill="#B9351C" font-family="Changa, sans-serif" font-weight="800" font-size="26" opacity="0.7">−</text>
+            </svg>
+          </div>
+
+          <div class="physical-card-body">
+            <h2 class="physical-card-title" data-i18n="game4Title">Math Sudoku Pro · سودوكو الرياضيات</h2>
+            <p class="physical-card-microcopy" data-i18n="game4Desc">
+              مربعات (+ − × ÷) بمستوى كابوس ومبارزة IA!
+            </p>
+          </div>
+
+          <button type="button" class="tactile-btn btn-saffron-aa">
+            <span data-i18n="playSudokuBtn">تحدّى الذكاء الاصطناعي</span>
             <svg class="icon-directional" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M5 12h14" />
               <path d="m12 5 7 7-7 7" />
@@ -991,10 +1098,141 @@
         </div>
       </div>
     </section>
+
+    <!-- ==================== ÉCRAN 5 : MEDINA RUSH (3-LANE RUNNER + VS IA) ==================== -->
+    <section id="screen-runner" class="screen">
+      <div class="arcade-panel">
+        <div class="arcade-header">
+          <h2 id="runner-title-text">Medina Rush</h2>
+          <p id="runner-subtitle-text" class="arcade-sub">Cours dans la médina, esquive les trams et bats l'IA !</p>
+        </div>
+
+        <div class="arcade-pills-row">
+          <div class="arcade-seg" role="group" aria-label="Mode de jeu">
+            <button type="button" class="arcade-pill active" id="runner-mode-ai" data-runner-mode="vs_ai">Duel VS IA</button>
+            <button type="button" class="arcade-pill" id="runner-mode-solo" data-runner-mode="solo">Solo Extrême</button>
+          </div>
+          <div class="arcade-seg" role="group" aria-label="Difficulté">
+            <button type="button" class="arcade-pill diff-pill" data-runner-diff="hard">Difficile</button>
+            <button type="button" class="arcade-pill diff-pill active" data-runner-diff="extreme">Très Difficile</button>
+            <button type="button" class="arcade-pill diff-pill" data-runner-diff="nightmare">Cauchemar</button>
+          </div>
+        </div>
+
+        <div class="runner-hud">
+          <div class="runner-stat"><span id="runner-lbl-score">Score</span><strong id="runner-score-val">0</strong></div>
+          <div class="runner-stat"><span id="runner-lbl-dist">Dist.</span><strong id="runner-dist-val">0m</strong></div>
+          <div class="runner-stat"><span id="runner-lbl-coins">Pièces</span><strong id="runner-coins-val">0</strong></div>
+          <div class="runner-stat"><span id="runner-lbl-best">Record</span><strong id="runner-best-val">0</strong></div>
+        </div>
+
+        <div id="runner-ai-bar-wrap" class="runner-ai-bar-wrap">
+          <div class="runner-ai-bar-top">
+            <span>🏃‍♂️ VS 🤖</span>
+            <span id="runner-ai-dist-lbl">IA: 0m</span>
+          </div>
+          <div class="runner-track-bar">
+            <div id="runner-progress-player" class="runner-prog-fill player" style="width:0%"></div>
+            <div id="runner-progress-ai" class="runner-prog-fill ai" style="width:0%"></div>
+          </div>
+        </div>
+
+        <div id="runner-active-powers" class="runner-active-powers"></div>
+
+        <div class="runner-canvas-wrap">
+          <canvas id="runner-canvas"></canvas>
+          <div id="runner-overlay" class="runner-overlay">
+            <div class="runner-overlay-card">
+              <h3 id="runner-overlay-title">Prêt à courir ?</h3>
+              <p id="runner-overlay-desc">Choisis ton mode et ta difficulté.</p>
+              <button type="button" id="runner-btn-start" class="tactile-btn btn-terracotta-aa">▶ Jouer</button>
+            </div>
+          </div>
+        </div>
+
+        <p id="runner-hint-text" class="arcade-hint">Glisse (← → ↑ ↓) ou utilise les boutons / flèches du clavier</p>
+
+        <div class="runner-controls" dir="ltr">
+          <button type="button" id="runner-btn-left" class="runner-ctrl-btn" aria-label="Gauche">⬅</button>
+          <button type="button" id="runner-btn-jump" class="runner-ctrl-btn ctrl-accent" aria-label="Sauter">⬆</button>
+          <button type="button" id="runner-btn-slide" class="runner-ctrl-btn ctrl-accent" aria-label="Glisser">⬇</button>
+          <button type="button" id="runner-btn-right" class="runner-ctrl-btn" aria-label="Droite">➡</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ÉCRAN 6 : MATH SUDOKU PRO (CAGES + COURSE & DUEL IA) ==================== -->
+    <section id="screen-math-sudoku" class="screen">
+      <div class="arcade-panel">
+        <div class="arcade-header">
+          <h2 id="ms-title-text">Math Sudoku Pro</h2>
+          <p id="ms-subtitle-text" class="arcade-sub">Cages arithmétiques (+ − × ÷) · Niveau extrême & Duel IA</p>
+        </div>
+
+        <div class="arcade-pills-row">
+          <div class="arcade-seg" role="group" aria-label="Mode de jeu">
+            <button type="button" class="arcade-pill" id="ms-mode-solo" data-ms-mode="solo">Solo</button>
+            <button type="button" class="arcade-pill active" id="ms-mode-race" data-ms-mode="race_ai">Course IA</button>
+            <button type="button" class="arcade-pill" id="ms-mode-duel" data-ms-mode="duel_ai">Duel IA</button>
+          </div>
+          <div class="arcade-seg" role="group" aria-label="Difficulté">
+            <button type="button" class="arcade-pill diff-pill" data-ms-diff="hard">Difficile 6×6</button>
+            <button type="button" class="arcade-pill diff-pill active" data-ms-diff="extreme">Très Difficile 9×9</button>
+            <button type="button" class="arcade-pill diff-pill" data-ms-diff="nightmare">Cauchemar 9×9</button>
+          </div>
+        </div>
+
+        <div class="ms-scoreboard">
+          <div class="ms-score-box you">
+            <span id="ms-lbl-you">Vous</span>
+            <strong id="ms-player-score">0</strong>
+            <small id="ms-player-pct">0%</small>
+          </div>
+          <div class="ms-score-box center-meta">
+            <strong id="ms-timer-val">00:00</strong>
+            <small><span id="ms-lbl-mistakes">Erreurs</span>: <span id="ms-mistakes-val">0/3</span></small>
+            <small><span id="ms-lbl-streak">Série</span>: <span id="ms-streak-val">0</span></small>
+          </div>
+          <div class="ms-score-box ai" id="ms-ai-score-box">
+            <span id="ms-lbl-ai">IA</span>
+            <strong id="ms-ai-score">0</strong>
+            <small id="ms-ai-pct">0%</small>
+          </div>
+        </div>
+
+        <div id="ms-live-status" class="ms-live-status"></div>
+        <div id="ms-cage-banner" class="ms-cage-banner"></div>
+
+        <div id="ms-result-banner" class="ms-result-banner hidden">
+          <h3 id="ms-result-title"></h3>
+          <p id="ms-result-desc"></p>
+          <button type="button" id="ms-btn-replay" class="tactile-btn btn-terracotta-aa">🔄 Rejouer</button>
+        </div>
+
+        <div class="ms-board-layout">
+          <div id="ms-grid" class="ms-grid ms-size-9" dir="ltr"></div>
+          <aside id="ms-ai-radar-wrap" class="ms-ai-radar-wrap">
+            <span id="ms-radar-title" class="ms-radar-title">Radar IA</span>
+            <div id="ms-ai-radar" class="ms-ai-radar" dir="ltr"></div>
+          </aside>
+        </div>
+
+        <div id="ms-numpad" class="ms-numpad" dir="ltr"></div>
+
+        <div class="ms-tools-row">
+          <button type="button" id="ms-btn-notes" class="ms-tool-btn">✏️ Notes</button>
+          <button type="button" id="ms-btn-erase" class="ms-tool-btn">⌫ Effacer</button>
+          <button type="button" id="ms-btn-hint" class="ms-tool-btn">💡 Indice (-150)</button>
+          <button type="button" id="ms-btn-new" class="ms-tool-btn primary">🔄 Nouvelle grille</button>
+        </div>
+      </div>
+    </section>
   </div>
 
   <script src="/socket.io/socket.io.js"></script>
-  <script src="words.js?v=15"></script>
-  <script src="app.js?v=15"></script>
+  <script src="words.js?v=16"></script>
+  <script src="runner.js?v=16"></script>
+  <script src="math-sudoku.js?v=16"></script>
+  <script src="app.js?v=16"></script>
 </body>
 </html>

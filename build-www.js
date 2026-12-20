@@ -11,6 +11,8 @@ const filesToCopy = [
   "index.html",
   "style.css",
   "words.js",
+  "runner.js",
+  "math-sudoku.js",
   "app.js",
   "manifest.json",
   "icon.svg",

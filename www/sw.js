@@ -1,9 +1,11 @@
-const CACHE_NAME = "kalimaplay-mobile-v15";
+const CACHE_NAME = "kalimaplay-mobile-v16";
 const ASSETS = [
   "/",
   "/index.html",
   "/style.css",
   "/words.js",
+  "/runner.js",
+  "/math-sudoku.js",
   "/app.js",
   "/manifest.json",
   "/icon.svg"

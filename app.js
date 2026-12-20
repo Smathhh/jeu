@@ -222,7 +222,17 @@ const HOME_I18N = {
     playImposterBtn: "Lancer la partie",
     changeGameBtn: "Changer de jeu",
     tipTitle: "💡 Astuce de soirée :",
-    tipText: "Si tu es l'Imposteur, hoche la tête avec assurance et donne un indice vague !"
+    tipText: "Si tu es l'Imposteur, hoche la tête avec assurance et donne un indice vague !",
+    runnerBadge: "Action × IA 🔥",
+    runnerDiffTag: "Extrême",
+    game3Title: "Medina Rush",
+    game3Desc: "Esquive les trams, ramasse les pièces et bats l'IA !",
+    playRunnerBtn: "Lancer la course",
+    sudokuBadge: "Maths × IA 🧠",
+    sudokuDiffTag: "Cauchemar 9×9",
+    game4Title: "Math Sudoku Pro",
+    game4Desc: "Cages (+ − × ÷) ultra difficiles & duel contre l'IA !",
+    playSudokuBtn: "Défier l'IA"
   },
   ar: {
     dir: "rtl",
@@ -276,7 +286,17 @@ const HOME_I18N = {
     playImposterBtn: "ابدأ اللعب",
     changeGameBtn: "بدّل اللعبة",
     tipTitle: "💡 نصيحة السهرة :",
-    tipText: "إلى كنتي المحتال، متزربش فالجواب وتبع نفس الموجة ديالهم!"
+    tipText: "إلى كنتي المحتال، متزربش فالجواب وتبع نفس الموجة ديالهم!",
+    runnerBadge: "أكشن × IA 🔥",
+    runnerDiffTag: "صعب جداً",
+    game3Title: "Medina Rush · سباق المدينة",
+    game3Desc: "اهرب من الترام، اجمع القطع واهزم IA!",
+    playRunnerBtn: "ابدأ السباق",
+    sudokuBadge: "رياضيات × IA 🧠",
+    sudokuDiffTag: "كابوس 9×9",
+    game4Title: "Math Sudoku Pro · سودوكو الرياضيات",
+    game4Desc: "مربعات (+ − × ÷) بمستوى كابوس ومبارزة IA!",
+    playSudokuBtn: "تحدّى الذكاء الاصطناعي"
   },
   en: {
     dir: "ltr",
@@ -330,7 +350,17 @@ const HOME_I18N = {
     playImposterBtn: "Start Playing",
     changeGameBtn: "Change game",
     tipTitle: "💡 Game night tip:",
-    tipText: "If you're the Impostor, nod confidently and give a clever, vague clue!"
+    tipText: "If you're the Impostor, nod confidently and give a clever, vague clue!",
+    runnerBadge: "Action × AI 🔥",
+    runnerDiffTag: "Extreme",
+    game3Title: "Medina Rush",
+    game3Desc: "Dodge trams, grab coins and outrun the AI!",
+    playRunnerBtn: "Start Running",
+    sudokuBadge: "Math × AI 🧠",
+    sudokuDiffTag: "Nightmare 9×9",
+    game4Title: "Math Sudoku Pro",
+    game4Desc: "Brutal (+ − × ÷) cages & live duels VS AI!",
+    playSudokuBtn: "Challenge AI"
   }
 };
 
@@ -653,6 +683,12 @@ async function restoreSessionOnReload(urlRoomCode) {
 }
 
 function showScreen(screenId, persist = true) {
+  if (screenId !== "screen-runner" && window.MedinaRush) {
+    window.MedinaRush.stop();
+  }
+  if (screenId !== "screen-math-sudoku" && window.MathSudoku) {
+    window.MathSudoku.stop();
+  }
   document.querySelectorAll(".screen").forEach((s) => s.classList.remove("active"));
   document.getElementById(screenId).classList.add("active");
 
@@ -791,8 +827,12 @@ function updateGameTypeUI() {
 function bindHeaderAndMenuEvents() {
   const goMainMenu = () => {
     stopOfflineTimer();
+    if (window.MedinaRush) window.MedinaRush.stop();
+    if (window.MathSudoku) window.MathSudoku.stop();
     showScreen("screen-games-hub");
   };
+
+  window.isKalimaSoundEnabled = () => appState.soundEnabled;
 
   document.getElementById("btn-brand-home").addEventListener("click", goMainMenu);
   document.getElementById("btn-back-main-menu").addEventListener("click", goMainMenu);
@@ -811,6 +851,24 @@ function bindHeaderAndMenuEvents() {
     updateGameTypeUI();
     showScreen("screen-main-menu");
   });
+
+  // Choix du Jeu 3 : Medina Rush (Runner 3 voies VS IA)
+  const cardRunner = document.getElementById("card-select-game-runner");
+  if (cardRunner) {
+    cardRunner.addEventListener("click", () => {
+      showScreen("screen-runner", false);
+      if (window.MedinaRush) window.MedinaRush.open();
+    });
+  }
+
+  // Choix du Jeu 4 : Math Sudoku Pro (Cages + Course & Duel IA)
+  const cardSudoku = document.getElementById("card-select-game-sudoku");
+  if (cardSudoku) {
+    cardSudoku.addEventListener("click", () => {
+      showScreen("screen-math-sudoku", false);
+      if (window.MathSudoku) window.MathSudoku.open();
+    });
+  }
 
   // Bouton profil depuis le Hub des 2 jeux
   const btnOpenProfileHub = document.getElementById("btn-open-profile-sheet-hub");

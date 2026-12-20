@@ -2084,9 +2084,9 @@ body.dark-theme .icon-btn {
 @media (min-width: 960px) {
   .playing-cards-showcase {
     display: grid;
-    grid-template-columns: 1.18fr 0.92fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: stretch;
-    gap: 32px;
+    gap: 26px;
     padding: 12px 4px;
   }
 }
@@ -2651,3 +2651,627 @@ body.dark-theme .cat-tile-btn[aria-pressed="true"] {
 .lang-en .word-text {
   color: var(--mint) !important;
 }
+
+/* ==========================================================================
+   CARTES & ÉCRANS DES 2 NOUVEAUX JEUX : MEDINA RUSH & MATH SUDOKU PRO
+   ========================================================================== */
+.card-runner-rush {
+  transform: rotate(-0.9deg);
+  background: #FFFFFF;
+}
+.card-math-sudoku {
+  transform: rotate(0.9deg);
+  background: var(--paper-warm);
+}
+body.dark-theme .card-runner-rush {
+  background: #2C231E;
+}
+body.dark-theme .card-math-sudoku {
+  background: #362B25;
+}
+
+/* Boutons tactiles à fort contraste WCAG AA (>= 4.5:1) */
+.btn-terracotta-aa {
+  background: #B9351C;
+  color: #FFFFFF;
+}
+.btn-saffron-aa {
+  background: #F4A226;
+  color: #0F4C5C;
+}
+
+/* Panneau partagé des jeux solo / VS IA */
+.arcade-panel {
+  max-width: 680px;
+  margin: 0 auto;
+  background: var(--paper-card);
+  border: 3.5px solid #0F4C5C;
+  border-radius: 26px;
+  padding: 18px 14px 22px;
+  box-shadow: 7px 7px 0 #0F4C5C;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+body.dark-theme .arcade-panel {
+  background: #2B221D;
+  border-color: #F4A226;
+  box-shadow: 6px 6px 0 #0F4C5C;
+}
+
+.arcade-header {
+  text-align: center;
+}
+.arcade-header h2 {
+  font-family: "Baloo Bhaijaan 2", "Changa", sans-serif;
+  font-size: 1.65rem;
+  color: var(--ink-teal);
+  line-height: 1.15;
+}
+body.dark-theme .arcade-header h2 {
+  color: #FFF4E0;
+}
+.arcade-sub {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+  margin-top: 2px;
+}
+body.dark-theme .arcade-sub {
+  color: #E8D5BC;
+}
+
+.arcade-pills-row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+}
+.arcade-seg {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+.arcade-pill {
+  padding: 7px 13px;
+  border-radius: 999px;
+  border: 2.5px solid #0F4C5C;
+  background: var(--paper-warm);
+  color: #0F4C5C;
+  font-weight: 800;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: transform 0.12s ease, background 0.15s ease;
+}
+.arcade-pill:active {
+  transform: translateY(2px);
+}
+.arcade-pill.active {
+  background: #0F4C5C;
+  color: #FFF4E0;
+}
+.arcade-pill.diff-pill.active {
+  background: #B9351C;
+  color: #FFFFFF;
+  border-color: #0F4C5C;
+}
+body.dark-theme .arcade-pill {
+  background: #3A2E27;
+  color: #FFF4E0;
+  border-color: #F4A226;
+}
+body.dark-theme .arcade-pill.active {
+  background: #F4A226;
+  color: #0F4C5C;
+}
+body.dark-theme .arcade-pill.diff-pill.active {
+  background: #B9351C;
+  color: #FFFFFF;
+}
+
+.arcade-hint {
+  text-align: center;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+/* ==================== MEDINA RUSH STYLES ==================== */
+.runner-hud {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+.runner-stat {
+  background: var(--paper-warm);
+  border: 2px solid #0F4C5C;
+  border-radius: 14px;
+  padding: 6px 4px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+body.dark-theme .runner-stat {
+  background: #3A2E27;
+  border-color: #F4A226;
+}
+.runner-stat span {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+.runner-stat strong {
+  font-size: 1.05rem;
+  font-weight: 900;
+  color: #0F4C5C;
+}
+body.dark-theme .runner-stat span {
+  color: #E8D5BC;
+}
+body.dark-theme .runner-stat strong {
+  color: #FFF4E0;
+}
+
+.runner-ai-bar-wrap {
+  background: var(--paper-warm);
+  border: 2px solid #0F4C5C;
+  border-radius: 14px;
+  padding: 7px 10px;
+}
+.runner-ai-bar-top {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: #0F4C5C;
+  margin-bottom: 5px;
+}
+body.dark-theme .runner-ai-bar-wrap {
+  background: #3A2E27;
+}
+body.dark-theme .runner-ai-bar-top {
+  color: #FFF4E0;
+}
+.runner-track-bar {
+  position: relative;
+  height: 12px;
+  border-radius: 999px;
+  background: rgba(15, 76, 92, 0.16);
+  overflow: hidden;
+}
+.runner-prog-fill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.12s linear;
+}
+.runner-prog-fill.player {
+  background: #1B7268;
+  z-index: 2;
+  height: 55%;
+}
+.runner-prog-fill.ai {
+  background: #B9351C;
+  top: 45%;
+  height: 55%;
+}
+
+.runner-active-powers {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  min-height: 4px;
+}
+.runner-power-pill {
+  background: #0F4C5C;
+  color: #FFF4E0;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+.runner-canvas-wrap {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+}
+#runner-canvas {
+  display: block;
+  border-radius: 20px;
+  border: 3.5px solid #0F4C5C;
+  box-shadow: 0 6px 0 #0F4C5C;
+  touch-action: none;
+  user-select: none;
+  max-width: 100%;
+}
+
+.runner-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(15, 76, 92, 0.62);
+  border-radius: 20px;
+  padding: 16px;
+}
+.runner-overlay.hidden {
+  display: none;
+}
+.runner-overlay-card {
+  background: #FFF4E0;
+  border: 3px solid #0F4C5C;
+  border-radius: 22px;
+  box-shadow: 5px 5px 0 #0F4C5C;
+  padding: 20px 18px;
+  text-align: center;
+  max-width: 300px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.runner-overlay-card h3 {
+  font-size: 1.35rem;
+  color: #0F4C5C;
+  font-weight: 900;
+}
+.runner-overlay-card p {
+  font-size: 0.92rem;
+  color: #173742;
+  font-weight: 700;
+}
+
+.runner-controls {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  max-width: 440px;
+  width: 100%;
+  margin: 0 auto;
+}
+.runner-ctrl-btn {
+  height: 54px;
+  border-radius: 16px;
+  border: 3px solid #0F4C5C;
+  background: #0F4C5C;
+  color: #FFF4E0;
+  font-size: 1.45rem;
+  font-weight: 900;
+  box-shadow: 0 4px 0 #173742;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.runner-ctrl-btn.ctrl-accent {
+  background: #B9351C;
+  color: #FFFFFF;
+}
+.runner-ctrl-btn:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #173742;
+}
+
+/* ==================== MATH SUDOKU PRO STYLES ==================== */
+.ms-scoreboard {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr 1fr;
+  gap: 8px;
+}
+.ms-score-box {
+  background: var(--paper-warm);
+  border: 2.5px solid #0F4C5C;
+  border-radius: 16px;
+  padding: 8px 6px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #0F4C5C;
+}
+.ms-score-box.you {
+  background: #D8F3DC;
+  color: #0F4C5C;
+}
+.ms-score-box.ai {
+  background: #FFE3D3;
+  color: #7A1F0E;
+}
+.ms-score-box span {
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+.ms-score-box strong {
+  font-size: 1.25rem;
+  font-weight: 900;
+  line-height: 1.1;
+}
+.ms-score-box small {
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+body.dark-theme .ms-score-box.center-meta {
+  background: #3A2E27;
+  color: #FFF4E0;
+}
+
+.ms-live-status {
+  text-align: center;
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: #0F4C5C;
+  background: #FFF1C1;
+  border: 2px solid #0F4C5C;
+  border-radius: 12px;
+  padding: 6px 10px;
+  min-height: 32px;
+}
+.ms-live-status.ai-turn {
+  background: #FFE3D3;
+  color: #7A1F0E;
+}
+.ms-live-status:empty {
+  display: none;
+}
+
+.ms-cage-banner {
+  text-align: center;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: #FFF4E0;
+  background: #0F4C5C;
+  border-radius: 12px;
+  padding: 7px 10px;
+}
+
+.ms-result-banner {
+  background: #FFF4E0;
+  border: 3px solid #B9351C;
+  border-radius: 18px;
+  padding: 14px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+}
+.ms-result-banner.hidden {
+  display: none;
+}
+.ms-result-banner h3 {
+  font-size: 1.25rem;
+  color: #B9351C;
+  font-weight: 900;
+}
+.ms-result-banner p {
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: #0F4C5C;
+}
+
+.ms-board-layout {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+@media (min-width: 600px) {
+  .ms-board-layout {
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: center;
+  }
+}
+
+.ms-grid {
+  display: grid;
+  width: 100%;
+  max-width: 450px;
+  aspect-ratio: 1 / 1;
+  border: 3.5px solid #0F4C5C;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #FFFFFF;
+  box-shadow: 5px 5px 0 #0F4C5C;
+}
+
+.ms-cell {
+  position: relative;
+  border: 1px solid rgba(15, 76, 92, 0.22);
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "Changa", "Cairo", sans-serif;
+  color: #0F4C5C;
+  transition: filter 0.1s ease;
+  min-width: 0;
+  min-height: 0;
+}
+/* 5 teintes pastel chaudes pour distinguer clairement chaque cage mathématique */
+.ms-cage-tint-0 { background: #FFF8EC; }
+.ms-cage-tint-1 { background: #E9F7EE; }
+.ms-cage-tint-2 { background: #FFF0E5; }
+.ms-cage-tint-3 { background: #EBF4FF; }
+.ms-cage-tint-4 { background: #FDF3D0; }
+
+.ms-cg-t { border-top: 2px dashed rgba(15, 76, 92, 0.65); }
+.ms-cg-l { border-left: 2px dashed rgba(15, 76, 92, 0.65); }
+.ms-box-t { border-top: 3px solid #0F4C5C !important; }
+.ms-box-l { border-left: 3px solid #0F4C5C !important; }
+
+.ms-peer {
+  box-shadow: inset 0 0 0 999px rgba(15, 76, 92, 0.08);
+}
+.ms-same-cage {
+  box-shadow: inset 0 0 0 999px rgba(244, 162, 38, 0.24);
+}
+.ms-selected {
+  box-shadow: inset 0 0 0 3px #B9351C, inset 0 0 0 999px rgba(244, 162, 38, 0.38) !important;
+  z-index: 2;
+}
+
+.ms-cage-label {
+  position: absolute;
+  top: 2px;
+  left: 3px;
+  font-size: 0.6rem;
+  line-height: 1;
+  font-weight: 900;
+  color: #0F4C5C;
+  pointer-events: none;
+}
+.ms-size-6 .ms-cage-label {
+  font-size: 0.72rem;
+}
+
+.ms-val {
+  font-size: clamp(1rem, 4.2vw, 1.45rem);
+  font-weight: 800;
+  line-height: 1;
+  padding-top: 6px;
+}
+.ms-size-6 .ms-val {
+  font-size: clamp(1.3rem, 5.5vw, 1.9rem);
+}
+.ms-given .ms-val {
+  color: #0F4C5C;
+  font-weight: 900;
+}
+.ms-player-val .ms-val {
+  color: #1B7268;
+}
+.ms-ai-val .ms-val {
+  color: #B9351C;
+}
+.ms-hint-val .ms-val {
+  color: #7A1F0E;
+}
+
+.ms-notes {
+  font-size: 0.56rem;
+  font-weight: 700;
+  color: #173742;
+  padding: 10px 2px 1px;
+  text-align: center;
+  line-height: 1.05;
+  word-break: break-word;
+}
+
+@keyframes msShake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-4px); }
+  75% { transform: translateX(4px); }
+}
+.ms-shake {
+  animation: msShake 0.25s ease;
+  background: #FFD6CC !important;
+}
+
+/* Radar IA en mode Course */
+.ms-ai-radar-wrap {
+  background: var(--paper-warm);
+  border: 2.5px solid #0F4C5C;
+  border-radius: 14px;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-width: 112px;
+}
+.ms-ai-radar-wrap.hidden {
+  display: none;
+}
+.ms-radar-title {
+  font-size: 0.78rem;
+  font-weight: 900;
+  color: #B9351C;
+}
+.ms-ai-radar {
+  display: grid;
+  gap: 2px;
+  width: 96px;
+  height: 96px;
+}
+.ms-ai-radar span {
+  border-radius: 2px;
+  display: block;
+}
+.ms-rad-empty { background: rgba(15, 76, 92, 0.14); }
+.ms-rad-given { background: #0F4C5C; }
+.ms-rad-ai { background: #B9351C; }
+
+/* Pavé numérique & outils */
+.ms-numpad {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(36px, 1fr));
+  gap: 6px;
+  max-width: 480px;
+  width: 100%;
+  margin: 0 auto;
+}
+.ms-num-btn {
+  height: 46px;
+  border-radius: 12px;
+  border: 2.5px solid #0F4C5C;
+  background: #FFF4E0;
+  color: #0F4C5C;
+  font-family: "Changa", sans-serif;
+  font-size: 1.25rem;
+  font-weight: 800;
+  box-shadow: 0 3px 0 #0F4C5C;
+  cursor: pointer;
+}
+.ms-num-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #0F4C5C;
+}
+
+.ms-tools-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 7px;
+}
+.ms-tool-btn {
+  padding: 8px 12px;
+  border-radius: 12px;
+  border: 2.5px solid #0F4C5C;
+  background: var(--paper-warm);
+  color: #0F4C5C;
+  font-size: 0.82rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+.ms-tool-btn.active {
+  background: #F4A226;
+  color: #0F4C5C;
+}
+.ms-tool-btn.primary {
+  background: #1B7268;
+  color: #FFFFFF;
+}
+body.dark-theme .ms-tool-btn {
+  background: #3A2E27;
+  color: #FFF4E0;
+  border-color: #F4A226;
+}
+body.dark-theme .ms-tool-btn.active {
+  background: #F4A226;
+  color: #0F4C5C;
+}
+body.dark-theme .ms-tool-btn.primary {
+  background: #1B7268;
+  color: #FFFFFF;
+}
+

@@ -2,25 +2,6 @@
   "detector": {
     "ignoreRules": [],
     "ignoreFiles": [],
-    "ignoreValues": [
-      {
-        "rule": "cream-palette",
-        "value": "*",
-        "files": [
-          "privacy.html"
-        ],
-        "createdAt": "2026-12-20T11:49:04.050Z",
-        "reason": "user confirmed: prompt #22 explicitly requested warm cream/sand background #FFF4E0 for KalimaPlay theme"
-      },
-      {
-        "rule": "cream-palette",
-        "value": "*",
-        "files": [
-          "support.html"
-        ],
-        "createdAt": "2026-12-20T11:49:04.201Z",
-        "reason": "user confirmed: prompt #22 explicitly requested warm cream/sand background #FFF4E0 for KalimaPlay theme"
-      }
-    ]
+    "ignoreValues": []
   }
 }

@@ -3,7 +3,7 @@ using UnityEngine;
 namespace KinetixDash.Gameplay
 {
     /// <summary>
-    /// Configuration data-driven du PlayerController (Phase 1).
+    /// Configuration data-driven du PlayerController (Phase 1 — Mobile uniquement).
     /// Modifiable dans l'Inspector sans recompiler le code.
     /// </summary>
     [CreateAssetMenu(fileName = "PlayerConfig", menuName = "Kinetix Dash/Configs/Player Config")]
@@ -72,14 +72,18 @@ namespace KinetixDash.Gameplay
         [Min(0.05f)]
         public float stumbleCooldownSeconds = 0.28f;
 
-        [Header("Entrées (Swipe & Buffer)")]
-        [Tooltip("Durée de mémorisation d'un input anticipé (secondes).")]
+        [Header("Entrées tactiles (Swipes & Buffer)")]
+        [Tooltip("Durée de mémorisation d'un swipe anticipé (secondes).")]
         [Range(0.05f, 0.3f)]
         public float inputBufferSeconds = 0.14f;
 
-        [Tooltip("Distance minimale d'un swipe en pixels pour être reconnu.")]
-        [Min(12f)]
-        public float swipeMinPixels = 48f;
+        [Tooltip("Ratio minimal de la largeur d'écran pour déclencher un swipe (ex. 0.06 ≈ 65 px sur 1080p).")]
+        [Range(0.02f, 0.2f)]
+        public float swipeMinScreenWidthRatio = 0.06f;
+
+        [Tooltip("Seuil plancher en pixels si la largeur d'écran est indisponible ou très faible.")]
+        [Min(16f)]
+        public float swipeMinPixelsFallback = 48f;
 
         /// <summary>
         /// Gravité négative calculée cinématiquement à partir de jumpHeight et timeToApex.
@@ -90,5 +94,14 @@ namespace KinetixDash.Gameplay
         /// Vitesse initiale de saut calculée à partir de jumpHeight et timeToApex.
         /// </summary>
         public float JumpVelocity => (2f * jumpHeight) / timeToApex;
+
+        /// <summary>
+        /// Distance minimale de swipe recalculée selon la résolution réelle du téléphone.
+        /// </summary>
+        public float ResolveSwipeMinPixels()
+        {
+            float scaled = Screen.width * swipeMinScreenWidthRatio;
+            return Mathf.Max(swipeMinPixelsFallback, scaled);
+        }
     }
 }

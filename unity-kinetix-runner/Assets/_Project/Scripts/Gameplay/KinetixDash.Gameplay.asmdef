@@ -2,7 +2,9 @@
     "name": "KinetixDash.Gameplay",
     "rootNamespace": "KinetixDash.Gameplay",
     "references": [
-        "KinetixDash.Core"
+        "KinetixDash.Core",
+        "Unity.InputSystem",
+        "UnityEngine.UI"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],
@@ -11,6 +13,17 @@
     "precompiledReferences": [],
     "autoReferenced": true,
     "defineConstraints": [],
-    "versionDefines": [],
+    "versionDefines": [
+        {
+            "name": "com.unity.addressables",
+            "expression": "1.0.0",
+            "define": "KINETIX_ADDRESSABLES"
+        },
+        {
+            "name": "com.unity.render-pipelines.universal",
+            "expression": "12.0.0",
+            "define": "KINETIX_URP"
+        }
+    ],
     "noEngineReferences": false
 }

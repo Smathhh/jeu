@@ -1,50 +1,64 @@
 using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem.EnhancedTouch;
+using Touch = UnityEngine.InputSystem.EnhancedTouch.Touch;
+using TouchPhase = UnityEngine.InputSystem.TouchPhase;
 
 namespace KinetixDash.Gameplay
 {
     /// <summary>
-    /// Lecteur d'entrées unifié : swipes tactiles mobile, glisser-souris en éditeur,
-    /// et raccourcis clavier (A/D/←/→, W/↑/Space, S/↓, P/Esc, R).
-    /// Maintient des tampons temporels (input buffering) sans aucune allocation dans Update().
+    /// Lecteur d'entrées 100 % tactile mobile basé sur Unity Input System (EnhancedTouch).
+    /// Aucun clavier en production. Dans l'Éditeur uniquement, TouchSimulation permet de
+    /// tester les swipes à la souris dans Game View ou Device Simulator.
+    /// Zéro allocation mémoire dans Update().
     /// </summary>
     public sealed class PlayerInputReader : MonoBehaviour
     {
         [SerializeField] private PlayerConfigSO _config;
 
-        private bool _pointerDown;
+        private bool _hasActiveTouch;
         private bool _swipeConsumed;
-        private Vector2 _pointerStart;
         private int _activeTouchId = -1;
+        private Vector2 _touchStartPosition;
 
         private float _leftBuffer;
         private float _rightBuffer;
         private float _upBuffer;
         private float _downBuffer;
 
-        private bool _pauseToggleRequested;
-        private bool _restartRequested;
-        private bool _confirmRequested;
-
         private float BufferDuration => _config != null ? _config.inputBufferSeconds : 0.14f;
-        private float SwipeMinPixels => _config != null ? _config.swipeMinPixels : 48f;
+
+        private float SwipeMinPixels => _config != null
+            ? _config.ResolveSwipeMinPixels()
+            : Mathf.Max(48f, Screen.width * 0.06f);
 
         public void Initialize(PlayerConfigSO config)
         {
             _config = config;
         }
 
+        private void OnEnable()
+        {
+            EnhancedTouchSupport.Enable();
+#if UNITY_EDITOR
+            TouchSimulation.Enable();
+#endif
+        }
+
+        private void OnDisable()
+        {
+#if UNITY_EDITOR
+            TouchSimulation.Disable();
+#endif
+            EnhancedTouchSupport.Disable();
+            ResetTouchTracking();
+            ClearBuffers();
+        }
+
         private void Update()
         {
-            float dt = Time.unscaledDeltaTime;
-            DecayBuffers(dt);
-            ReadKeyboard();
-            ReadTouch();
-#if UNITY_EDITOR || UNITY_STANDALONE
-            if (Input.touchCount == 0)
-            {
-                ReadMouseDrag();
-            }
-#endif
+            DecayBuffers(Time.unscaledDeltaTime);
+            ReadActiveTouches();
         }
 
         public bool ConsumeLeft()
@@ -75,36 +89,19 @@ namespace KinetixDash.Gameplay
             return true;
         }
 
-        public bool ConsumePauseToggle()
-        {
-            if (!_pauseToggleRequested) return false;
-            _pauseToggleRequested = false;
-            return true;
-        }
-
-        public bool ConsumeRestart()
-        {
-            if (!_restartRequested) return false;
-            _restartRequested = false;
-            return true;
-        }
-
-        public bool ConsumeConfirm()
-        {
-            if (!_confirmRequested) return false;
-            _confirmRequested = false;
-            return true;
-        }
-
         public void ClearBuffers()
         {
             _leftBuffer = 0f;
             _rightBuffer = 0f;
             _upBuffer = 0f;
             _downBuffer = 0f;
-            _pauseToggleRequested = false;
-            _restartRequested = false;
-            _confirmRequested = false;
+        }
+
+        private void ResetTouchTracking()
+        {
+            _hasActiveTouch = false;
+            _swipeConsumed = false;
+            _activeTouchId = -1;
         }
 
         private void DecayBuffers(float dt)
@@ -115,107 +112,68 @@ namespace KinetixDash.Gameplay
             if (_downBuffer > 0f) _downBuffer -= dt;
         }
 
-        private void ReadKeyboard()
+        private void ReadActiveTouches()
         {
-            if (Input.GetKeyDown(KeyCode.A) || Input.GetKeyDown(KeyCode.LeftArrow))
-            {
-                _leftBuffer = BufferDuration;
-            }
-
-            if (Input.GetKeyDown(KeyCode.D) || Input.GetKeyDown(KeyCode.RightArrow))
-            {
-                _rightBuffer = BufferDuration;
-            }
-
-            if (Input.GetKeyDown(KeyCode.W) || Input.GetKeyDown(KeyCode.UpArrow) || Input.GetKeyDown(KeyCode.Space))
-            {
-                _upBuffer = BufferDuration;
-                _confirmRequested = true;
-            }
-
-            if (Input.GetKeyDown(KeyCode.S) || Input.GetKeyDown(KeyCode.DownArrow))
-            {
-                _downBuffer = BufferDuration;
-            }
-
-            if (Input.GetKeyDown(KeyCode.P) || Input.GetKeyDown(KeyCode.Escape))
-            {
-                _pauseToggleRequested = true;
-            }
-
-            if (Input.GetKeyDown(KeyCode.R))
-            {
-                _restartRequested = true;
-            }
-
-            if (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter))
-            {
-                _confirmRequested = true;
-            }
-        }
-
-        private void ReadTouch()
-        {
-            int count = Input.touchCount;
+            var activeTouches = Touch.activeTouches;
+            int count = activeTouches.Count;
             if (count == 0)
             {
-                _activeTouchId = -1;
+                if (_hasActiveTouch)
+                {
+                    ResetTouchTracking();
+                }
+
                 return;
             }
 
+            bool foundTracked = false;
+
             for (int i = 0; i < count; i++)
             {
-                Touch touch = Input.GetTouch(i);
+                Touch touch = activeTouches[i];
 
-                if (touch.phase == TouchPhase.Began && _activeTouchId == -1)
+                if (!_hasActiveTouch && touch.phase == TouchPhase.Began)
                 {
-                    _activeTouchId = touch.fingerId;
-                    _pointerStart = touch.position;
-                    _pointerDown = true;
-                    _swipeConsumed = false;
-                }
-                else if (touch.fingerId == _activeTouchId)
-                {
-                    if ((touch.phase == TouchPhase.Moved || touch.phase == TouchPhase.Stationary) && !_swipeConsumed)
+                    // Ignore les touches débutant sur un bouton UI (Pause, Jouer, Rejouer, etc.).
+                    if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject(touch.touchId))
                     {
-                        TryEvaluateSwipe(touch.position - _pointerStart);
+                        continue;
+                    }
+
+                    _hasActiveTouch = true;
+                    _swipeConsumed = false;
+                    _activeTouchId = touch.touchId;
+                    _touchStartPosition = touch.screenPosition;
+                    foundTracked = true;
+                    continue;
+                }
+
+                if (_hasActiveTouch && touch.touchId == _activeTouchId)
+                {
+                    foundTracked = true;
+
+                    if (!_swipeConsumed &&
+                        (touch.phase == TouchPhase.Moved || touch.phase == TouchPhase.Stationary))
+                    {
+                        TryEvaluateSwipe(touch.screenPosition - _touchStartPosition);
                     }
                     else if (touch.phase == TouchPhase.Ended || touch.phase == TouchPhase.Canceled)
                     {
                         if (!_swipeConsumed)
                         {
-                            TryEvaluateSwipe(touch.position - _pointerStart);
+                            TryEvaluateSwipe(touch.screenPosition - _touchStartPosition);
                         }
 
-                        _activeTouchId = -1;
-                        _pointerDown = false;
-                        _swipeConsumed = false;
+                        ResetTouchTracking();
                     }
                 }
             }
-        }
 
-#if UNITY_EDITOR || UNITY_STANDALONE
-        private void ReadMouseDrag()
-        {
-            if (Input.GetMouseButtonDown(0))
+            if (_hasActiveTouch && !foundTracked)
             {
-                _pointerStart = Input.mousePosition;
-                _pointerDown = true;
-                _swipeConsumed = false;
-            }
-            else if (Input.GetMouseButton(0) && _pointerDown && !_swipeConsumed)
-            {
-                Vector2 delta = (Vector2)Input.mousePosition - _pointerStart;
-                TryEvaluateSwipe(delta);
-            }
-            else if (Input.GetMouseButtonUp(0))
-            {
-                _pointerDown = false;
-                _swipeConsumed = false;
+                ResetTouchTracking();
             }
         }
-#endif
 
         private void TryEvaluateSwipe(Vector2 delta)
         {

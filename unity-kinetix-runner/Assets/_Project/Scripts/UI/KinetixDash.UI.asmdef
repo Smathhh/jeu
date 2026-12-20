@@ -1,0 +1,17 @@
+{
+    "name": "KinetixDash.UI",
+    "rootNamespace": "KinetixDash.UI",
+    "references": [
+        "KinetixDash.Core",
+        "UnityEngine.UI"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

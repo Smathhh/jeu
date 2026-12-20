@@ -1,19 +1,21 @@
-# Kinetix Dash — Phase 1 : Prototype (Setup & Tests)
+# Kinetix Dash — Phase 1 : Prototype 100 % Mobile (Android puis iOS)
 
 > Projet **100 % original** Unity (2022 LTS / Unity 6, URP, C#).  
-> Format cible : Mobile portrait `1080×1920`, 60 FPS milieu de gamme.
+> **Cible exclusive : mobile portrait `1080×1920`** (Android puis iOS). **Aucun clavier / PC en production.**  
+> Voir aussi : [MOBILE_ANDROID_SETUP.md](MOBILE_ANDROID_SETUP.md) pour les Player Settings Android, ASTC, Addressables et la checklist appareil réel.
 
-## 1. Démarrage rapide dans Unity
+## 1. Prérequis Unity (Packages)
 
-1. Créez (ou ouvrez) un projet Unity **3D (URP)** en 2022 LTS ou Unity 6.
-2. Copiez le dossier `Assets/_Project` de `unity-kinetix-runner/` dans le dossier `Assets/` de votre projet Unity.
-3. Attendez la compilation des 3 assembly definitions :
-   - `KinetixDash.Core`
-   - `KinetixDash.Gameplay`
-   - `KinetixDash.Editor` (Editor uniquement)
-4. Ouvrez le menu Unity :  
-   **`Tools > Kinetix Dash > Phase 1: Build Prototype Scene`**
-5. Ouvrez la vue **Game**, réglez le format sur **`1080×1920 Portrait`**, puis cliquez sur **Play**.
+1. Créez (ou ouvrez) un projet Unity **3D (URP)** en **2022 LTS** ou **Unity 6**.
+2. Installez via **Window > Package Manager** :
+   - **Input System** (`com.unity.inputsystem`) — obligatoire. Dans `Project Settings > Player > Other Settings > Active Input Handling`, choisissez **`Input System Package (New)`**.
+   - **Device Simulator Devices** (optionnel, recommandé pour tester encoches et Safe Area dans l'Éditeur).
+   - **Addressables** (`com.unity.addressables`) — optionnel dès la Phase 1. Dès qu'il est installé, l'assemblage `KinetixDash.Addressables` s'active automatiquement grâce à la contrainte `KINETIX_ADDRESSABLES` (`versionDefines`).
+3. Copiez `unity-kinetix-runner/Assets/_Project/` dans `Assets/` de votre projet Unity.
+4. Exécutez dans l'ordre :
+   - **`Tools > Kinetix Dash > Mobile: Apply Android & iOS Player Settings`**
+   - **`Tools > Kinetix Dash > Phase 1: Build Prototype Scene`**
+5. Passez la vue **Game** (ou **Simulator**) en **`1080×1920 Portrait`**, puis cliquez sur **Play**.
 
 ---
 
@@ -22,9 +24,10 @@
 ```text
 Phase1_Prototype
 ├── --- SYSTEMS ---
+│   ├── EventSystem                   (EventSystem, InputSystemUIInputModule)
 │   └── GameBootstrap                 (GameBootstrap)
 ├── --- ENVIRONMENT ---
-│   ├── WarmDirectionalLight          (Light - Directional, Soft Shadows)
+│   ├── WarmDirectionalLight          (Directional, Soft Shadows)
 │   ├── Track_3Lanes                  (Ground + LaneDivider_0/1 + TrackCurb_0/1)
 │   └── TestObstacles
 │       ├── LowBarrier_01_Jump        (ObstacleCollider: LowBarrier, Z=24m)
@@ -40,66 +43,58 @@ Phase1_Prototype
 │   ├── SpawnPoint                    (0, 0.05, 0)
 │   └── Player                        (CharacterController, PlayerInputReader, PlayerController)
 │       └── VisualRoot                (Torso, Head, Backpack — sans colliders)
+├── --- UI ---
+│   └── MobileCanvas                  (Canvas, CanvasScaler 1080×1920, GraphicRaycaster, MobilePrototypeHud)
+│       └── SafeAreaRoot              (SafeAreaFitter)
+│           ├── QualityBadge          (Text: Q: LOW / MED / HIGH)
+│           ├── PlayingHudPanel       (PauseButton 116×116)
+│           ├── MenuPanel             (PlayButton)
+│           ├── PausedPanel           (ResumeButton, PauseRestartButton)
+│           └── GameOverPanel         (GameOverTitle, GameOverRestartButton)
 └── Main Camera                       (Camera, AudioListener, FollowCameraController)
 ```
 
 ---
 
-## 3. Références Inspector à vérifier
+## 3. Contrôles tactiles uniquement (`EnhancedTouch`)
 
-### `GameBootstrap`
-- `_playerConfig` → `Assets/_Project/Configs/PlayerConfig.asset`
-- `_cameraConfig` → `Assets/_Project/Configs/CameraConfig.asset`
-- `_playerController` → `Player`
-- `_inputReader` → `Player`
-- `_followCamera` → `Main Camera`
-- `_spawnPoint` → `SpawnPoint`
-- `_autoStartRun` → `true` (lance directement la course en Play Mode)
+- **Production (Android / iOS)** : swipes tactiles uniquement via `UnityEngine.InputSystem.EnhancedTouch`. Zéro code clavier, zéro `UnityEngine.Input`.
+- **Éditeur Unity uniquement** : `TouchSimulation.Enable()` est activé sous `#if UNITY_EDITOR` afin de simuler les swipes avec la souris dans **Game View** ou **Device Simulator**.
+- **Seuil adaptatif DPI** : `swipeMinScreenWidthRatio` (`0.06f`, ≈ `65 px` sur 1080p) avec plancher `swipeMinPixelsFallback` (`48 px`).
+- **Protection UI** : tout contact débutant sur un bouton UI (`IsPointerOverGameObject`) est ignoré par le swipe.
+- **Actions méta** : exclusivement via les boutons tactiles du `MobilePrototypeHud` (`Jouer`, `Pause`, `Reprendre`, `Rejouer`) qui publient sur l'`EventBus`.
 
-### `Player` (`PlayerController` & `PlayerInputReader`)
-- `_config` → `PlayerConfig.asset`
-- `_inputReader` → `Player`
-- `_visualRoot` → `Player/VisualRoot`
-
-### `Main Camera` (`FollowCameraController`)
-- `_config` → `CameraConfig.asset`
-- `_target` → `Player`
+| Geste tactile | Action |
+| --- | --- |
+| Swipe gauche | Voie gauche |
+| Swipe droite | Voie droite |
+| Swipe haut | Saut |
+| Swipe bas (sol) | Roulade |
+| Swipe bas (air) | Plongeon → roulade auto à l'atterrissage |
+| Bouton `II` | Pause (sauvegarde auto) |
+| Boutons `JOUER` / `REPRENDRE` / `REJOUER` | Transitions d'état |
 
 ---
 
-## 4. Contrôles de test
+## 4. Cycle de vie mobile & Qualité adaptative
 
-| Action | Clavier | Mobile / Souris |
-| --- | --- | --- |
-| Voie gauche | `A` ou `←` | Swipe gauche |
-| Voie droite | `D` ou `→` | Swipe droite |
-| Saut | `W`, `↑` ou `Espace` | Swipe haut |
-| Roulade (sol) / Plongeon (air) | `S` ou `↓` | Swipe bas |
-| Pause / Reprendre | `P` ou `Échap` | — |
-| Redémarrer la course | `R` (ou `Espace`/`Entrée` en Game Over) | — |
-
----
-
-## 5. Checklist de tests manuels — Phase 1
-
-- [ ] **Démarrage** : la scène se génère sans erreur Console ; le joueur court automatiquement sur la voie centrale.
-- [ ] **3 voies** : `A/D` ou `←/→` (et swipe gauche/droite) déplacent le joueur de façon fluide entre `-2.6m`, `0m`, `+2.6m` avec inclinaison (banking) du `VisualRoot`.
-- [ ] **Input buffering** : appuyer légèrement avant d'atterrir déclenche bien l'action suivante sans perte d'input.
-- [ ] **Saut** : passe proprement par-dessus `LowBarrier_01_Jump` (Z=24m).
-- [ ] **Roulade** : passe proprement sous `HighGate_01_Roll` (Z=42m) ; la capsule du `CharacterController` se réduit bien à `0.9m` puis revient à `1.9m`.
-- [ ] **Plongeon aérien** : appuyer sur `S/↓` en plein saut ramène rapidement au sol et enchaîne une roulade automatique à l'atterrissage.
-- [ ] **Surface praticable** : sauter sur `SurfableBlock_01_Center` (Z=94m) permet de courir sur le toit sans crash.
-- [ ] **Trébuchement latéral** : frotter le côté de `FullBlock_01_Left` pendant un changement de voie déclenche un `PlayerStumbledEvent` (log + secousse caméra) et rebondit vers la voie précédente.
-- [ ] **Double trébuchement** : deux trébuchements dans la fenêtre `stumbleWindowSeconds` (2.5s) provoquent un crash fatal (`GameOver`).
-- [ ] **Crash frontal & Game Over** : percuter `FullBlock_EndWall` ou une barrière non esquivée passe la `GameStateMachine` à `GameOver` avec secousse caméra.
-- [ ] **Pause & Restart** : `P/Échap` fige puis reprend ; `R` remet le joueur au `SpawnPoint` et relance immédiatement la course.
-- [ ] **Zéro allocation / Batching** : Profiler Unity sans pics GC dans `Update()` / `LateUpdate()` ; tous les matériaux sont partagés (`sharedMaterial`).
+- **Orientation & écran** : `GameBootstrap` verrouille `ScreenOrientation.Portrait` et `SleepTimeout.NeverSleep`.
+- **Pause auto & sauvegarde** : `OnApplicationPause(true)`, `OnApplicationFocus(false)` et `OnApplicationQuit()` mettent automatiquement la partie en pause si le joueur est en `Playing` et écrivent `kinetix_phase1_save.json` de façon atomique (`*.tmp` → replace).
+- **Qualité adaptative (`AdaptiveQualityService`)** :
+  - Détecte le tier initial (`Low` / `Medium` / `High`) selon RAM, CPU et VRAM.
+  - Applique `targetFrameRate = 60`, `renderScale` (`ScalableBufferManager`), `shadows`, `shadowDistance`, `antiAliasing`, `lodBias`, `globalTextureMipmapLimit` et `allowHDR = false`.
+  - En cas de FPS moyen `< 50` pendant `5 s` cumulées (ex. chauffe Android), rétrograde automatiquement d'un cran (`High → Medium → Low`).
+- **Chargement d'assets** : abstrait derrière `IAssetLoader` (`ResourcesFallbackAssetLoader` actif par défaut, `AddressablesAssetLoader` activé automatiquement dès l'installation de `com.unity.addressables`).
 
 ---
 
-## 6. Architecture & Contraintes respectées
+## 5. Checklist de tests manuels — Phase 1 (Éditeur + Device Simulator)
 
-- **Namespaces & asmdef** : `KinetixDash.Core`, `KinetixDash.Gameplay`, `KinetixDash.Editor`.
-- **Zéro singleton MonoBehaviour** : `ServiceLocator` statique léger + `EventBus` statique typé par canal générique (zéro boxing) + `GameBootstrap` unique.
-- **Data-driven** : `PlayerConfigSO` et `CameraConfigSO`.
-- **Performances** : zéro allocation dans `Tick()` / `Update()` / `LateUpdate()` / `OnControllerColliderHit()`.
+- [ ] **Input System actif** : aucune erreur console liée à `UnityEngine.Input` ou `StandaloneInputModule`.
+- [ ] **Swipes via TouchSimulation** : clic-glissé gauche/droite/haut/bas fonctionne en Game View et Device Simulator.
+- [ ] **Protection UI** : toucher le bouton `II` met en pause sans déclencher de saut ni de changement de voie.
+- [ ] **Safe Area** : tester un appareil à encoche/Dynamic Island dans **Device Simulator** — le badge qualité et le bouton `II` restent dégagés.
+- [ ] **Mécaniques runner** : saut (`LowBarrier`), roulade (`HighGate`), plongeon aérien → roulade auto, course sur `SurfableTop`, trébuchement latéral + rebond, double trébuchement → `GameOver`, crash frontal → `GameOver`.
+- [ ] **Pause auto & sauvegarde** : passer en arrière-plan (ou perdre le focus) déclenche `Paused` et crée `kinetix_phase1_save.json`.
+- [ ] **Qualité adaptative** : le badge affiche bien `Q: LOW/MED/HIGH (AUTO)`.
+- [ ] **Budget mobile** : lancer **`Tools > Kinetix Dash > Mobile: Audit ASTC & Draw Call Budget`**.

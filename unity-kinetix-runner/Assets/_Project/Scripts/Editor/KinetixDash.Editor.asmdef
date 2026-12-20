@@ -3,7 +3,10 @@
     "rootNamespace": "KinetixDash.EditorTools",
     "references": [
         "KinetixDash.Core",
-        "KinetixDash.Gameplay"
+        "KinetixDash.Gameplay",
+        "KinetixDash.UI",
+        "Unity.InputSystem",
+        "UnityEngine.UI"
     ],
     "includePlatforms": [
         "Editor"

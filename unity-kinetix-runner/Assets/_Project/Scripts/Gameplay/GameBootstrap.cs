@@ -4,15 +4,17 @@ using UnityEngine;
 namespace KinetixDash.Gameplay
 {
     /// <summary>
-    /// Point de composition unique de la scène (Phase 1).
-    /// Enregistre les services dans le ServiceLocator, initialise la GameStateMachine
-    /// et orchestre les transitions sans aucun singleton MonoBehaviour éparpillé.
+    /// Point de composition unique de la scène (Phase 1 — 100 % Mobile Android / iOS).
+    /// Verrouille l'orientation portrait, initialise la qualité adaptative, la sauvegarde locale,
+    /// le chargeur d'assets découplé (prêt pour Addressables) et gère OnApplicationPause / Focus.
+    /// Zéro clavier, zéro singleton MonoBehaviour éparpillé.
     /// </summary>
     public sealed class GameBootstrap : MonoBehaviour
     {
         [Header("Configurations")]
         [SerializeField] private PlayerConfigSO _playerConfig;
         [SerializeField] private CameraConfigSO _cameraConfig;
+        [SerializeField] private MobileQualityConfigSO _qualityConfig;
 
         [Header("Références de scène")]
         [SerializeField] private PlayerController _playerController;
@@ -20,14 +22,14 @@ namespace KinetixDash.Gameplay
         [SerializeField] private FollowCameraController _followCamera;
         [SerializeField] private Transform _spawnPoint;
 
-        [Header("Options Phase 1")]
-        [Tooltip("Démarre automatiquement la course dès le lancement du mode Play pour tester rapidement.")]
+        [Header("Options mobile")]
+        [Tooltip("Démarre automatiquement la course au lancement pour tester rapidement la Phase 1.")]
         [SerializeField] private bool _autoStartRun = true;
 
-        [Tooltip("Fréquence cible sur mobile milieu de gamme.")]
-        [SerializeField] private int _targetFrameRate = 60;
-
         private GameStateMachine _stateMachine;
+        private ISaveService _saveService;
+        private AdaptiveQualityService _adaptiveQuality;
+        private IAssetLoader _assetLoader;
         private Vector3 _spawnPosition;
 
         public GameStateMachine StateMachine => _stateMachine;
@@ -35,6 +37,7 @@ namespace KinetixDash.Gameplay
         public void Configure(
             PlayerConfigSO playerConfig,
             CameraConfigSO cameraConfig,
+            MobileQualityConfigSO qualityConfig,
             PlayerController playerController,
             PlayerInputReader inputReader,
             FollowCameraController followCamera,
@@ -43,6 +46,7 @@ namespace KinetixDash.Gameplay
         {
             _playerConfig = playerConfig;
             _cameraConfig = cameraConfig;
+            _qualityConfig = qualityConfig;
             _playerController = playerController;
             _inputReader = inputReader;
             _followCamera = followCamera;
@@ -50,12 +54,37 @@ namespace KinetixDash.Gameplay
             _autoStartRun = autoStartRun;
         }
 
+        public void SetAssetLoader(IAssetLoader customLoader)
+        {
+            if (customLoader == null)
+            {
+                return;
+            }
+
+            _assetLoader = customLoader;
+            ServiceLocator.Register(_assetLoader);
+        }
+
         private void Awake()
         {
-            Application.targetFrameRate = _targetFrameRate;
+            ApplyMobileOrientationAndSleepSettings();
             Time.timeScale = 1f;
 
             _spawnPosition = _spawnPoint != null ? _spawnPoint.position : new Vector3(0f, 0.05f, 0f);
+
+            // Sauvegarde locale atomique
+            _saveService = new LocalMobileSaveService();
+            _saveService.Load();
+
+            // Chargeur d'assets (fallback Resources tant que Addressables n'est pas substitué)
+            if (_assetLoader == null)
+            {
+                _assetLoader = new ResourcesFallbackAssetLoader();
+            }
+
+            // Qualité graphique adaptative selon l'appareil
+            Camera mainCam = _followCamera != null ? _followCamera.GetComponent<Camera>() : Camera.main;
+            _adaptiveQuality = new AdaptiveQualityService(_qualityConfig, mainCam, _saveService);
 
             if (_inputReader != null && _playerConfig != null)
             {
@@ -78,14 +107,25 @@ namespace KinetixDash.Gameplay
             _stateMachine.RegisterState(new PausedState(OnEnterPaused, OnExitPaused));
             _stateMachine.RegisterState(new GameOverState(OnEnterGameOver));
 
+            // Enregistrement centralisé dans ServiceLocator
             ServiceLocator.Register(_stateMachine);
+            ServiceLocator.Register(_saveService);
+            ServiceLocator.Register(_adaptiveQuality);
+            ServiceLocator.Register(_assetLoader);
             if (_playerController != null) ServiceLocator.Register(_playerController);
             if (_followCamera != null) ServiceLocator.Register(_followCamera);
             if (_inputReader != null) ServiceLocator.Register(_inputReader);
 
-            EventBus.Subscribe<PlayerCrashedEvent>(OnPlayerCrashed);
-            EventBus.Subscribe<PlayerStumbledEvent>(OnPlayerStumbled);
+            // Abonnements EventBus (pilotage 100 % UI tactile & gameplay)
+            EventBus.Subscribe<StartRunRequestedEvent>(OnStartRunRequested);
+            EventBus.Subscribe<PauseRequestedEvent>(OnPauseRequested);
+            EventBus.Subscribe<ResumeRequestedEvent>(OnResumeRequested);
             EventBus.Subscribe<RestartRequestedEvent>(OnRestartRequested);
+            EventBus.Subscribe<PlayerStumbledEvent>(OnPlayerStumbled);
+            EventBus.Subscribe<PlayerCrashedEvent>(OnPlayerCrashed);
+
+            // Applique le palier qualité et publie l'état initial
+            _adaptiveQuality.Initialize();
         }
 
         private void Start()
@@ -104,19 +144,50 @@ namespace KinetixDash.Gameplay
 
         private void Update()
         {
-            HandleMetaShortcuts();
+            _adaptiveQuality?.Tick(Time.unscaledDeltaTime);
             _stateMachine.Tick(Time.deltaTime);
+        }
+
+        private void OnApplicationPause(bool pauseStatus)
+        {
+            EventBus.Publish(new AppPausedEvent(pauseStatus));
+
+            if (pauseStatus)
+            {
+                PauseIfPlayingAndPersist();
+            }
+        }
+
+        private void OnApplicationFocus(bool hasFocus)
+        {
+            EventBus.Publish(new AppFocusChangedEvent(hasFocus));
+
+            if (!hasFocus)
+            {
+                PauseIfPlayingAndPersist();
+            }
+        }
+
+        private void OnApplicationQuit()
+        {
+            PersistProgress();
         }
 
         private void OnDestroy()
         {
-            EventBus.Unsubscribe<PlayerCrashedEvent>(OnPlayerCrashed);
-            EventBus.Unsubscribe<PlayerStumbledEvent>(OnPlayerStumbled);
+            EventBus.Unsubscribe<StartRunRequestedEvent>(OnStartRunRequested);
+            EventBus.Unsubscribe<PauseRequestedEvent>(OnPauseRequested);
+            EventBus.Unsubscribe<ResumeRequestedEvent>(OnResumeRequested);
             EventBus.Unsubscribe<RestartRequestedEvent>(OnRestartRequested);
+            EventBus.Unsubscribe<PlayerStumbledEvent>(OnPlayerStumbled);
+            EventBus.Unsubscribe<PlayerCrashedEvent>(OnPlayerCrashed);
 
             Time.timeScale = 1f;
 
             ServiceLocator.Unregister(_stateMachine);
+            ServiceLocator.Unregister(_saveService);
+            ServiceLocator.Unregister(_adaptiveQuality);
+            ServiceLocator.Unregister(_assetLoader);
             if (_playerController != null) ServiceLocator.Unregister(_playerController);
             if (_followCamera != null) ServiceLocator.Unregister(_followCamera);
             if (_inputReader != null) ServiceLocator.Unregister(_inputReader);
@@ -128,42 +199,46 @@ namespace KinetixDash.Gameplay
             _stateMachine.ChangeState(GameStateId.Playing);
         }
 
-        public void TogglePause()
+        public void PauseRun()
         {
             if (_stateMachine.CurrentStateId == GameStateId.Playing)
             {
                 _stateMachine.ChangeState(GameStateId.Paused);
+                PersistProgress();
             }
-            else if (_stateMachine.CurrentStateId == GameStateId.Paused)
+        }
+
+        public void ResumeRun()
+        {
+            if (_stateMachine.CurrentStateId == GameStateId.Paused)
             {
                 _stateMachine.ChangeState(GameStateId.Playing);
             }
         }
 
-        private void HandleMetaShortcuts()
+        private void PauseIfPlayingAndPersist()
         {
-            if (_inputReader == null)
+            if (_stateMachine != null && _stateMachine.CurrentStateId == GameStateId.Playing)
+            {
+                _stateMachine.ChangeState(GameStateId.Paused);
+            }
+
+            PersistProgress();
+        }
+
+        private void PersistProgress()
+        {
+            if (_saveService == null)
             {
                 return;
             }
 
-            if (_inputReader.ConsumeRestart())
+            if (_playerController != null)
             {
-                EventBus.Publish(new RestartRequestedEvent());
-                return;
+                _saveService.RecordBestDistance(_playerController.DistanceTraveled);
             }
 
-            if (_inputReader.ConsumePauseToggle())
-            {
-                TogglePause();
-                return;
-            }
-
-            GameStateId current = _stateMachine.CurrentStateId;
-            if ((current == GameStateId.Menu || current == GameStateId.GameOver) && _inputReader.ConsumeConfirm())
-            {
-                StartRun();
-            }
+            _saveService.Save();
         }
 
         private void ResetRunEntities()
@@ -180,11 +255,26 @@ namespace KinetixDash.Gameplay
             }
         }
 
+        private static void ApplyMobileOrientationAndSleepSettings()
+        {
+            Screen.orientation = ScreenOrientation.Portrait;
+            Screen.autorotateToPortrait = true;
+            Screen.autorotateToPortraitUpsideDown = false;
+            Screen.autorotateToLandscapeLeft = false;
+            Screen.autorotateToLandscapeRight = false;
+            Screen.sleepTimeout = SleepTimeout.NeverSleep;
+        }
+
+        private void OnStartRunRequested(StartRunRequestedEvent evt) => StartRun();
+        private void OnPauseRequested(PauseRequestedEvent evt) => PauseRun();
+        private void OnResumeRequested(ResumeRequestedEvent evt) => ResumeRun();
+        private void OnRestartRequested(RestartRequestedEvent evt) => StartRun();
+
         private void OnEnterMenu()
         {
             Time.timeScale = 1f;
             _playerController?.SetRunning(false);
-            Debug.Log("[KinetixDash] État -> Menu (Appuyez sur Espace/Entrée ou R pour lancer).");
+            Debug.Log("[KinetixDash] État -> Menu.");
         }
 
         private void OnEnterPlaying()
@@ -208,7 +298,7 @@ namespace KinetixDash.Gameplay
         private void OnEnterPaused()
         {
             Time.timeScale = 0f;
-            Debug.Log("[KinetixDash] État -> Paused (P / Échap pour reprendre).");
+            Debug.Log("[KinetixDash] État -> Paused.");
         }
 
         private void OnExitPaused()
@@ -220,8 +310,10 @@ namespace KinetixDash.Gameplay
         {
             Time.timeScale = 1f;
             _playerController?.SetRunning(false);
+            PersistProgress();
             float dist = _playerController != null ? _playerController.DistanceTraveled : 0f;
-            Debug.Log($"[KinetixDash] État -> GameOver | Distance: {dist:F1}m (R / Espace pour rejouer).");
+            float best = _saveService != null ? _saveService.Data.bestDistance : dist;
+            Debug.Log($"[KinetixDash] État -> GameOver | Distance: {dist:F1}m | Record: {best:F1}m.");
         }
 
         private void OnPlayerStumbled(PlayerStumbledEvent evt)
@@ -234,11 +326,6 @@ namespace KinetixDash.Gameplay
             string reason = evt.FromDoubleStumble ? "double trébuchement" : $"impact {evt.ObstacleKind}";
             Debug.Log($"[KinetixDash] Crash fatal ({reason}).");
             _stateMachine.ChangeState(GameStateId.GameOver);
-        }
-
-        private void OnRestartRequested(RestartRequestedEvent evt)
-        {
-            StartRun();
         }
     }
 }

@@ -34,6 +34,16 @@ namespace KinetixDash.Core
         SurfableTop = 3
     }
 
+    /// <summary>
+    /// Paliers de qualité graphique adaptative (cible mobile Android / iOS).
+    /// </summary>
+    public enum QualityTier
+    {
+        Low = 0,
+        Medium = 1,
+        High = 2
+    }
+
     public readonly struct GameStateChangedEvent : IGameEvent
     {
         public readonly GameStateId PreviousState;
@@ -118,7 +128,53 @@ namespace KinetixDash.Core
         }
     }
 
+    public readonly struct StartRunRequestedEvent : IGameEvent
+    {
+    }
+
+    public readonly struct PauseRequestedEvent : IGameEvent
+    {
+    }
+
+    public readonly struct ResumeRequestedEvent : IGameEvent
+    {
+    }
+
     public readonly struct RestartRequestedEvent : IGameEvent
     {
+    }
+
+    public readonly struct AppPausedEvent : IGameEvent
+    {
+        public readonly bool IsPaused;
+
+        public AppPausedEvent(bool isPaused)
+        {
+            IsPaused = isPaused;
+        }
+    }
+
+    public readonly struct AppFocusChangedEvent : IGameEvent
+    {
+        public readonly bool HasFocus;
+
+        public AppFocusChangedEvent(bool hasFocus)
+        {
+            HasFocus = hasFocus;
+        }
+    }
+
+    public readonly struct QualityTierChangedEvent : IGameEvent
+    {
+        public readonly QualityTier PreviousTier;
+        public readonly QualityTier NewTier;
+        public readonly bool IsAutomatic;
+
+        public QualityTierChangedEvent(QualityTier previousTier, QualityTier newTier, bool isAutomatic)
+        {
+            PreviousTier = previousTier;
+            NewTier = newTier;
+            IsAutomatic = isAutomatic;
+        }
     }
 }

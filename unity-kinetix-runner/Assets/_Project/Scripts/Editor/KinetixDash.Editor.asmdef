@@ -1,0 +1,19 @@
+{
+    "name": "KinetixDash.Editor",
+    "rootNamespace": "KinetixDash.EditorTools",
+    "references": [
+        "KinetixDash.Core",
+        "KinetixDash.Gameplay"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

@@ -1,0 +1,17 @@
+{
+  "name": "AtlasRush.Gameplay",
+  "rootNamespace": "AtlasRush.Gameplay",
+  "references": [
+    "AtlasRush.Core",
+    "AtlasRush.Characters"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

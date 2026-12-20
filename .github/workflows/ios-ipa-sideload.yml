@@ -1,0 +1,90 @@
+name: Build Unsigned iPhone IPA (Sideload)
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: write
+
+jobs:
+  build-unsigned-ipa:
+    name: Build KalimaPlay.ipa (arm64 unsigned)
+    runs-on: macos-15
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+
+      - name: Install npm dependencies
+        run: npm ci || npm install
+
+      - name: Build www and sync Capacitor iOS
+        run: |
+          node build-www.js
+          npx cap sync ios
+
+      - name: Install CocoaPods dependencies
+        working-directory: ios/App
+        run: pod install --repo-update
+
+      - name: Build arm64 iOS app (unsigned)
+        run: |
+          xcodebuild \
+            -workspace ios/App/App.xcworkspace \
+            -scheme App \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination "generic/platform=iOS" \
+            -derivedDataPath "$RUNNER_TEMP/DerivedData" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            EXPANDED_CODE_SIGN_IDENTITY="" \
+            DEVELOPMENT_TEAM="" \
+            ENABLE_USER_SCRIPT_SANDBOXING=NO \
+            build
+
+      - name: Package KalimaPlay.ipa
+        run: |
+          APP_PATH="$RUNNER_TEMP/DerivedData/Build/Products/Release-iphoneos/App.app"
+          if [ ! -d "$APP_PATH" ]; then
+            echo "App.app not found at $APP_PATH"
+            ls -la "$RUNNER_TEMP/DerivedData/Build/Products" || true
+            exit 1
+          fi
+          ls -la "$APP_PATH"
+          mkdir -p "$RUNNER_TEMP/ipa/Payload"
+          cp -R "$APP_PATH" "$RUNNER_TEMP/ipa/Payload/App.app"
+          rm -rf "$RUNNER_TEMP/ipa/Payload/App.app/_CodeSignature"
+          (cd "$RUNNER_TEMP/ipa" && zip -qry "$RUNNER_TEMP/KalimaPlay.ipa" Payload)
+          ls -lh "$RUNNER_TEMP/KalimaPlay.ipa"
+
+      - name: Upload KalimaPlay.ipa artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: KalimaPlay-iPhone-IPA
+          path: ${{ runner.temp }}/KalimaPlay.ipa
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish KalimaPlay.ipa to GitHub Release (ios-latest)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view ios-latest >/dev/null 2>&1; then
+            gh release upload ios-latest "$RUNNER_TEMP/KalimaPlay.ipa" --clobber
+          else
+            gh release create ios-latest "$RUNNER_TEMP/KalimaPlay.ipa" \
+              --title "KalimaPlay iOS (.ipa pour Sideloadly / AltStore)" \
+              --notes "Fichier KalimaPlay.ipa non signé pour installation sur iPhone depuis Windows (Sideloadly / AltStore)."
+          fi

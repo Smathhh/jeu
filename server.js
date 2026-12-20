@@ -1241,11 +1241,12 @@ io.on("connection", (socket) => {
 });
 
 // ==================== CLOUD SYNC & GOOGLE SIGN-IN (PROGRESSION PERMANENTE) ====================
-const DATA_DIR = path.join(__dirname, "data");
+const DATA_DIR = process.env.VERCEL ? "/tmp/kalimaplay-data" : path.join(__dirname, "data");
 const PROFILES_FILE = path.join(DATA_DIR, "profiles.json");
 const CLOUD_SESSION_SECRET = process.env.CLOUD_SESSION_SECRET || "kalimaplay-cloud-secret-v1-change-in-prod";
 const GOOGLE_CLIENT_ID = (process.env.GOOGLE_CLIENT_ID || "").trim();
 const DEFAULT_UNLOCKED_CHARS = ["kimo", "nora"];
+const DEFAULT_UNLOCKED_BOARDS = ["classic"];
 const LEGACY_CHAR_MAP = { jake: "kimo", tricky: "nora", fresh: "sami", ninja: "rayan", cyber: "maya", king: "tarik" };
 
 let pgPool = null;
@@ -1321,10 +1322,21 @@ function sanitizeProgress(raw) {
   };
   const rawSel = typeof src.selectedChar === "string" ? src.selectedChar.toLowerCase() : "kimo";
   const mappedSel = LEGACY_CHAR_MAP[rawSel] || rawSel;
+  const unlockedBoards = new Set(DEFAULT_UNLOCKED_BOARDS);
+  if (Array.isArray(src.unlockedBoards)) {
+    src.unlockedBoards.forEach((b) => {
+      if (typeof b === "string" && /^[a-z0-9_-]{2,20}$/i.test(b)) {
+        unlockedBoards.add(b.toLowerCase());
+      }
+    });
+  }
+  const rawBoard = typeof src.selectedBoard === "string" ? src.selectedBoard.toLowerCase() : "classic";
   return {
     coins: Math.min(9999999, num(src.coins, 0)),
     unlockedChars: Array.from(unlocked),
     selectedChar: unlocked.has(mappedSel) ? mappedSel : "kimo",
+    unlockedBoards: Array.from(unlockedBoards),
+    selectedBoard: unlockedBoards.has(rawBoard) ? rawBoard : "classic",
     hoverboards: Math.min(999, num(src.hoverboards, 2)),
     runnerBest: Math.min(99999999, num(src.runnerBest, 0)),
     runnerBestDist: Math.min(9999999, num(src.runnerBestDist, 0)),
@@ -1343,13 +1355,16 @@ function mergeProgress(cloudRaw, localRaw, preferUnionMax = false) {
   const cloud = sanitizeProgress(cloudRaw);
   const local = sanitizeProgress(localRaw);
   const unlocked = new Set([...DEFAULT_UNLOCKED_CHARS, ...cloud.unlockedChars, ...local.unlockedChars]);
+  const unlockedBoards = new Set([...DEFAULT_UNLOCKED_BOARDS, ...(cloud.unlockedBoards || []), ...(local.unlockedBoards || [])]);
   const localNewer = (local.updatedAt || 0) >= (cloud.updatedAt || 0);
   const newer = localNewer ? local : cloud;
 
   return {
     coins: preferUnionMax ? Math.max(cloud.coins, local.coins) : newer.coins,
     unlockedChars: Array.from(unlocked),
-    selectedChar: unlocked.has(newer.selectedChar) ? newer.selectedChar : "jake",
+    selectedChar: unlocked.has(newer.selectedChar) ? newer.selectedChar : "kimo",
+    unlockedBoards: Array.from(unlockedBoards),
+    selectedBoard: unlockedBoards.has(newer.selectedBoard) ? newer.selectedBoard : "classic",
     hoverboards: preferUnionMax ? Math.max(cloud.hoverboards, local.hoverboards) : newer.hoverboards,
     runnerBest: Math.max(cloud.runnerBest, local.runnerBest),
     runnerBestDist: Math.max(cloud.runnerBestDist, local.runnerBestDist),
@@ -1462,6 +1477,12 @@ function publicAccount(profile) {
     provider: profile.provider
   };
 }
+
+const cloudStoreReady = initCloudStore();
+app.use("/api/cloud", async (req, res, next) => {
+  try { await cloudStoreReady; } catch (_) {}
+  next();
+});
 
 app.get("/api/cloud/config", (req, res) => {
   res.json({
@@ -1592,16 +1613,20 @@ app.post("/api/cloud/progress", async (req, res) => {
   }
 });
 
-const PORT = process.env.PORT || 3000;
-initCloudStore().finally(() => {
-  server.listen(PORT, "0.0.0.0", () => {
-    const ips = getLocalIpAddresses();
-    console.log(`====================================================`);
-    console.log(`🚀 KalimaPlay Multi-Mobile Server démarré sur le port ${PORT}`);
-    console.log(`💻 Local:   http://localhost:${PORT}`);
-    ips.forEach((ip) => {
-      console.log(`📱 Mobile (Wi-Fi): http://${ip}:${PORT}`);
+if (!process.env.VERCEL) {
+  const PORT = process.env.PORT || 3000;
+  cloudStoreReady.finally(() => {
+    server.listen(PORT, "0.0.0.0", () => {
+      const ips = getLocalIpAddresses();
+      console.log(`====================================================`);
+      console.log(`🚀 KalimaPlay Multi-Mobile Server démarré sur le port ${PORT}`);
+      console.log(`💻 Local:   http://localhost:${PORT}`);
+      ips.forEach((ip) => {
+        console.log(`📱 Mobile (Wi-Fi): http://${ip}:${PORT}`);
+      });
+      console.log(`====================================================`);
     });
-    console.log(`====================================================`);
   });
-});
+}
+
+module.exports = server;

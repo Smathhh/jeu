@@ -109,8 +109,8 @@ function connectSocket(customUrl) {
       }
       const targetUrl = customUrl || savedBackendUrl || undefined;
       socket = targetUrl
-        ? io(targetUrl, { transports: ["polling", "websocket"], reconnection: true })
-        : io({ transports: ["polling", "websocket"], reconnection: true });
+        ? io(targetUrl, { transports: ["websocket", "polling"], reconnection: true })
+        : io({ transports: ["websocket", "polling"], reconnection: true });
       bindSocketEvents();
     }
   } catch (e) {

@@ -56,26 +56,31 @@
     return makeCanvas(size, size, (g) => {
       g.clearRect(0, 0, size, size);
 
-      // (0, 0) : Pièce Soleil Dorée (original Compass Sunburst)
+      // (0, 0) : Pièce Étoile Dorée embossée (style Subway HD)
       {
         const cx = cell * 0.5, cy = cell * 0.5;
-        const grad = g.createRadialGradient(cx - 12, cy - 14, 8, cx, cy, 56);
-        grad.addColorStop(0, "#FFF6B8");
-        grad.addColorStop(0.55, "#FACC15");
-        grad.addColorStop(1, "#D97706");
+        const grad = g.createRadialGradient(cx - 12, cy - 16, 6, cx, cy, 56);
+        grad.addColorStop(0, "#FFFBEB");
+        grad.addColorStop(0.45, "#FDE047");
+        grad.addColorStop(0.85, "#F59E0B");
+        grad.addColorStop(1, "#B45309");
         g.fillStyle = grad;
         g.beginPath(); g.arc(cx, cy, 54, 0, Math.PI * 2); g.fill();
-        g.strokeStyle = "#92400E"; g.lineWidth = 8;
+        g.strokeStyle = "#92400E"; g.lineWidth = 7;
         g.beginPath(); g.arc(cx, cy, 48, 0, Math.PI * 2); g.stroke();
-        g.fillStyle = "#F59E0B";
+        g.strokeStyle = "#FEF08A"; g.lineWidth = 3.5;
+        g.beginPath(); g.arc(cx, cy, 41, 0, Math.PI * 2); g.stroke();
+        g.fillStyle = "#FEF08A";
+        g.strokeStyle = "#B45309";
+        g.lineWidth = 4;
         g.beginPath();
-        for (let i = 0; i < 16; i++) {
-          const r = i % 2 === 0 ? 30 : 14;
-          const a = (i * Math.PI) / 8;
+        for (let i = 0; i < 10; i++) {
+          const r = i % 2 === 0 ? 31 : 13;
+          const a = (i * Math.PI) / 5 - Math.PI / 2;
           const x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r;
           if (i === 0) g.moveTo(x, y); else g.lineTo(x, y);
         }
-        g.closePath(); g.fill();
+        g.closePath(); g.fill(); g.stroke();
       }
 
       // (1, 0) : Nuage de poussière doux (warm cream puff)
@@ -377,148 +382,166 @@
       { repeatX: 2, alpha: true, renderer }
     );
 
-    // Voie sombre très contrastée (asphalte/ballast ardoise + traverses bois + séparateurs de lanes + bords lumineux)
+    // Voie ballast sombre chaude (les traverses bois sont maintenant en vraie 3D dans runner.js)
     const trackBed = toTexture(
       makeCanvas(512, 512, (g, w, h) => {
-        g.fillStyle = "#232936";
+        g.fillStyle = "#3A3633";
         g.fillRect(0, 0, w, h);
-        for (let i = 0; i < 1800; i++) {
-          g.fillStyle = i % 2 === 0 ? "#1B202B" : "#30384A";
+        for (let i = 0; i < 2200; i++) {
+          g.fillStyle = i % 3 === 0 ? "#2A2624" : i % 3 === 1 ? "#48423C" : "#564D43";
           g.fillRect(Math.random() * w, Math.random() * h, 4, 4);
         }
-        const centers = [w * 0.18, w * 0.5, w * 0.82];
-        // Traverses sombres nettes sur les 3 voies
-        for (let y = 0; y < h; y += 56) {
-          centers.forEach((cx) => {
-            g.fillStyle = "#161B24";
-            g.fillRect(cx - 56, y + 14, 112, 18);
-            g.fillStyle = "#3C2E28";
-            g.fillRect(cx - 54, y + 10, 108, 16);
-            g.fillStyle = "#261C18";
-            g.fillRect(cx - 54, y + 23, 108, 3);
-          });
-        }
-        // Lignes pointillées subtiles de délimitation des 3 lanes
-        g.fillStyle = "rgba(226, 232, 240, 0.28)";
-        [w * 0.34, w * 0.66].forEach((lx) => {
-          for (let y = 8; y < h; y += 64) {
-            g.fillRect(lx - 3, y, 6, 34);
-          }
+        // Sillons d'ombre ambient-occlusion sous les 3 voies
+        [w * 0.18, w * 0.5, w * 0.82].forEach((cx) => {
+          const sg = g.createLinearGradient(cx - 72, 0, cx + 72, 0);
+          sg.addColorStop(0, "rgba(0,0,0,0)");
+          sg.addColorStop(0.2, "rgba(18,16,15,0.45)");
+          sg.addColorStop(0.5, "rgba(18,16,15,0.22)");
+          sg.addColorStop(0.8, "rgba(18,16,15,0.45)");
+          sg.addColorStop(1, "rgba(0,0,0,0)");
+          g.fillStyle = sg;
+          g.fillRect(cx - 72, 0, 144, h);
         });
-        // Bandes de sécurité claires contrastées sur les bords gauche/droite
+        // Lignes pointillées subtiles de délimitation
+        g.fillStyle = "rgba(241, 245, 249, 0.24)";
+        [w * 0.34, w * 0.66].forEach((lx) => {
+          for (let y = 10; y < h; y += 64) g.fillRect(lx - 2.5, y, 5, 30);
+        });
+        // Bandes de bordure contrastées
         g.fillStyle = "#E2E8F0";
         g.fillRect(0, 0, 12, h);
         g.fillRect(w - 12, 0, 12, h);
-        g.fillStyle = "#38BDF8";
-        for (let y = 0; y < h; y += 64) {
-          g.fillRect(12, y, 5, 32);
-          g.fillRect(w - 17, y, 5, 32);
-        }
       }),
       { repeatY: 2, renderer }
     );
 
-    // Train Métro BLEU (saturé, lisible de loin)
+    // Helper pour peindre des doubles portes arrondies biseautées + fenêtres bleu ciel brillantes
+    function drawMetroDoorPair(g, dx, dw, yTop, doorH, frameCol, insetCol) {
+      g.fillStyle = frameCol;
+      g.beginPath(); g.roundRect(dx, yTop, dw, doorH, 10); g.fill();
+      g.strokeStyle = insetCol; g.lineWidth = 4; g.stroke();
+      const half = (dw - 14) / 2;
+      [dx + 5, dx + 9 + half].forEach((px) => {
+        g.fillStyle = "#1E293B";
+        g.beginPath(); g.roundRect(px, yTop + 14, half, doorH * 0.56, 7); g.fill();
+        const wg = g.createLinearGradient(0, yTop + 18, 0, yTop + 18 + doorH * 0.52);
+        wg.addColorStop(0, "#E0F2FE");
+        wg.addColorStop(0.45, "#7DD3FC");
+        wg.addColorStop(1, "#3B82F6");
+        g.fillStyle = wg;
+        g.beginPath(); g.roundRect(px + 4, yTop + 18, half - 8, doorH * 0.52, 5); g.fill();
+        // Reflet blanc diagonal brillant
+        g.fillStyle = "rgba(255,255,255,0.48)";
+        g.beginPath();
+        g.moveTo(px + 8, yTop + 20); g.lineTo(px + half - 10, yTop + 20);
+        g.lineTo(px + 12, yTop + doorH * 0.42); g.lineTo(px + 6, yTop + doorH * 0.42);
+        g.closePath(); g.fill();
+      });
+    }
+
+    // Train Métro BLEU & JAUNE (portes biseautées + fenêtres brillantes)
     const tramFront = toTexture(
       makeCanvas(256, 256, (g, w, h) => {
-        g.fillStyle = "#1D6FE8";
-        g.fillRect(0, 0, w, h);
-        // Toit crème lumineux
-        g.fillStyle = "#F8FAFC";
-        g.fillRect(0, 0, w, 40);
-        // Bandeau destination cyan
-        g.fillStyle = "#0EA5E9";
-        g.fillRect(26, 12, w - 52, 22);
-        // Pare-brise marine net avec reflet diagonal
-        g.fillStyle = "#0F172A";
-        g.fillRect(18, 48, w - 36, 108);
-        const wg = g.createLinearGradient(0, 56, 0, 148);
-        wg.addColorStop(0, "#7DD3FC");
-        wg.addColorStop(0.55, "#0284C7");
-        wg.addColorStop(1, "#0C4A6E");
-        g.fillStyle = wg;
-        g.fillRect(26, 56, w - 52, 92);
-        g.fillStyle = "rgba(255,255,255,0.42)";
-        g.beginPath(); g.moveTo(36, 60); g.lineTo(122, 60); g.lineTo(64, 144); g.lineTo(36, 144); g.fill();
-        // Bande cyan & pare-chocs + phares jaunes brillants
-        g.fillStyle = "#0EA5E9";
-        g.fillRect(0, 162, w, 24);
+        const bg = g.createLinearGradient(0, 0, 0, h);
+        bg.addColorStop(0, "#2563EB"); bg.addColorStop(0.75, "#1D4ED8"); bg.addColorStop(1, "#1E3A8A");
+        g.fillStyle = bg; g.fillRect(0, 0, w, h);
+        g.fillStyle = "#FACC15"; g.fillRect(0, 0, w, 34);
+        g.fillStyle = "#0F172A"; g.beginPath(); g.roundRect(22, 46, w - 44, 114, 16); g.fill();
+        const wg = g.createLinearGradient(0, 54, 0, 152);
+        wg.addColorStop(0, "#E0F2FE"); wg.addColorStop(0.5, "#38BDF8"); wg.addColorStop(1, "#0369A1");
+        g.fillStyle = wg; g.beginPath(); g.roundRect(30, 54, w - 60, 98, 12); g.fill();
+        g.fillStyle = "rgba(255,255,255,0.45)";
+        g.beginPath(); g.moveTo(38, 58); g.lineTo(126, 58); g.lineTo(68, 146); g.lineTo(36, 146); g.fill();
+        g.fillStyle = "#FACC15"; g.fillRect(0, 170, w, 18);
         g.fillStyle = "#FEF08A";
-        g.beginPath(); g.arc(54, 206, 19, 0, Math.PI * 2); g.fill();
-        g.beginPath(); g.arc(w - 54, 206, 19, 0, Math.PI * 2); g.fill();
+        g.beginPath(); g.arc(54, 208, 18, 0, Math.PI * 2); g.fill();
+        g.beginPath(); g.arc(w - 54, 208, 18, 0, Math.PI * 2); g.fill();
         g.fillStyle = "#FFFFFF";
-        g.beginPath(); g.arc(54, 206, 9, 0, Math.PI * 2); g.fill();
-        g.beginPath(); g.arc(w - 54, 206, 9, 0, Math.PI * 2); g.fill();
-        g.fillStyle = "#0F172A";
-        g.fillRect(0, 232, w, 24);
+        g.beginPath(); g.arc(54, 208, 9, 0, Math.PI * 2); g.fill();
+        g.beginPath(); g.arc(w - 54, 208, 9, 0, Math.PI * 2); g.fill();
+        g.fillStyle = "#0F172A"; g.fillRect(0, 232, w, 24);
       }),
       { renderer }
     );
 
     const tramSide = toTexture(
       makeCanvas(512, 256, (g, w, h) => {
-        g.fillStyle = "#1D6FE8";
-        g.fillRect(0, 0, w, h);
-        g.fillStyle = "#F8FAFC";
-        g.fillRect(0, 0, w, 34);
-        g.fillStyle = "#0EA5E9";
-        g.fillRect(0, 174, w, 34);
-        g.fillStyle = "#0F172A";
-        g.fillRect(0, 208, w, 48);
-        // Fenêtres vitrées
-        for (let x = 24; x < w - 24; x += 82) {
-          g.fillStyle = "#0F172A";
-          g.fillRect(x - 4, 48, 66, 104);
-          const wg = g.createLinearGradient(0, 52, 0, 146);
-          wg.addColorStop(0, "#BAE6FD");
-          wg.addColorStop(1, "#0284C7");
-          g.fillStyle = wg;
-          g.fillRect(x + 2, 54, 54, 92);
+        const bg = g.createLinearGradient(0, 0, 0, h);
+        bg.addColorStop(0, "#3B82F6"); bg.addColorStop(0.7, "#1D4ED8"); bg.addColorStop(1, "#1E3A8A");
+        g.fillStyle = bg; g.fillRect(0, 0, w, h);
+        g.fillStyle = "#FACC15"; g.fillRect(0, 0, w, 26);
+        g.fillStyle = "#FACC15"; g.fillRect(0, 198, w, 28);
+        g.fillStyle = "rgba(15,23,42,0.4)"; g.fillRect(0, 226, w, 30);
+        for (let i = 0; i < 4; i++) {
+          drawMetroDoorPair(g, 14 + i * 124, 110, 36, 158, "#2563EB", "#1E3A8A");
         }
-        // Bande éclair blanche dynamique
-        g.fillStyle = "#F8FAFC";
-        g.fillRect(0, 176, w, 8);
       }),
       { renderer }
     );
 
-    // Train Fret ORANGE saturé (distinct du métro bleu)
-    const freightSide = toTexture(
-      makeCanvas(512, 256, (g, w, h) => {
-        g.fillStyle = "#EA580C";
-        g.fillRect(0, 0, w, h);
-        g.fillStyle = "#F97316";
-        for (let x = 0; x < w; x += 48) {
-          g.fillRect(x, 0, 22, h);
-        }
-        g.fillStyle = "#C2410C";
-        g.fillRect(0, 0, w, 26);
-        g.fillRect(0, 212, w, 44);
-        // Rivets / nervures
-        g.fillStyle = "#7C2D12";
-        for (let x = 18; x < w; x += 48) {
-          g.fillRect(x, 38, 6, 162);
-        }
-        // Bande jaune sécurité latérale
-        g.fillStyle = "#FACC15";
-        g.fillRect(0, 194, w, 14);
-      }),
-      { renderer }
-    );
-
-    const amberRoof = toTexture(
+    const tramRoof = toTexture(
       makeCanvas(256, 256, (g, w, h) => {
-        g.fillStyle = "#EA580C";
-        g.fillRect(0, 0, w, h);
-        for (let y = 0; y < h; y += 22) {
-          g.fillStyle = "#FB923C";
-          g.fillRect(0, y, w, 10);
-          g.fillStyle = "#9A3412";
-          g.fillRect(0, y + 16, w, 4);
-        }
+        g.fillStyle = "#F8FAFC"; g.fillRect(0, 0, w, h);
+        g.fillStyle = "#E2E8F0";
+        for (let y = 0; y < h; y += 32) g.fillRect(0, y, w, 6);
+        g.fillStyle = "#FACC15";
+        g.fillRect(0, 0, 18, h); g.fillRect(w - 18, 0, 18, h);
       }),
       { repeatY: 2, renderer }
     );
+
+    // Train Métro ORANGE & LIME (fidèle à la palette vibrante de la vidéo de référence !)
+    const orangeMetroSide = toTexture(
+      makeCanvas(512, 256, (g, w, h) => {
+        const bg = g.createLinearGradient(0, 0, 0, h);
+        bg.addColorStop(0, "#FB923C"); bg.addColorStop(0.55, "#F97316"); bg.addColorStop(1, "#C2410C");
+        g.fillStyle = bg; g.fillRect(0, 0, w, h);
+        // Bandeau haut & bas vert lime vif !
+        g.fillStyle = "#A3E635"; g.fillRect(0, 0, w, 24);
+        g.fillStyle = "#84CC16"; g.fillRect(0, 198, w, 36);
+        g.fillStyle = "rgba(15,23,42,0.28)"; g.fillRect(0, 234, w, 22);
+        // 4 paires de portes biseautées arrondies + vitres bleu ciel
+        for (let i = 0; i < 4; i++) {
+          drawMetroDoorPair(g, 14 + i * 124, 110, 34, 160, "#EA580C", "#9A3412");
+        }
+      }),
+      { renderer }
+    );
+
+    const orangeMetroFront = toTexture(
+      makeCanvas(256, 256, (g, w, h) => {
+        const bg = g.createLinearGradient(0, 0, 0, h);
+        bg.addColorStop(0, "#F97316"); bg.addColorStop(0.75, "#EA580C"); bg.addColorStop(1, "#9A3412");
+        g.fillStyle = bg; g.fillRect(0, 0, w, h);
+        g.fillStyle = "#A3E635"; g.fillRect(0, 0, w, 28);
+        g.fillStyle = "#84CC16";
+        g.fillRect(0, 152, 46, 70); g.fillRect(w - 46, 152, 46, 70);
+        // Porte centrale verticale arrondie + fenêtre bleue
+        g.fillStyle = "#C2410C"; g.beginPath(); g.roundRect(74, 34, 108, 188, 16); g.fill();
+        g.strokeStyle = "#7C2D12"; g.lineWidth = 5; g.stroke();
+        g.fillStyle = "#1E293B"; g.beginPath(); g.roundRect(96, 54, 64, 96, 10); g.fill();
+        const wg = g.createLinearGradient(0, 58, 0, 146);
+        wg.addColorStop(0, "#E0F2FE"); wg.addColorStop(1, "#60A5FA");
+        g.fillStyle = wg; g.beginPath(); g.roundRect(102, 60, 52, 84, 8); g.fill();
+        // Pare-chocs bleu acier
+        g.fillStyle = "#3B82F6"; g.fillRect(0, 224, w, 32);
+      }),
+      { renderer }
+    );
+
+    const orangeMetroRoof = toTexture(
+      makeCanvas(256, 256, (g, w, h) => {
+        const rg = g.createLinearGradient(0, 0, w, 0);
+        rg.addColorStop(0, "#84CC16"); rg.addColorStop(0.18, "#BEF264"); rg.addColorStop(0.5, "#A3E635"); rg.addColorStop(0.82, "#BEF264"); rg.addColorStop(1, "#65A30D");
+        g.fillStyle = rg; g.fillRect(0, 0, w, h);
+        g.fillStyle = "rgba(63, 98, 18, 0.25)";
+        for (let y = 0; y < h; y += 36) g.fillRect(0, y, w, 4);
+      }),
+      { repeatY: 2, renderer }
+    );
+
+    const freightSide = orangeMetroSide;
+    const amberRoof = orangeMetroRoof;
 
     // Rampe dorée haute visibilité avec chevrons pointant vers le haut
     const rampTex = toTexture(
@@ -558,20 +581,23 @@
       { renderer }
     );
 
-    // Barrière BASSE : Rouge & Blanc (SAUTER)
+    // Barrière BASSE : Chevrons en V rouge & blanc iconiques (SAUTER)
     const barrierLow = toTexture(
-      makeCanvas(256, 96, (g, w, h) => {
-        g.fillStyle = "#EF4444";
-        g.fillRect(0, 0, w, h);
-        g.fillStyle = "#FFFFFF";
-        for (let x = -40; x < w + 40; x += 64) {
+      makeCanvas(256, 128, (g, w, h) => {
+        g.fillStyle = "#FFFFFF"; g.fillRect(0, 0, w, h);
+        g.fillStyle = "#DC2626";
+        for (let y = -36; y < h + 40; y += 40) {
           g.beginPath();
-          g.moveTo(x, 0); g.lineTo(x + 30, 0); g.lineTo(x + 4, h); g.lineTo(x - 26, h);
-          g.fill();
+          g.moveTo(0, y); g.lineTo(w / 2, y + 48); g.lineTo(w, y);
+          g.lineTo(w, y + 22); g.lineTo(w / 2, y + 70); g.lineTo(0, y + 22);
+          g.closePath(); g.fill();
         }
-        g.strokeStyle = "#7F1D1D";
-        g.lineWidth = 8;
-        g.strokeRect(4, 4, w - 8, h - 8);
+        g.strokeStyle = "#7F1D1D"; g.lineWidth = 10; g.strokeRect(5, 5, w - 10, h - 10);
+        // Rivets métalliques bleus aux 4 coins
+        g.fillStyle = "#2563EB";
+        [[18, 18], [w - 18, 18], [18, h - 18], [w - 18, h - 18]].forEach(([rx, ry]) => {
+          g.beginPath(); g.arc(rx, ry, 7, 0, Math.PI * 2); g.fill();
+        });
       }),
       { renderer }
     );
@@ -818,6 +844,10 @@
       trackBed,
       tramFront,
       tramSide,
+      tramRoof,
+      orangeMetroSide,
+      orangeMetroFront,
+      orangeMetroRoof,
       freightSide,
       amberRoof,
       rampTex,

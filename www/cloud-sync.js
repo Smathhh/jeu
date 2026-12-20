@@ -7,6 +7,7 @@
   const ACCOUNT_KEY = "kalimaplay_cloud_account";
   const DEFAULT_UNLOCKED = ["kimo", "nora"];
   const DEFAULT_BOARDS = ["classic"];
+  const DEFAULT_UPGRADES = { jetpack: 1, sneakers: 1, magnet: 1, mult: 1 };
   const LEGACY_CHAR_MAP = { jake: "kimo", tricky: "nora", fresh: "sami", ninja: "rayan", cyber: "maya", king: "tarik" };
   const VERCEL_FALLBACK_URL = "https://kalimaplay.vercel.app";
 
@@ -50,6 +51,14 @@
       });
     }
     const rawBoard = typeof src.selectedBoard === "string" ? src.selectedBoard.toLowerCase() : "classic";
+    const rawUpg = src.upgrades && typeof src.upgrades === "object" ? src.upgrades : {};
+    const clampLvl = (v) => Math.max(1, Math.min(5, num(v, 1)));
+    const upgrades = {
+      jetpack: clampLvl(rawUpg.jetpack),
+      sneakers: clampLvl(rawUpg.sneakers),
+      magnet: clampLvl(rawUpg.magnet),
+      mult: clampLvl(rawUpg.mult)
+    };
     return {
       coins: num(src.coins, 0),
       unlockedChars: Array.from(unlocked),
@@ -57,6 +66,8 @@
       unlockedBoards: Array.from(unlockedBoards),
       selectedBoard: unlockedBoards.has(rawBoard) ? rawBoard : "classic",
       hoverboards: num(src.hoverboards, 2),
+      headstarts: Math.min(99, num(src.headstarts, 1)),
+      upgrades,
       runnerBest: num(src.runnerBest, 0),
       runnerBestDist: num(src.runnerBestDist, 0),
       runnerAiWins: num(src.runnerAiWins, 0),
@@ -222,11 +233,21 @@
         const local = getProgress();
         const unlocked = Array.from(new Set([...local.unlockedChars, ...(data.progress.unlockedChars || [])]));
         const unlockedBoards = Array.from(new Set([...(local.unlockedBoards || DEFAULT_BOARDS), ...(data.progress.unlockedBoards || [])]));
+        const ru = data.progress.upgrades || {};
+        const lu = local.upgrades || DEFAULT_UPGRADES;
+        const upgrades = {
+          jetpack: Math.max(lu.jetpack || 1, ru.jetpack || 1),
+          sneakers: Math.max(lu.sneakers || 1, ru.sneakers || 1),
+          magnet: Math.max(lu.magnet || 1, ru.magnet || 1),
+          mult: Math.max(lu.mult || 1, ru.mult || 1)
+        };
         const localNewer = (local.updatedAt || 0) > (data.progress.updatedAt || 0);
         const merged = {
           ...(localNewer ? local : data.progress),
           unlockedChars: unlocked,
           unlockedBoards,
+          upgrades,
+          headstarts: Math.max(local.headstarts || 0, data.progress.headstarts || 0),
           runnerBest: Math.max(local.runnerBest, data.progress.runnerBest || 0),
           runnerBestDist: Math.max(local.runnerBestDist, data.progress.runnerBestDist || 0),
           runnerAiWins: Math.max(local.runnerAiWins, data.progress.runnerAiWins || 0),
@@ -304,6 +325,13 @@
       hoverboards: Math.max(local.hoverboards, Number(parsed.hoverboards) || 0),
       unlockedChars: Array.from(new Set([...local.unlockedChars, ...(parsed.unlockedChars || [])])),
       unlockedBoards: Array.from(new Set([...(local.unlockedBoards || DEFAULT_BOARDS), ...(parsed.unlockedBoards || [])])),
+      headstarts: Math.max(local.headstarts || 0, Number(parsed.headstarts) || 0),
+      upgrades: {
+        jetpack: Math.max((local.upgrades && local.upgrades.jetpack) || 1, Number(parsed.upgrades && parsed.upgrades.jetpack) || 1),
+        sneakers: Math.max((local.upgrades && local.upgrades.sneakers) || 1, Number(parsed.upgrades && parsed.upgrades.sneakers) || 1),
+        magnet: Math.max((local.upgrades && local.upgrades.magnet) || 1, Number(parsed.upgrades && parsed.upgrades.magnet) || 1),
+        mult: Math.max((local.upgrades && local.upgrades.mult) || 1, Number(parsed.upgrades && parsed.upgrades.mult) || 1)
+      },
       runnerBest: Math.max(local.runnerBest, Number(parsed.runnerBest) || 0),
       runnerBestDist: Math.max(local.runnerBestDist, Number(parsed.runnerBestDist) || 0),
       runnerAiWins: Math.max(local.runnerAiWins, Number(parsed.runnerAiWins) || 0),

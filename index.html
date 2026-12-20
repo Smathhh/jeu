@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <!-- Typographie chaleureuse & ludique : Baloo Bhaijaan 2 + Changa pour les titres, Tajawal + Cairo pour le corps -->
   <link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@600;700;800&family=Cairo:wght@600;700;800;900&family=Changa:wght@700;800&family=Tajawal:wght@500;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=25" />
+  <link rel="stylesheet" href="style.css?v=26" />
 </head>
 <body>
   <!-- Lettres de calligraphie arabe flottantes décoratives (style fait-main) -->
@@ -1257,7 +1257,10 @@
           </button>
         </div>
 
-        <!-- Bas droite : power-ups actifs en cercles avec timer radial + action rapide -->
+        <!-- Barres de power-up segmentées style Subway Surfers HD (bas centre) -->
+        <div id="runner-meters-bar" class="sr-meters-bar"></div>
+
+        <!-- Bas droite : power-ups actifs / Headstart / Super Saut rapide -->
         <div class="sr-thumb-right">
           <button type="button" id="runner-btn-boost" class="sr-boost-fab hidden" aria-label="Bonus rapide">
             <svg class="sr-ring-svg" viewBox="0 0 56 56" aria-hidden="true">
@@ -1269,20 +1272,56 @@
           <div id="runner-active-powers" class="sr-powers-row"></div>
         </div>
 
-        <!-- Overlay transparent Start / Pause / Game Over sur la scène 3D plein écran -->
-        <div id="runner-overlay" class="sr-overlay">
+        <!-- Écran d'accueil plein écran style Subway Surfers (TAP TO PLAY + dock 4 boutons) -->
+        <div id="runner-home-hud" class="sr-home-hud">
+          <div class="sr-home-top">
+            <button type="button" id="runner-btn-exit-hub" class="sr-exit-btn">← Menu</button>
+            <div class="sr-home-bank">
+              <span class="sr-bank-pill">🏆 <strong id="runner-home-best">0</strong></span>
+              <span class="sr-bank-pill">🛹 <strong id="runner-home-boards">0</strong></span>
+              <span class="sr-bank-pill">🪙 <strong id="runner-home-coins">0</strong></span>
+            </div>
+          </div>
+
+          <button type="button" id="runner-tap-play" class="sr-tap-zone" aria-label="Tap to Play">
+            <span class="sr-home-logo">ATLAS<br><span>RUSH 3D</span></span>
+            <span id="runner-tap-lbl" class="sr-tap-prompt">TAP TO PLAY</span>
+          </button>
+
+          <nav class="sr-home-dock" aria-label="Menu">
+            <button type="button" class="sr-dock-btn" id="runner-dock-me" data-sr-open="me">
+              <span class="sr-dock-icon" aria-hidden="true">🏃</span>
+              <span id="runner-dock-lbl-me">Persos</span>
+            </button>
+            <button type="button" class="sr-dock-btn" id="runner-dock-shop" data-sr-open="shop">
+              <span class="sr-dock-icon" aria-hidden="true">🛒</span>
+              <span id="runner-dock-lbl-shop">Shop</span>
+            </button>
+            <button type="button" class="sr-dock-btn" id="runner-dock-missions" data-sr-open="missions">
+              <span class="sr-dock-icon" aria-hidden="true">🎯</span>
+              <span id="runner-dock-lbl-missions">Missions</span>
+            </button>
+            <button type="button" class="sr-dock-btn" id="runner-dock-mode" data-sr-open="mode">
+              <span class="sr-dock-icon" aria-hidden="true">⚔️</span>
+              <span id="runner-dock-lbl-mode">Mode</span>
+            </button>
+          </nav>
+        </div>
+
+        <!-- Tiroir / Overlay compact : ME (Persos & Skates), SHOP (Upgrades), MISSIONS, MODE, PAUSE, GAME OVER -->
+        <div id="runner-overlay" class="sr-overlay hidden">
           <div class="sr-sheet">
             <div class="sr-sheet-top">
-              <button type="button" id="runner-btn-exit-hub" class="sr-exit-btn">← Menu</button>
+              <button type="button" id="runner-btn-close-sheet" class="sr-exit-btn">← Retour</button>
               <div class="sr-bank-group">
                 <span class="sr-bank-pill">🪙 <strong id="runner-bank-coins">0</strong></span>
-                <button type="button" id="runner-btn-buy-board" class="sr-buy-btn">+1 Board (100🪙)</button>
+                <button type="button" id="runner-btn-buy-board" class="sr-buy-btn">+1 Skate (100🪙)</button>
               </div>
             </div>
 
             <div class="sr-sheet-head">
               <h2 id="runner-overlay-title">Atlas Rush 3D</h2>
-              <p id="runner-overlay-desc">Surfe sur les toits dorés, réussis tes missions et bats l'IA !</p>
+              <p id="runner-overlay-desc">Choisis ton héros et ton skate !</p>
             </div>
 
             <!-- Écran de fin : Score & Meilleur Score -->
@@ -1304,36 +1343,44 @@
               </div>
             </div>
 
-            <!-- Onglets compacts Boutique : Persos / Skates / Missions -->
-            <div class="sr-shop-tabs" role="tablist">
-              <button type="button" class="sr-tab-btn active" role="tab" aria-selected="true" data-sr-tab="chars" id="runner-tab-chars">🏃 Persos</button>
-              <button type="button" class="sr-tab-btn" role="tab" aria-selected="false" data-sr-tab="boards" id="runner-tab-boards">🛹 Skates</button>
-              <button type="button" class="sr-tab-btn" role="tab" aria-selected="false" data-sr-tab="missions" id="runner-tab-missions">🎯 Missions</button>
+            <!-- Vue ME : Persos (10) & Skates (10) -->
+            <div class="sr-drawer-view" data-sr-view="me">
+              <div class="sr-shop-tabs two" role="tablist">
+                <button type="button" class="sr-tab-btn active" role="tab" aria-selected="true" data-sr-tab="chars" id="runner-tab-chars">🏃 Persos (10)</button>
+                <button type="button" class="sr-tab-btn" role="tab" aria-selected="false" data-sr-tab="boards" id="runner-tab-boards">🛹 Skates (10)</button>
+              </div>
+              <div class="sr-tab-panel" data-sr-panel="chars">
+                <div id="runner-char-grid" class="sr-char-grid"></div>
+              </div>
+              <div class="sr-tab-panel hidden" data-sr-panel="boards">
+                <div id="runner-board-grid" class="sr-board-grid"></div>
+              </div>
             </div>
 
-            <div class="sr-tab-panel" data-sr-panel="chars">
-              <div id="runner-char-grid" class="sr-char-grid"></div>
+            <!-- Vue SHOP : Headstarts, Skates & Améliorations permanentes Lv 1->5 -->
+            <div class="sr-drawer-view hidden" data-sr-view="shop">
+              <div id="runner-shop-list" class="sr-shop-list"></div>
             </div>
 
-            <div class="sr-tab-panel hidden" data-sr-panel="boards">
-              <div id="runner-board-grid" class="sr-board-grid"></div>
-            </div>
-
-            <div class="sr-tab-panel hidden" data-sr-panel="missions">
+            <!-- Vue MISSIONS -->
+            <div class="sr-drawer-view hidden" data-sr-view="missions">
               <div class="sr-missions-box">
                 <div id="runner-missions-header" class="sr-missions-head">🎯 Missions · Série #1 · x1</div>
                 <div id="runner-missions-list" class="sr-missions-list"></div>
               </div>
             </div>
 
-            <div class="sr-pills-row">
-              <button type="button" class="arcade-pill active" id="runner-mode-ai" data-runner-mode="vs_ai">Duel VS IA</button>
-              <button type="button" class="arcade-pill" id="runner-mode-solo" data-runner-mode="solo">Solo</button>
-            </div>
-            <div class="sr-pills-row">
-              <button type="button" class="arcade-pill diff-pill" data-runner-diff="hard">Difficile</button>
-              <button type="button" class="arcade-pill diff-pill active" data-runner-diff="extreme">Très Difficile</button>
-              <button type="button" class="arcade-pill diff-pill" data-runner-diff="nightmare">Cauchemar</button>
+            <!-- Vue MODE (Solo / VS IA & Difficulté) -->
+            <div class="sr-drawer-view hidden" data-sr-view="mode">
+              <div class="sr-pills-row">
+                <button type="button" class="arcade-pill active" id="runner-mode-ai" data-runner-mode="vs_ai">Duel VS IA</button>
+                <button type="button" class="arcade-pill" id="runner-mode-solo" data-runner-mode="solo">Solo</button>
+              </div>
+              <div class="sr-pills-row" style="margin-top:8px;">
+                <button type="button" class="arcade-pill diff-pill" data-runner-diff="hard">Difficile</button>
+                <button type="button" class="arcade-pill diff-pill active" data-runner-diff="extreme">Très Difficile</button>
+                <button type="button" class="arcade-pill diff-pill" data-runner-diff="nightmare">Cauchemar</button>
+              </div>
             </div>
 
             <button type="button" id="runner-btn-start" class="sr-play-cta">▶ JOUER</button>
@@ -1484,11 +1531,11 @@
 
   <script src="/socket.io/socket.io.js"></script>
   <script src="words.js?v=20"></script>
-  <script src="cloud-sync.js?v=22"></script>
+  <script src="cloud-sync.js?v=23"></script>
   <script src="three.min.js?v=20"></script>
-  <script src="asset-manager.js?v=23"></script>
+  <script src="asset-manager.js?v=24"></script>
   <script src="mission-system.js?v=20"></script>
-  <script src="runner.js?v=24"></script>
+  <script src="runner.js?v=25"></script>
   <script src="math-sudoku.js?v=20"></script>
   <script src="app.js?v=20"></script>
 </body>

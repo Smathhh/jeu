@@ -4310,6 +4310,260 @@ body.runner-fullscreen-active #screen-runner {
   box-shadow: 0 2px 0 #14532D;
 }
 
+/* ==================== SUBWAY SURFERS HD : ACCUEIL PLEIN ÉCRAN (TAP TO PLAY + DOCK) ==================== */
+.sr-home-hud {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  pointer-events: none;
+}
+.sr-home-hud.hidden { display: none; }
+
+.sr-home-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  pointer-events: auto;
+}
+.sr-home-bank {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.sr-home-bank .sr-bank-pill {
+  background: rgba(11, 23, 48, 0.72);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: #FEF08A;
+  border: 1.5px solid rgba(255, 255, 255, 0.28);
+  padding: 5px 10px;
+  font-size: 0.78rem;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+
+.sr-tap-zone {
+  flex: 1;
+  width: 100%;
+  border: none;
+  background: transparent;
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 8px 20px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.sr-home-logo {
+  font-family: "Baloo Bhaijaan 2", "Changa", sans-serif;
+  font-weight: 900;
+  font-size: clamp(2.1rem, 10vw, 3.1rem);
+  line-height: 0.88;
+  color: #FDE047;
+  text-align: center;
+  transform: rotate(-3deg);
+  -webkit-text-stroke: 3px #0B1730;
+  paint-order: stroke fill;
+  text-shadow: 0 5px 0 #0B1730, 0 10px 20px rgba(0, 0, 0, 0.42);
+}
+.sr-home-logo span {
+  color: #FFFFFF;
+  font-size: 0.78em;
+}
+.sr-tap-prompt {
+  display: inline-block;
+  background: linear-gradient(180deg, #15803D 0%, #166534 100%);
+  color: #FFFFFF;
+  border: 2.5px solid #FDE047;
+  border-radius: 999px;
+  padding: 10px 28px;
+  font-family: "Baloo Bhaijaan 2", "Changa", sans-serif;
+  font-size: 1.25rem;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  box-shadow: 0 4px 0 #0F3D22, 0 10px 22px rgba(0, 0, 0, 0.42);
+  animation: srTapPulse 1.45s ease-in-out infinite;
+}
+@keyframes srTapPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.06); }
+}
+
+.sr-home-dock {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  pointer-events: auto;
+}
+.sr-dock-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  background: rgba(11, 23, 48, 0.78);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: #FFFFFF;
+  border: 2px solid rgba(255, 255, 255, 0.32);
+  border-radius: 18px;
+  padding: 9px 4px 7px;
+  font-family: "Baloo Bhaijaan 2", "Changa", sans-serif;
+  font-size: 0.76rem;
+  font-weight: 800;
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.42);
+  cursor: pointer;
+}
+.sr-dock-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.42);
+}
+.sr-dock-icon {
+  font-size: 1.38rem;
+  line-height: 1;
+}
+
+/* ==================== BARRES DE POWER-UP SEGMENTÉES (BAS CENTRE, STYLE VIDÉO) ==================== */
+.sr-meters-bar {
+  position: fixed;
+  bottom: max(20px, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  z-index: 95;
+  pointer-events: none;
+  max-width: calc(100vw - 168px);
+}
+.sr-meter {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  background: rgba(248, 250, 252, 0.94);
+  border: 2.5px solid #0B1730;
+  border-radius: 12px;
+  padding: 3px 6px 3px 4px;
+  box-shadow: 0 3px 0 rgba(11, 23, 48, 0.55);
+}
+.sr-meter-ico {
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  background: #0369A1;
+  color: #FFFFFF;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.92rem;
+  line-height: 1;
+  flex-shrink: 0;
+}
+.sr-meter-segs {
+  display: flex;
+  gap: 2px;
+}
+.sr-seg {
+  width: 7px;
+  height: 16px;
+  border-radius: 2px;
+  background: rgba(15, 23, 42, 0.16);
+}
+.sr-seg.on.board { background: #65A30D; }
+.sr-seg.on.sneakers { background: #EAB308; }
+.sr-seg.on.magnet { background: #DC2626; }
+.sr-seg.on.jetpack { background: #EA580C; }
+.sr-seg.on.mult { background: #7C3AED; }
+
+/* ==================== SHOP : LISTE D'AMÉLIORATIONS LV 1->5 ==================== */
+.sr-shop-tabs.two {
+  grid-template-columns: repeat(2, 1fr);
+}
+.sr-drawer-view.hidden { display: none; }
+.sr-shop-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  max-height: 240px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+.sr-shop-row {
+  display: grid;
+  grid-template-columns: 38px 1fr auto;
+  align-items: center;
+  gap: 9px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1.5px solid rgba(255, 255, 255, 0.16);
+  border-radius: 14px;
+  padding: 7px 9px;
+}
+.sr-shop-ico {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: rgba(15, 23, 42, 0.6);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.28rem;
+}
+.sr-shop-info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.sr-shop-info strong {
+  font-size: 0.8rem;
+  font-weight: 900;
+  color: #FFFFFF;
+}
+.sr-shop-info small {
+  font-size: 0.68rem;
+  color: #E2E8F0;
+}
+.sr-lvl-bars {
+  display: flex;
+  gap: 3px;
+  margin-top: 2px;
+}
+.sr-lvl-pip {
+  width: 18px;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.2);
+}
+.sr-lvl-pip.on {
+  background: #22C55E;
+}
+.sr-shop-buy {
+  border: 1.5px solid #86EFAC;
+  background: linear-gradient(180deg, #15803D 0%, #166534 100%);
+  color: #FFFFFF;
+  border-radius: 999px;
+  padding: 6px 11px;
+  font-size: 0.74rem;
+  font-weight: 900;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.sr-shop-buy.max {
+  background: #0369A1;
+  border-color: #7DD3FC;
+  cursor: default;
+}
+
 .sr-loader {
   position: fixed;
   inset: 0;

@@ -1331,6 +1331,8 @@ function sanitizeProgress(raw) {
     });
   }
   const rawBoard = typeof src.selectedBoard === "string" ? src.selectedBoard.toLowerCase() : "classic";
+  const rawUpg = src.upgrades && typeof src.upgrades === "object" ? src.upgrades : {};
+  const clampLvl = (v) => Math.max(1, Math.min(5, num(v, 1)));
   return {
     coins: Math.min(9999999, num(src.coins, 0)),
     unlockedChars: Array.from(unlocked),
@@ -1338,6 +1340,13 @@ function sanitizeProgress(raw) {
     unlockedBoards: Array.from(unlockedBoards),
     selectedBoard: unlockedBoards.has(rawBoard) ? rawBoard : "classic",
     hoverboards: Math.min(999, num(src.hoverboards, 2)),
+    headstarts: Math.min(99, num(src.headstarts, 1)),
+    upgrades: {
+      jetpack: clampLvl(rawUpg.jetpack),
+      sneakers: clampLvl(rawUpg.sneakers),
+      magnet: clampLvl(rawUpg.magnet),
+      mult: clampLvl(rawUpg.mult)
+    },
     runnerBest: Math.min(99999999, num(src.runnerBest, 0)),
     runnerBestDist: Math.min(9999999, num(src.runnerBestDist, 0)),
     runnerAiWins: Math.min(999999, num(src.runnerAiWins, 0)),
@@ -1366,6 +1375,13 @@ function mergeProgress(cloudRaw, localRaw, preferUnionMax = false) {
     unlockedBoards: Array.from(unlockedBoards),
     selectedBoard: unlockedBoards.has(newer.selectedBoard) ? newer.selectedBoard : "classic",
     hoverboards: preferUnionMax ? Math.max(cloud.hoverboards, local.hoverboards) : newer.hoverboards,
+    headstarts: preferUnionMax ? Math.max(cloud.headstarts || 0, local.headstarts || 0) : (newer.headstarts || 0),
+    upgrades: {
+      jetpack: Math.max((cloud.upgrades && cloud.upgrades.jetpack) || 1, (local.upgrades && local.upgrades.jetpack) || 1),
+      sneakers: Math.max((cloud.upgrades && cloud.upgrades.sneakers) || 1, (local.upgrades && local.upgrades.sneakers) || 1),
+      magnet: Math.max((cloud.upgrades && cloud.upgrades.magnet) || 1, (local.upgrades && local.upgrades.magnet) || 1),
+      mult: Math.max((cloud.upgrades && cloud.upgrades.mult) || 1, (local.upgrades && local.upgrades.mult) || 1)
+    },
     runnerBest: Math.max(cloud.runnerBest, local.runnerBest),
     runnerBestDist: Math.max(cloud.runnerBestDist, local.runnerBestDist),
     runnerAiWins: Math.max(cloud.runnerAiWins, local.runnerAiWins),

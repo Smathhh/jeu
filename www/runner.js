@@ -1,260 +1,107 @@
-// ==================== SUBWAY RUSH 3D : GRAPHIQUES SUBWAY SURFERS, 6 PERSOS, TRAINS & VS IA ====================
+// ==================== SUBWAY RUSH 3D : MOTEUR WEBGL THREE.JS FULLSCREEN ====================
 (function () {
   "use strict";
 
   const BOARD_COST = 100;
+  const LANE_X = [-2.55, 0, 2.55];
+  const TRAIN_HEIGHT = 2.65;
+  const SEG_LEN = 26;
+  const NUM_SEGS = 6;
 
-  // 6 personnages jouables avec apparence 3D unique & bonus réel en jeu
+  // 6 personnages jouables avec apparence 3D articulée unique & bonus réel
   const CHARACTERS = [
     {
-      id: "jake",
-      name: "Jake",
-      cost: 0,
-      perkFr: "Équilibré",
-      perkAr: "متوازن",
-      perkEn: "Balanced",
-      skin: "#F4C29F",
-      jacket: "#2563EB",
-      pants: "#1E3A8A",
-      hat: "#DC2626",
-      hatType: "cap",
-      shoes: "#FACC15",
-      accent: "#FFFFFF",
-      boardColor: "#06B6D4"
+      id: "jake", name: "Jake", cost: 0,
+      perkFr: "Équilibré", perkAr: "متوازن", perkEn: "Balanced",
+      skin: 0xf4c29f, jacket: 0x2563eb, pants: 0x1e3a8a, hat: 0xdc2626,
+      hatType: "cap", shoes: 0xfacc15, accent: 0xffffff, board: 0xef4444, cssJacket: "#2563EB", cssHat: "#DC2626", cssSkin: "#F4C29F"
     },
     {
-      id: "tricky",
-      name: "Tricky",
-      cost: 0,
-      perkFr: "Aimant +30%",
-      perkAr: "مغناطيس +30%",
-      perkEn: "Magnet +30%",
-      skin: "#F7CBA8",
-      jacket: "#F8FAFC",
-      pants: "#0D9488",
-      hat: "#E11D48",
-      hatType: "beanie",
-      shoes: "#EC4899",
-      accent: "#FDE047",
-      boardColor: "#EC4899"
+      id: "tricky", name: "Tricky", cost: 0,
+      perkFr: "Aimant +30%", perkAr: "مغناطيس +30%", perkEn: "Magnet +30%",
+      skin: 0xf6c59f, jacket: 0xf8fafc, pants: 0x6087b8, hat: 0xd92638,
+      hatType: "beanie", shoes: 0xf43f5e, accent: 0xfde047, board: 0xdc2626, cssJacket: "#F8FAFC", cssHat: "#D92638", cssSkin: "#F6C59F"
     },
     {
-      id: "fresh",
-      name: "Fresh",
-      cost: 250,
-      perkFr: "+1 Board/course",
-      perkAr: "+1 لوح مجاني",
-      perkEn: "+1 Free Board",
-      skin: "#9D6B48",
-      jacket: "#EA580C",
-      pants: "#334155",
-      hat: "#111827",
-      hatType: "hitop",
-      shoes: "#22D3EE",
-      accent: "#38BDF8",
-      boardColor: "#F97316"
+      id: "fresh", name: "Fresh", cost: 250,
+      perkFr: "+1 Board/course", perkAr: "+1 لوح مجاني", perkEn: "+1 Free Board",
+      skin: 0x9d6b48, jacket: 0xea580c, pants: 0x334155, hat: 0x111827,
+      hatType: "hitop", shoes: 0x22d3ee, accent: 0x38bdf8, board: 0xf97316, cssJacket: "#EA580C", cssHat: "#111827", cssSkin: "#9D6B48"
     },
     {
-      id: "ninja",
-      name: "Ninja",
-      cost: 500,
-      perkFr: "Esquive x1.4",
-      perkAr: "سرعة حركة x1.4",
-      perkEn: "Fast Lane Switch",
-      skin: "#E8BE9E",
-      jacket: "#0F172A",
-      pants: "#1E293B",
-      hat: "#0F172A",
-      hatType: "ninja",
-      shoes: "#B91C1C",
-      accent: "#EF4444",
-      boardColor: "#EF4444"
+      id: "ninja", name: "Ninja", cost: 500,
+      perkFr: "Esquive x1.4", perkAr: "حركة x1.4", perkEn: "Fast Switch",
+      skin: 0xe8be9e, jacket: 0x0f172a, pants: 0x1e293b, hat: 0x0f172a,
+      hatType: "ninja", shoes: 0xb91c1c, accent: 0xef4444, board: 0xb91c1c, cssJacket: "#0F172A", cssHat: "#EF4444", cssSkin: "#E8BE9E"
     },
     {
-      id: "cyber",
-      name: "Cyber",
-      cost: 900,
-      perkFr: "Score +25%",
-      perkAr: "نقاط +25%",
-      perkEn: "Score +25%",
-      skin: "#EFC8AA",
-      jacket: "#F43F5E",
-      pants: "#0F172A",
-      hat: "#06B6D4",
-      hatType: "visor",
-      shoes: "#06B6D4",
-      accent: "#22D3EE",
-      boardColor: "#22D3EE"
+      id: "cyber", name: "Cyber", cost: 900,
+      perkFr: "Score +25%", perkAr: "نقاط +25%", perkEn: "Score +25%",
+      skin: 0xefc8aa, jacket: 0xf43f5e, pants: 0x0f172a, hat: 0x06b6d4,
+      hatType: "visor", shoes: 0x06b6d4, accent: 0x22d3ee, board: 0x06b6d4, cssJacket: "#F43F5E", cssHat: "#06B6D4", cssSkin: "#EFC8AA"
     },
     {
-      id: "king",
-      name: "Sultan",
-      cost: 1500,
-      perkFr: "Bouclier + Pièces ×2",
-      perkAr: "درع + عملات ×2",
-      perkEn: "Shield + 2× Coins",
-      skin: "#DCAC88",
-      jacket: "#991B1B",
-      pants: "#1E293B",
-      hat: "#F59E0B",
-      hatType: "crown",
-      shoes: "#F59E0B",
-      accent: "#FDE047",
-      boardColor: "#F59E0B"
+      id: "king", name: "Sultan", cost: 1500,
+      perkFr: "Bouclier + ×2", perkAr: "درع + ×2", perkEn: "Shield + 2×",
+      skin: 0xdcac88, jacket: 0x991b1b, pants: 0x1e293b, hat: 0xf59e0b,
+      hatType: "crown", shoes: 0xf59e0b, accent: 0xfde047, board: 0xf59e0b, cssJacket: "#991B1B", cssHat: "#F59E0B", cssSkin: "#DCAC88"
     }
-  ];
-
-  const TRAIN_LIVERIES = [
-    { body: "#2563EB", stripe: "#FACC15", graffiti: "#EC4899", roof: "#CBD5E1", route: "M1" },
-    { body: "#DC2626", stripe: "#FFFFFF", graffiti: "#22D3EE", roof: "#E2E8F0", route: "M2" },
-    { body: "#059669", stripe: "#FDE047", graffiti: "#F97316", roof: "#D1FAE5", route: "M3" },
-    { body: "#D97706", stripe: "#0F172A", graffiti: "#38BDF8", roof: "#FEF3C7", route: "EX" }
   ];
 
   const DIFFICULTIES = {
     hard: {
-      key: "hard",
-      labelFr: "Difficile",
-      labelAr: "صعب",
-      labelEn: "Hard",
-      baseSpeed: 24,
-      maxSpeed: 54,
-      accel: 0.72,
-      waveGapMin: 20,
-      waveGapMax: 27,
-      movingTrains: false,
-      aiEvasion: 0.92,
-      aiBasePace: 0.99,
-      targetDist: 1200,
-      doubleChance: 0.45
+      key: "hard", labelFr: "Difficile", labelAr: "صعب", labelEn: "Hard",
+      baseSpeed: 24, maxSpeed: 48, accel: 0.55, waveGapMin: 22, waveGapMax: 29,
+      movingTrains: false, aiEvasion: 0.92, aiPace: 0.99, targetDist: 1200, doubleChance: 0.45
     },
     extreme: {
-      key: "extreme",
-      labelFr: "Très Difficile",
-      labelAr: "صعب جداً",
-      labelEn: "Extreme",
-      baseSpeed: 30,
-      maxSpeed: 64,
-      accel: 0.95,
-      waveGapMin: 16.5,
-      waveGapMax: 22.5,
-      movingTrains: true,
-      aiEvasion: 0.96,
-      aiBasePace: 1.03,
-      targetDist: 1800,
-      doubleChance: 0.65
+      key: "extreme", labelFr: "Très Difficile", labelAr: "صعب جداً", labelEn: "Extreme",
+      baseSpeed: 30, maxSpeed: 58, accel: 0.78, waveGapMin: 18, waveGapMax: 24,
+      movingTrains: true, aiEvasion: 0.96, aiPace: 1.03, targetDist: 1800, doubleChance: 0.65
     },
     nightmare: {
-      key: "nightmare",
-      labelFr: "Cauchemar",
-      labelAr: "كابوس",
-      labelEn: "Nightmare",
-      baseSpeed: 36,
-      maxSpeed: 76,
-      accel: 1.18,
-      waveGapMin: 14,
-      waveGapMax: 19.5,
-      movingTrains: true,
-      aiEvasion: 0.99,
-      aiBasePace: 1.06,
-      targetDist: 2500,
-      doubleChance: 0.8
+      key: "nightmare", labelFr: "Cauchemar", labelAr: "كابوس", labelEn: "Nightmare",
+      baseSpeed: 36, maxSpeed: 68, accel: 1.0, waveGapMin: 15, waveGapMax: 21,
+      movingTrains: true, aiEvasion: 0.99, aiPace: 1.06, targetDist: 2500, doubleChance: 0.8
     }
   };
 
   const UI_TEXT = {
     fr: {
-      title: "Subway Rush 3D",
-      subtitle: "Surfe sur les trains, débloque 6 persos et bats l'IA !",
-      solo: "Solo Extrême",
-      vsAi: "Duel VS IA",
-      start: "Jouer",
-      restart: "Rejouer",
-      score: "Score",
-      dist: "Dist.",
-      coins: "Pièces",
-      best: "Record",
-      aiLabel: "IA",
-      winTitle: "Victoire contre l'IA !",
-      loseTitle: "L'IA t'a battu !",
-      crashTitle: "Arrêté par l'inspecteur !",
-      hint: "Swipe (← → ↑ ↓) · Double-tap = Hoverboard · Clavier OK",
-      boardOn: "Hoverboard !",
-      jetpackOn: "Jetpack !",
-      sneakersOn: "Super Baskets !",
-      magnetOn: "Aimant !",
-      multOn: "Score ×2 !",
-      shieldSaved: "Bouclier sauvé !",
-      boardSaved: "Board détruit — Sauvé !",
-      aiCrashed: "L'IA s'est écrasée !",
-      readyTitle: "Prêt à surfer ?",
-      readyDesc: "Monte sur les rampes pour courir sur le toit des trains et échappe à l'inspecteur !",
-      equipped: "Équipé",
-      select: "Choisir",
-      buyBoard: "+1 Board",
-      notEnough: "Pas assez de pièces !"
+      start: "JOUER", resume: "REPRENDRE", restart: "REJOUER", menu: "← Menu",
+      solo: "Solo Extrême", vsAi: "Duel VS IA",
+      readyTitle: "Subway Rush 3D", readySub: "Surfe sur les toits, évite les métros et bats l'IA !",
+      pausedTitle: "En pause", pausedSub: "Touchez Reprendre pour continuer la course.",
+      winTitle: "Victoire contre l'IA !", loseTitle: "L'IA t'a battu !", crashTitle: "Arrêté par l'inspecteur !",
+      equipped: "Équipé", select: "Choisir", buyBoard: "+1 Board",
+      boardOn: "Hoverboard !", jetpackOn: "Jetpack !", sneakersOn: "Super Baskets !",
+      magnetOn: "Aimant !", multOn: "Score ×2 !", savedBoard: "Hoverboard détruit — Sauvé !",
+      savedShield: "Bouclier sauvé !", aiCrashed: "L'IA s'est écrasée !", notEnough: "Pas assez de pièces !",
+      aiLabel: "IA"
     },
     ar: {
-      title: "سابوي رش 3D",
-      subtitle: "اركض فوق القطارات، افتح 6 شخصيات واهزم الذكاء الاصطناعي!",
-      solo: "فردي صعب",
-      vsAi: "ضد IA",
-      start: "ابدأ",
-      restart: "أعد اللعب",
-      score: "النقاط",
-      dist: "المسافة",
-      coins: "العملات",
-      best: "أفضل رقم",
-      aiLabel: "IA",
-      winTitle: "فزت على الذكاء الاصطناعي!",
-      loseTitle: "الذكاء الاصطناعي فاز!",
-      crashTitle: "أمسك بك المفتش!",
-      hint: "اسحب (← → ↑ ↓) · نقرتان = لوح طائر",
-      boardOn: "لوح طائر!",
-      jetpackOn: "جيت باك!",
-      sneakersOn: "حذاء قفز خارق!",
-      magnetOn: "مغناطيس!",
-      multOn: "مضاعف ×2!",
-      shieldSaved: "الدرع أنقذك!",
-      boardSaved: "اللوح أنقذك!",
-      aiCrashed: "الذكاء الاصطناعي اصطدم!",
-      readyTitle: "مستعد للجري؟",
-      readyDesc: "اصعد المنحدرات للركض فوق القطارات واهرب من المفتش والكلب!",
-      equipped: "مُختار",
-      select: "اختيار",
-      buyBoard: "+1 لوح",
-      notEnough: "عملات غير كافية!"
+      start: "ابدأ", resume: "متابعة", restart: "أعد اللعب", menu: "القائمة",
+      solo: "فردي صعب", vsAi: "ضد IA",
+      readyTitle: "سابوي رش \u20663D\u2069", readySub: "اركض فوق القطارات، تفادى المترو واهزم \u2066IA\u2069!",
+      pausedTitle: "متوقف مؤقتاً", pausedSub: "اضغط متابعة لمواصلة السباق.",
+      winTitle: "فزت على الذكاء الاصطناعي!", loseTitle: "الذكاء الاصطناعي فاز!", crashTitle: "أمسك بك المفتش!",
+      equipped: "مُختار", select: "اختيار", buyBoard: "+1 لوح",
+      boardOn: "لوح طائر!", jetpackOn: "جيت باك!", sneakersOn: "حذاء خارق!",
+      magnetOn: "مغناطيس!", multOn: "مضاعف ×2!", savedBoard: "اللوح أنقذك!",
+      savedShield: "الدرع أنقذك!", aiCrashed: "الذكاء الاصطناعي اصطدم!", notEnough: "عملات غير كافية!",
+      aiLabel: "IA"
     },
     en: {
-      title: "Subway Rush 3D",
-      subtitle: "Surf train roofs, unlock 6 characters & beat the AI!",
-      solo: "Extreme Solo",
-      vsAi: "Duel VS AI",
-      start: "Play",
-      restart: "Play Again",
-      score: "Score",
-      dist: "Dist.",
-      coins: "Coins",
-      best: "Best",
-      aiLabel: "AI",
-      winTitle: "You beat the AI!",
-      loseTitle: "AI beat you!",
-      crashTitle: "Caught by the Inspector!",
-      hint: "Swipe (← → ↑ ↓) · Double-tap = Hoverboard · Keys OK",
-      boardOn: "Hoverboard!",
-      jetpackOn: "Jetpack!",
-      sneakersOn: "Super Sneakers!",
-      magnetOn: "Magnet!",
-      multOn: "2× Multiplier!",
-      shieldSaved: "Shield saved you!",
-      boardSaved: "Hoverboard saved you!",
-      aiCrashed: "AI crashed!",
-      readyTitle: "Ready to surf?",
-      readyDesc: "Hit ramps to surf train roofs and outrun the inspector & dog!",
-      equipped: "Equipped",
-      select: "Select",
-      buyBoard: "+1 Board",
-      notEnough: "Not enough coins!"
+      start: "PLAY", resume: "RESUME", restart: "PLAY AGAIN", menu: "← Menu",
+      solo: "Extreme Solo", vsAi: "Duel VS AI",
+      readyTitle: "Subway Rush 3D", readySub: "Surf train roofs, dodge metros & beat the AI!",
+      pausedTitle: "Paused", pausedSub: "Tap Resume to keep running.",
+      winTitle: "You beat the AI!", loseTitle: "AI beat you!", crashTitle: "Caught by the Inspector!",
+      equipped: "Equipped", select: "Select", buyBoard: "+1 Board",
+      boardOn: "Hoverboard!", jetpackOn: "Jetpack!", sneakersOn: "Super Sneakers!",
+      magnetOn: "Magnet!", multOn: "2× Multiplier!", savedBoard: "Hoverboard saved you!",
+      savedShield: "Shield saved you!", aiCrashed: "AI crashed!", notEnough: "Not enough coins!",
+      aiLabel: "AI"
     }
   };
 
@@ -262,9 +109,7 @@
     const l = document.documentElement.getAttribute("lang");
     return UI_TEXT[l] ? l : "fr";
   }
-  function t(key) {
-    return UI_TEXT[getLang()][key] || UI_TEXT.fr[key] || key;
-  }
+  function t(k) { return UI_TEXT[getLang()][k] || UI_TEXT.fr[k] || k; }
   function diffLabel(k) {
     const d = DIFFICULTIES[k] || DIFFICULTIES.extreme;
     const l = getLang();
@@ -274,36 +119,28 @@
     const l = getLang();
     return l === "ar" ? c.perkAr : l === "en" ? c.perkEn : c.perkFr;
   }
-  function getChar(id) {
-    return CHARACTERS.find((c) => c.id === id) || CHARACTERS[0];
-  }
+  function getChar(id) { return CHARACTERS.find((c) => c.id === id) || CHARACTERS[0]; }
 
-  // ==================== PERSISTENCE CLOUD (OU LOCALSTORAGE FALLBACK) ====================
   function getMeta() {
-    if (window.KalimaCloud && window.KalimaCloud.getProgress) {
-      return window.KalimaCloud.getProgress();
-    }
+    if (window.KalimaCloud && window.KalimaCloud.getProgress) return window.KalimaCloud.getProgress();
     return {
       coins: parseInt(localStorage.getItem("kalimaplay_coins_fb") || "0", 10) || 0,
       unlockedChars: ["jake", "tricky"],
-      selectedChar: "jake",
-      hoverboards: 2,
+      selectedChar: "tricky",
+      hoverboards: 3,
       runnerBest: parseInt(localStorage.getItem("kalimaplay_runner_best") || "0", 10) || 0,
       runnerAiWins: parseInt(localStorage.getItem("kalimaplay_runner_ai_wins") || "0", 10) || 0
     };
   }
-
   function mutateMeta(fn) {
-    if (window.KalimaCloud && window.KalimaCloud.updateProgress) {
-      return window.KalimaCloud.updateProgress(fn);
-    }
+    if (window.KalimaCloud && window.KalimaCloud.updateProgress) return window.KalimaCloud.updateProgress(fn);
     const m = getMeta();
     fn(m);
     localStorage.setItem("kalimaplay_coins_fb", String(m.coins));
     return m;
   }
 
-  // ==================== AUDIO WEB API ====================
+  // Audio SFX léger
   let audioCtx = null;
   function playSfx(type) {
     if (window.isKalimaSoundEnabled && !window.isKalimaSoundEnabled()) return;
@@ -315,394 +152,847 @@
       }
       if (audioCtx.state === "suspended") audioCtx.resume();
       const now = audioCtx.currentTime;
-      const osc = audioCtx.createOscillator();
+      const o = audioCtx.createOscillator();
       const g = audioCtx.createGain();
-      osc.connect(g);
-      g.connect(audioCtx.destination);
-
+      o.connect(g); g.connect(audioCtx.destination);
       if (type === "coin") {
-        osc.type = "triangle";
-        osc.frequency.setValueAtTime(920, now);
-        osc.frequency.exponentialRampToValueAtTime(1480, now + 0.07);
-        g.gain.setValueAtTime(0.07, now);
-        g.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
-        osc.start(now);
-        osc.stop(now + 0.11);
+        o.type = "triangle"; o.frequency.setValueAtTime(920, now); o.frequency.exponentialRampToValueAtTime(1480, now + 0.06);
+        g.gain.setValueAtTime(0.06, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+        o.start(now); o.stop(now + 0.11);
       } else if (type === "jump") {
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(280, now);
-        osc.frequency.exponentialRampToValueAtTime(620, now + 0.12);
-        g.gain.setValueAtTime(0.06, now);
-        g.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
-        osc.start(now);
-        osc.stop(now + 0.15);
+        o.type = "sine"; o.frequency.setValueAtTime(280, now); o.frequency.exponentialRampToValueAtTime(620, now + 0.12);
+        g.gain.setValueAtTime(0.055, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+        o.start(now); o.stop(now + 0.15);
       } else if (type === "slide") {
-        osc.type = "sawtooth";
-        osc.frequency.setValueAtTime(210, now);
-        osc.frequency.exponentialRampToValueAtTime(90, now + 0.12);
-        g.gain.setValueAtTime(0.04, now);
-        g.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
-        osc.start(now);
-        osc.stop(now + 0.14);
+        o.type = "sawtooth"; o.frequency.setValueAtTime(210, now); o.frequency.exponentialRampToValueAtTime(90, now + 0.11);
+        g.gain.setValueAtTime(0.04, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+        o.start(now); o.stop(now + 0.14);
       } else if (type === "power") {
-        osc.type = "triangle";
-        osc.frequency.setValueAtTime(480, now);
-        osc.frequency.exponentialRampToValueAtTime(1120, now + 0.22);
-        g.gain.setValueAtTime(0.08, now);
-        g.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
-        osc.start(now);
-        osc.stop(now + 0.26);
+        o.type = "triangle"; o.frequency.setValueAtTime(480, now); o.frequency.exponentialRampToValueAtTime(1120, now + 0.22);
+        g.gain.setValueAtTime(0.08, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+        o.start(now); o.stop(now + 0.26);
       } else if (type === "crash") {
-        osc.type = "square";
-        osc.frequency.setValueAtTime(160, now);
-        osc.frequency.exponentialRampToValueAtTime(40, now + 0.35);
-        g.gain.setValueAtTime(0.1, now);
-        g.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
-        osc.start(now);
-        osc.stop(now + 0.4);
+        o.type = "square"; o.frequency.setValueAtTime(160, now); o.frequency.exponentialRampToValueAtTime(42, now + 0.34);
+        g.gain.setValueAtTime(0.09, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+        o.start(now); o.stop(now + 0.4);
       } else if (type === "win") {
         [523, 659, 784, 1046].forEach((f, i) => {
-          const o = audioCtx.createOscillator();
-          const gn = audioCtx.createGain();
-          o.type = "triangle";
-          o.frequency.setValueAtTime(f, now + i * 0.08);
-          gn.gain.setValueAtTime(0.08, now + i * 0.08);
-          gn.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.18);
-          o.connect(gn);
-          gn.connect(audioCtx.destination);
-          o.start(now + i * 0.08);
-          o.stop(now + i * 0.08 + 0.2);
+          const ox = audioCtx.createOscillator();
+          const gx = audioCtx.createGain();
+          ox.type = "triangle"; ox.frequency.setValueAtTime(f, now + i * 0.08);
+          gx.gain.setValueAtTime(0.07, now + i * 0.08); gx.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.18);
+          ox.connect(gx); gx.connect(audioCtx.destination);
+          ox.start(now + i * 0.08); ox.stop(now + i * 0.08 + 0.2);
         });
       }
     } catch (_) {}
   }
 
-  // ==================== ÉTAT DU JEU ====================
+  // ==================== TEXTURES PROCÉDURALES HAUTE QUALITÉ ====================
+  function makeCanvasTex(w, h, drawFn, repeatX = 1, repeatY = 1) {
+    const c = document.createElement("canvas");
+    c.width = w; c.height = h;
+    drawFn(c.getContext("2d"), w, h);
+    const tex = new THREE.CanvasTexture(c);
+    tex.encoding = THREE.sRGBEncoding;
+    if (repeatX > 1 || repeatY > 1) {
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(repeatX, repeatY);
+    }
+    return tex;
+  }
+
+  function buildTextures() {
+    const trackBed = makeCanvasTex(512, 512, (g, w, h) => {
+      g.fillStyle = "#b8b4aa";
+      g.fillRect(0, 0, w, h);
+      // Graviers ballast
+      for (let i = 0; i < 1600; i++) {
+        const v = 135 + Math.floor(Math.random() * 65);
+        g.fillStyle = `rgb(${v},${v - 4},${v - 10})`;
+        g.fillRect(Math.random() * w, Math.random() * h, 4, 4);
+      }
+      // Traverses bois sur 3 voies
+      const centers = [w * 0.17, w * 0.5, w * 0.83];
+      for (let y = 0; y < h; y += 64) {
+        centers.forEach((cx) => {
+          g.fillStyle = "#5b514a";
+          g.fillRect(cx - 56, y + 10, 112, 18);
+          g.fillStyle = "#463d37";
+          g.fillRect(cx - 56, y + 26, 112, 4);
+        });
+      }
+    }, 1, 2);
+
+    const corrugatedRed = makeCanvasTex(256, 256, (g, w, h) => {
+      g.fillStyle = "#a33c33";
+      g.fillRect(0, 0, w, h);
+      for (let y = 0; y < h; y += 22) {
+        g.fillStyle = "#bd4b40";
+        g.fillRect(0, y, w, 10);
+        g.fillStyle = "#7a2720";
+        g.fillRect(0, y + 16, w, 4);
+      }
+    }, 1, 2);
+
+    const metroFront = makeCanvasTex(256, 256, (g, w, h) => {
+      g.fillStyle = "#f1f5f9";
+      g.fillRect(0, 0, w, h);
+      // Bande haute noire arrondie
+      g.fillStyle = "#1e293b";
+      g.fillRect(20, 18, w - 40, 152);
+      // Pare-brise bleu ciel brillant
+      const wg = g.createLinearGradient(0, 42, 0, 156);
+      wg.addColorStop(0, "#38bdf8");
+      wg.addColorStop(0.55, "#0ea5e9");
+      wg.addColorStop(1, "#0284c7");
+      g.fillStyle = wg;
+      g.fillRect(36, 40, w - 72, 110);
+      // Reflet vitre
+      g.fillStyle = "rgba(255,255,255,0.3)";
+      g.beginPath();
+      g.moveTo(42, 46); g.lineTo(135, 46); g.lineTo(68, 146); g.lineTo(42, 146); g.fill();
+      // Phares jaunes lumineux
+      g.fillStyle = "#fef08a";
+      g.beginPath(); g.arc(62, 198, 16, 0, Math.PI * 2); g.fill();
+      g.beginPath(); g.arc(w - 62, 198, 16, 0, Math.PI * 2); g.fill();
+      g.fillStyle = "#f59e0b";
+      g.beginPath(); g.arc(62, 198, 8, 0, Math.PI * 2); g.fill();
+      g.beginPath(); g.arc(w - 62, 198, 8, 0, Math.PI * 2); g.fill();
+      // Pare-chocs
+      g.fillStyle = "#334155";
+      g.fillRect(10, 224, w - 20, 28);
+    });
+
+    const metroSide = makeCanvasTex(512, 256, (g, w, h) => {
+      g.fillStyle = "#f8fafc";
+      g.fillRect(0, 0, w, h);
+      g.fillStyle = "#c4b5fd";
+      g.fillRect(0, 190, w, 28);
+      g.fillStyle = "#334155";
+      g.fillRect(0, 218, w, 38);
+      for (let x = 22; x < w - 20; x += 82) {
+        g.fillStyle = "#1e293b";
+        g.fillRect(x - 4, 48, 66, 98);
+        const wg = g.createLinearGradient(0, 52, 0, 140);
+        wg.addColorStop(0, "#7dd3fc");
+        wg.addColorStop(1, "#0284c7");
+        g.fillStyle = wg;
+        g.fillRect(x + 2, 54, 54, 86);
+      }
+    });
+
+    const coalTex = makeCanvasTex(256, 256, (g, w, h) => {
+      g.fillStyle = "#292524";
+      g.fillRect(0, 0, w, h);
+      for (let i = 0; i < 650; i++) {
+        const v = 32 + Math.floor(Math.random() * 68);
+        g.fillStyle = `rgb(${v},${v},${v - 2})`;
+        g.beginPath();
+        g.arc(Math.random() * w, Math.random() * h, 4 + Math.random() * 9, 0, Math.PI * 2);
+        g.fill();
+      }
+    });
+
+    const starCoin = makeCanvasTex(128, 128, (g, w, h) => {
+      const grad = g.createRadialGradient(w * 0.4, h * 0.35, 8, w * 0.5, h * 0.5, w * 0.5);
+      grad.addColorStop(0, "#fef08a");
+      grad.addColorStop(0.65, "#facc15");
+      grad.addColorStop(1, "#d97706");
+      g.fillStyle = grad;
+      g.fillRect(0, 0, w, h);
+      g.strokeStyle = "#b45309";
+      g.lineWidth = 10;
+      g.beginPath(); g.arc(64, 64, 54, 0, Math.PI * 2); g.stroke();
+      // Étoile centrale dorée
+      g.fillStyle = "#f59e0b";
+      g.beginPath();
+      for (let i = 0; i < 10; i++) {
+        const r = i % 2 === 0 ? 34 : 15;
+        const a = (i * Math.PI) / 5 - Math.PI / 2;
+        const px = 64 + Math.cos(a) * r;
+        const py = 64 + Math.sin(a) * r;
+        if (i === 0) g.moveTo(px, py); else g.lineTo(px, py);
+      }
+      g.closePath(); g.fill();
+    });
+
+    const barrierTex = makeCanvasTex(256, 96, (g, w, h) => {
+      g.fillStyle = "#dc2626";
+      g.fillRect(0, 0, w, h);
+      g.fillStyle = "#ffffff";
+      for (let x = -40; x < w + 40; x += 64) {
+        g.beginPath();
+        g.moveTo(x, 0); g.lineTo(x + 30, 0); g.lineTo(x + 4, h); g.lineTo(x - 26, h);
+        g.fill();
+      }
+    });
+
+    const boardDeck = makeCanvasTex(128, 256, (g, w, h) => {
+      g.fillStyle = "#f59e0b";
+      g.fillRect(0, 0, w, h);
+      g.fillStyle = "#b91c1c";
+      g.fillRect(14, 14, w - 28, h - 28);
+      for (let y = 26; y < h - 26; y += 22) {
+        g.fillStyle = "#991b1b";
+        g.fillRect(22, y, w - 44, 10);
+      }
+      g.strokeStyle = "#fde047";
+      g.lineWidth = 8;
+      g.strokeRect(10, 10, w - 20, h - 20);
+    });
+
+    const aiBadge = makeCanvasTex(128, 56, (g, w, h) => {
+      g.fillStyle = "#b9351c";
+      g.fillRect(0, 0, w, h);
+      g.strokeStyle = "#fef08a";
+      g.lineWidth = 6;
+      g.strokeRect(3, 3, w - 6, h - 6);
+      g.fillStyle = "#ffffff";
+      g.font = "900 32px Arial, sans-serif";
+      g.textAlign = "center";
+      g.textBaseline = "middle";
+      g.fillText("IA", w / 2, h / 2 + 2);
+    });
+
+    const makeBuilding = (base, trim, awning) =>
+      makeCanvasTex(256, 384, (g, w, h) => {
+        g.fillStyle = base;
+        g.fillRect(0, 0, w, h);
+        // Corniches
+        g.fillStyle = trim;
+        g.fillRect(0, 0, w, 14);
+        g.fillRect(0, 128, w, 8);
+        g.fillRect(0, 258, w, 8);
+        // Fenêtres lumineuses
+        for (let row = 0; row < 2; row++) {
+          const wy = 32 + row * 128;
+          for (let col = 0; col < 3; col++) {
+            const wx = 20 + col * 78;
+            g.fillStyle = trim;
+            g.fillRect(wx - 4, wy - 4, 58, 76);
+            const wg = g.createLinearGradient(0, wy, 0, wy + 68);
+            wg.addColorStop(0, "#7dd3fc");
+            wg.addColorStop(1, "#cbd5e1");
+            g.fillStyle = wg;
+            g.fillRect(wx, wy, 50, 68);
+            g.fillStyle = "#ffffff";
+            g.fillRect(wx + 23, wy, 4, 68);
+            g.fillRect(wx, wy + 34, 50, 4);
+          }
+        }
+        // Store rayé au rez-de-chaussée
+        for (let x = 0; x < w; x += 32) {
+          g.fillStyle = (x / 32) % 2 === 0 ? awning : "#ffffff";
+          g.fillRect(x, 286, 32, 24);
+        }
+        g.fillStyle = "#1e293b";
+        g.fillRect(28, 316, 62, 68);
+        g.fillRect(148, 316, 80, 68);
+      });
+
+    const buildings = [
+      makeBuilding("#d97757", "#f8fafc", "#dc2626"),
+      makeBuilding("#84b4d8", "#f1f5f9", "#1d4ed8"),
+      makeBuilding("#b9382f", "#fef3c7", "#0f4c5c"),
+      makeBuilding("#4b5563", "#e2e8f0", "#f59e0b"),
+      makeBuilding("#a3a86b", "#fef9c3", "#9a3412"),
+      makeBuilding("#e8dcc4", "#78350f", "#0d9488")
+    ];
+
+    return { trackBed, corrugatedRed, metroFront, metroSide, coalTex, starCoin, barrierTex, boardDeck, aiBadge, buildings };
+  }
+
+  // ==================== BUILDERS 3D ====================
+  function buildCharacterMesh(charDef, tex, isAi) {
+    const root = new THREE.Group();
+    const skinMat = new THREE.MeshStandardMaterial({ color: charDef.skin, roughness: 0.7 });
+    const jacketMat = new THREE.MeshStandardMaterial({ color: charDef.jacket, roughness: 0.65 });
+    const pantsMat = new THREE.MeshStandardMaterial({ color: charDef.pants, roughness: 0.8 });
+    const hatMat = new THREE.MeshStandardMaterial({ color: charDef.hat, roughness: 0.55 });
+    const shoeMat = new THREE.MeshStandardMaterial({ color: charDef.shoes, roughness: 0.5 });
+    const accentMat = new THREE.MeshStandardMaterial({ color: charDef.accent, roughness: 0.45 });
+
+    const bodyPivot = new THREE.Group();
+    root.add(bodyPivot);
+
+    // Torse
+    const torso = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.78, 0.36), jacketMat);
+    torso.position.y = 1.18;
+    bodyPivot.add(torso);
+
+    // Bande sportive sur le hoodie (style Tricky / Jake)
+    const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.14, 0.38), accentMat);
+    stripe.position.y = 0.86;
+    bodyPivot.add(stripe);
+
+    // Tête
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.34, 16, 14), skinMat);
+    head.position.y = 1.9;
+    bodyPivot.add(head);
+
+    // Coiffe distinctive
+    if (charDef.hatType === "beanie") {
+      const beanie = new THREE.Mesh(new THREE.SphereGeometry(0.37, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.62), hatMat);
+      beanie.position.y = 1.93;
+      bodyPivot.add(beanie);
+      // Mèches blondes sur les côtés comme Tricky !
+      const hairL = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.45, 6), accentMat);
+      hairL.position.set(-0.34, 1.68, -0.05);
+      hairL.rotation.z = 0.45;
+      const hairR = hairL.clone();
+      hairR.position.x = 0.34;
+      hairR.rotation.z = -0.45;
+      bodyPivot.add(hairL, hairR);
+    } else if (charDef.hatType === "cap") {
+      const cap = new THREE.Mesh(new THREE.SphereGeometry(0.36, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.55), hatMat);
+      cap.position.y = 1.95;
+      const brim = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.08, 0.38), hatMat);
+      brim.position.set(0, 1.93, -0.28);
+      bodyPivot.add(cap, brim);
+    } else if (charDef.hatType === "hitop") {
+      const hair = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.38, 0.55), hatMat);
+      hair.position.y = 2.22;
+      bodyPivot.add(hair);
+    } else if (charDef.hatType === "ninja") {
+      const mask = new THREE.Mesh(new THREE.SphereGeometry(0.36, 14, 12), hatMat);
+      mask.position.y = 1.91;
+      const band = new THREE.Mesh(new THREE.CylinderGeometry(0.37, 0.37, 0.1, 14), accentMat);
+      band.position.y = 2.02;
+      const scarf = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.12, 0.65), accentMat);
+      scarf.position.set(0.22, 1.56, 0.35);
+      bodyPivot.add(mask, band, scarf);
+    } else if (charDef.hatType === "visor") {
+      const helm = new THREE.Mesh(new THREE.SphereGeometry(0.37, 14, 12, 0, Math.PI * 2, 0, Math.PI * 0.58), hatMat);
+      helm.position.y = 1.94;
+      const visor = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.18, 0.32), accentMat);
+      visor.position.set(0, 1.88, -0.26);
+      bodyPivot.add(helm, visor);
+    } else if (charDef.hatType === "crown") {
+      const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.28, 0.28, 6), hatMat);
+      crown.position.y = 2.24;
+      bodyPivot.add(crown);
+    }
+
+    // Bras articulés (s'écartent pour l'équilibre sur l'Hoverboard !)
+    const armL = new THREE.Group();
+    armL.position.set(-0.44, 1.48, 0);
+    const armMeshL = new THREE.Mesh(new THREE.BoxGeometry(0.19, 0.62, 0.19), skinMat);
+    armMeshL.position.y = -0.26;
+    armL.add(armMeshL);
+    bodyPivot.add(armL);
+
+    const armR = new THREE.Group();
+    armR.position.set(0.44, 1.48, 0);
+    const armMeshR = new THREE.Mesh(new THREE.BoxGeometry(0.19, 0.62, 0.19), skinMat);
+    armMeshR.position.y = -0.26;
+    armR.add(armMeshR);
+    bodyPivot.add(armR);
+
+    // Jambes + baskets articulées
+    const legL = new THREE.Group();
+    legL.position.set(-0.18, 0.78, 0);
+    const legMeshL = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.66, 0.24), pantsMat);
+    legMeshL.position.y = -0.32;
+    const shoeMeshL = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.18, 0.42), shoeMat);
+    shoeMeshL.position.set(0, -0.68, -0.06);
+    legL.add(legMeshL, shoeMeshL);
+    bodyPivot.add(legL);
+
+    const legR = new THREE.Group();
+    legR.position.set(0.18, 0.78, 0);
+    const legMeshR = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.66, 0.24), pantsMat);
+    legMeshR.position.y = -0.32;
+    const shoeMeshR = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.18, 0.42), shoeMat);
+    shoeMeshR.position.set(0, -0.68, -0.06);
+    legR.add(legMeshR, shoeMeshR);
+    bodyPivot.add(legR);
+
+    // Hoverboard 3D rouge & or fidèle à la capture !
+    const boardGroup = new THREE.Group();
+    const deck = new THREE.Mesh(
+      new THREE.BoxGeometry(0.76, 0.12, 1.85),
+      new THREE.MeshStandardMaterial({ map: tex.boardDeck, roughness: 0.35, metalness: 0.25 })
+    );
+    deck.position.y = 0.08;
+    boardGroup.add(deck);
+    boardGroup.visible = false;
+    root.add(boardGroup);
+
+    // Jetpack 3D
+    const jetGroup = new THREE.Group();
+    const tankGeo = new THREE.CylinderGeometry(0.14, 0.14, 0.68, 10);
+    const tankMat = new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.6, roughness: 0.3 });
+    const tankL = new THREE.Mesh(tankGeo, tankMat);
+    tankL.position.set(-0.18, 1.2, 0.3);
+    const tankR = tankL.clone(); tankR.position.x = 0.18;
+    const flameMat = new THREE.MeshBasicMaterial({ color: 0xfacc15 });
+    const flameL = new THREE.Mesh(new THREE.ConeGeometry(0.13, 0.55, 8), flameMat);
+    flameL.position.set(-0.18, 0.62, 0.3); flameL.rotation.x = Math.PI;
+    const flameR = flameL.clone(); flameR.position.x = 0.18;
+    jetGroup.add(tankL, tankR, flameL, flameR);
+    jetGroup.visible = false;
+    bodyPivot.add(jetGroup);
+
+    // Badge IA flottant
+    if (isAi) {
+      const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex.aiBadge }));
+      sprite.scale.set(1.05, 0.46, 1);
+      sprite.position.set(0, 2.75, 0);
+      root.add(sprite);
+    }
+
+    root.userData = { bodyPivot, armL, armR, legL, legR, shoeMeshL, shoeMeshR, boardGroup, jetGroup, flameL, flameR, defaultShoe: charDef.shoes };
+    return root;
+  }
+
+  function buildInspectorGroup() {
+    const g = new THREE.Group();
+    const cop = new THREE.Mesh(new THREE.BoxGeometry(0.85, 1.0, 0.5), new THREE.MeshStandardMaterial({ color: 0x1e3a8a }));
+    cop.position.y = 1.0;
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.35, 12, 10), new THREE.MeshStandardMaterial({ color: 0xf4c29f }));
+    head.position.y = 1.78;
+    const cap = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.18, 0.72), new THREE.MeshStandardMaterial({ color: 0x0f172a }));
+    cap.position.y = 2.08;
+    // Chien de garde brun
+    const dog = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.42, 0.78), new THREE.MeshStandardMaterial({ color: 0x78350f }));
+    dog.position.set(0.9, 0.32, -0.35);
+    g.add(cop, head, cap, dog);
+    return g;
+  }
+
+  function buildTrainMesh(type, len, tex) {
+    const g = new THREE.Group();
+    if (type === "metro_train" || type === "metro_ramp") {
+      const bodyGeo = new THREE.BoxGeometry(2.08, TRAIN_HEIGHT, len);
+      const mats = [
+        new THREE.MeshStandardMaterial({ map: tex.metroSide, roughness: 0.4 }),
+        new THREE.MeshStandardMaterial({ map: tex.metroSide, roughness: 0.4 }),
+        new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.6 }),
+        new THREE.MeshStandardMaterial({ color: 0x1e293b }),
+        new THREE.MeshStandardMaterial({ map: tex.metroFront, roughness: 0.35 }),
+        new THREE.MeshStandardMaterial({ map: tex.metroFront, roughness: 0.35 })
+      ];
+      const box = new THREE.Mesh(bodyGeo, mats);
+      box.position.set(0, TRAIN_HEIGHT / 2, -len / 2);
+      g.add(box);
+      // Bordure de toit blanche
+      const capL = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.12, len), new THREE.MeshStandardMaterial({ color: 0xf8fafc }));
+      capL.position.set(-0.92, TRAIN_HEIGHT + 0.05, -len / 2);
+      const capR = capL.clone(); capR.position.x = 0.92;
+      g.add(capL, capR);
+    } else if (type === "red_wagon" || type === "red_ramp") {
+      const body = new THREE.Mesh(
+        new THREE.BoxGeometry(2.12, TRAIN_HEIGHT, len),
+        [
+          new THREE.MeshStandardMaterial({ color: 0xa33c33, roughness: 0.65 }),
+          new THREE.MeshStandardMaterial({ color: 0xa33c33, roughness: 0.65 }),
+          new THREE.MeshStandardMaterial({ map: tex.corrugatedRed, roughness: 0.55 }),
+          new THREE.MeshStandardMaterial({ color: 0x451a17 }),
+          new THREE.MeshStandardMaterial({ color: 0x8a2f27, roughness: 0.7 }),
+          new THREE.MeshStandardMaterial({ color: 0x8a2f27, roughness: 0.7 })
+        ]
+      );
+      body.position.set(0, TRAIN_HEIGHT / 2, -len / 2);
+      g.add(body);
+    } else if (type === "coal_wagon") {
+      // Wagon rouge ouvert rempli de charbon (exactement comme la voie droite de la capture !)
+      const wallMat = new THREE.MeshStandardMaterial({ color: 0x9e322a, roughness: 0.7 });
+      const floor = new THREE.Mesh(new THREE.BoxGeometry(2.12, 1.5, len), wallMat);
+      floor.position.set(0, 0.75, -len / 2);
+      const wallL = new THREE.Mesh(new THREE.BoxGeometry(0.18, TRAIN_HEIGHT, len), wallMat);
+      wallL.position.set(-0.97, TRAIN_HEIGHT / 2, -len / 2);
+      const wallR = wallL.clone(); wallR.position.x = 0.97;
+      const wallF = new THREE.Mesh(new THREE.BoxGeometry(2.12, TRAIN_HEIGHT, 0.2), wallMat);
+      wallF.position.set(0, TRAIN_HEIGHT / 2, -0.1);
+      const wallB = wallF.clone(); wallB.position.z = -len + 0.1;
+      const coal = new THREE.Mesh(
+        new THREE.BoxGeometry(1.78, 1.15, len - 0.5),
+        new THREE.MeshStandardMaterial({ map: tex.coalTex, roughness: 0.95 })
+      );
+      coal.position.set(0, 1.9, -len / 2);
+      g.add(floor, wallL, wallR, wallF, wallB, coal);
+    }
+
+    // Rampe inclinée jaune/noire si train_ramp
+    if (type === "metro_ramp" || type === "red_ramp") {
+      const rampLen = 4.6;
+      const diag = Math.hypot(rampLen, TRAIN_HEIGHT);
+      const ramp = new THREE.Mesh(
+        new THREE.BoxGeometry(2.02, 0.18, diag),
+        new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.45 })
+      );
+      ramp.rotation.x = Math.atan2(TRAIN_HEIGHT, rampLen);
+      ramp.position.set(0, TRAIN_HEIGHT / 2 - 0.08, rampLen / 2);
+      g.add(ramp);
+    }
+
+    return g;
+  }
+
+  function buildEnvironmentSegment(segIndex, tex) {
+    const g = new THREE.Group();
+
+    // Sol ballast
+    const ground = new THREE.Mesh(
+      new THREE.PlaneGeometry(10.2, SEG_LEN),
+      new THREE.MeshStandardMaterial({ map: tex.trackBed, roughness: 0.95 })
+    );
+    ground.rotation.x = -Math.PI / 2;
+    ground.position.z = -SEG_LEN / 2;
+    g.add(ground);
+
+    // Trottoirs / bordures béton
+    const curbMat = new THREE.MeshStandardMaterial({ color: 0xd6d3d1, roughness: 0.85 });
+    const curbL = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.3, SEG_LEN), curbMat);
+    curbL.position.set(-5.8, 0.15, -SEG_LEN / 2);
+    const curbR = curbL.clone(); curbR.position.x = 5.8;
+    g.add(curbL, curbR);
+
+    // 6 rails acier brillants
+    const railMat = new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.75, roughness: 0.25 });
+    LANE_X.forEach((lx) => {
+      [-0.62, 0.62].forEach((off) => {
+        const rail = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.12, SEG_LEN), railMat);
+        rail.position.set(lx + off, 0.06, -SEG_LEN / 2);
+        g.add(rail);
+      });
+    });
+
+    // Immeubles colorés gauche & droite + toits en pente
+    const roofColors = [0x4b3b34, 0x7c2d12, 0x334155, 0x9a3412];
+    for (let i = 0; i < 2; i++) {
+      const bz = -6.5 - i * 13;
+      const hL = 10 + ((segIndex * 3 + i * 5) % 5);
+      const hR = 9 + ((segIndex * 5 + i * 2) % 6);
+      const bTexL = tex.buildings[(segIndex + i) % tex.buildings.length];
+      const bTexR = tex.buildings[(segIndex + i + 2) % tex.buildings.length];
+
+      const bL = new THREE.Mesh(new THREE.BoxGeometry(6.5, hL, 12.6), new THREE.MeshStandardMaterial({ map: bTexL, roughness: 0.8 }));
+      bL.position.set(-9.2, hL / 2, bz);
+      const rL = new THREE.Mesh(new THREE.ConeGeometry(5.2, 3.0, 4), new THREE.MeshStandardMaterial({ color: roofColors[(segIndex + i) % roofColors.length] }));
+      rL.rotation.y = Math.PI / 4; rL.scale.set(0.74, 1, 1.32); rL.position.set(-9.5, hL + 1.45, bz);
+      g.add(bL, rL);
+
+      const bR = new THREE.Mesh(new THREE.BoxGeometry(6.5, hR, 12.6), new THREE.MeshStandardMaterial({ map: bTexR, roughness: 0.8 }));
+      bR.position.set(9.2, hR / 2, bz);
+      const rR = new THREE.Mesh(new THREE.ConeGeometry(5.2, 3.0, 4), new THREE.MeshStandardMaterial({ color: roofColors[(segIndex + i + 1) % roofColors.length] }));
+      rR.rotation.y = Math.PI / 4; rR.scale.set(0.74, 1, 1.32); rR.position.set(9.5, hR + 1.45, bz);
+      g.add(bR, rR);
+    }
+
+    // Poteaux & câbles caténaires aériens
+    const poleMat = new THREE.MeshStandardMaterial({ color: 0x3f332c, roughness: 0.8 });
+    const wireMat = new THREE.MeshBasicMaterial({ color: 0x1e293b });
+    const pL = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.14, 7.6, 6), poleMat);
+    pL.position.set(-4.35, 3.8, -SEG_LEN / 2);
+    const pR = pL.clone(); pR.position.x = 4.35;
+    const beam = new THREE.Mesh(new THREE.BoxGeometry(9.0, 0.14, 0.14), wireMat);
+    beam.position.set(0, 6.2, -SEG_LEN / 2);
+    g.add(pL, pR, beam);
+
+    // Câbles longitudinaux
+    [-2.55, 0, 2.55].forEach((lx) => {
+      const w = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.05, SEG_LEN), wireMat);
+      w.position.set(lx, 5.8, -SEG_LEN / 2);
+      g.add(w);
+    });
+
+    // Arche de pont ferroviaire & feu de signalisation rouge/vert tous les 3 segments !
+    if (segIndex % 3 === 1) {
+      const bridgeMat = new THREE.MeshStandardMaterial({ color: 0x6b4f41, roughness: 0.85 });
+      const topBar = new THREE.Mesh(new THREE.BoxGeometry(14, 2.2, 3.2), bridgeMat);
+      topBar.position.set(0, 7.2, -SEG_LEN + 3);
+      const pillL = new THREE.Mesh(new THREE.BoxGeometry(2.6, 7.0, 3.2), bridgeMat);
+      pillL.position.set(-5.8, 3.5, -SEG_LEN + 3);
+      const pillR = pillL.clone(); pillR.position.x = 5.8;
+      g.add(topBar, pillL, pillR);
+
+      // Feu rouge/vert brillant entre les voies
+      const sigPole = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 3.6, 6), new THREE.MeshStandardMaterial({ color: 0x1e293b }));
+      sigPole.position.set(1.3, 1.8, -8);
+      const sigBox = new THREE.Mesh(new THREE.BoxGeometry(0.55, 1.2, 0.35), new THREE.MeshStandardMaterial({ color: 0x111827 }));
+      sigBox.position.set(1.3, 3.8, -8);
+      const redLamp = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 10), new THREE.MeshBasicMaterial({ color: 0xef4444 }));
+      redLamp.position.set(1.3, 4.08, -7.82);
+      const grnLamp = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 10), new THREE.MeshBasicMaterial({ color: 0x22c55e }));
+      grnLamp.position.set(1.3, 3.55, -7.82);
+      g.add(sigPole, sigBox, redLamp, grnLamp);
+    }
+
+    return g;
+  }
+
+  // ==================== ÉTAT GLOBAL DU MOTEUR ====================
+  let renderer = null, scene = null, camera = null, textures = null;
+  let envSegments = [];
+  let playerMesh = null, aiMesh = null, inspectorMesh = null;
+  let activeObstacles = [], activePickups = [];
+
   const state = {
     initialized: false,
-    running: false,
-    phase: "idle",
+    active: false,
+    phase: "idle", // 'idle' | 'playing' | 'paused' | 'gameover'
     mode: "vs_ai",
     difficulty: "extreme",
     rafId: null,
     lastTime: 0,
     worldTime: 0,
-    scrollDist: 0,
     distance: 0,
     score: 0,
     runCoins: 0,
     speed: 30,
-    shakeTimer: 0,
-    flashTimer: 0,
-    nextSpawnZ: 42,
+    nextSpawnZ: -38,
     inspectorTimer: 5.5,
-    obstacles: [],
-    pickups: [],
-    particles: [],
+    shakeTimer: 0,
     toast: "",
     toastTimer: 0,
     freeBoardUsed: false,
     player: {
-      charId: "jake",
-      lane: 0,
-      targetLane: 0,
-      y: 0,
-      vy: 0,
-      slideTimer: 0,
-      shield: false,
-      boardTimer: 0,
-      jetpackTimer: 0,
-      sneakersTimer: 0,
-      magnetTimer: 0,
-      multTimer: 0,
-      alive: true,
-      runPhase: 0
+      charId: "tricky", lane: 0, targetLane: 0, x: 0, y: 0, vy: 0,
+      slideTimer: 0, boardTimer: 0, jetpackTimer: 0, sneakersTimer: 0, magnetTimer: 0, multTimer: 0, shield: false, alive: true, runPhase: 0
     },
     ai: {
-      charId: "tricky",
-      lane: 1,
-      targetLane: 1,
-      y: 0,
-      vy: 0,
-      slideTimer: 0,
-      alive: true,
-      distance: 0,
-      score: 0,
-      zOffset: 2.2,
-      runPhase: 1.5,
-      decisionTimer: 0
+      charId: "jake", lane: 1, targetLane: 1, x: LANE_X[2], y: 0, vy: 0,
+      slideTimer: 0, alive: true, distance: 0, score: 0, zOffset: -4, runPhase: 1.5, decisionTimer: 0
     }
   };
 
-  let canvas = null;
-  let ctx = null;
-  let cssW = 420;
-  let cssH = 540;
-  let touchStartX = 0;
-  let touchStartY = 0;
-  let touchHandled = false;
-  let lastTapTime = 0;
-
-  function resizeCanvas() {
-    if (!canvas) return;
-    const parentW = canvas.parentElement ? canvas.parentElement.clientWidth : window.innerWidth - 24;
-    cssW = Math.max(290, Math.min(460, Math.floor(parentW)));
-    cssH = Math.max(410, Math.min(540, Math.round(cssW * 1.24)));
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = Math.round(cssW * dpr);
-    canvas.height = Math.round(cssH * dpr);
-    canvas.style.width = cssW + "px";
-    canvas.style.height = cssH + "px";
-    if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  }
-
-  function randRange(min, max) {
-    return min + Math.random() * (max - min);
-  }
+  let touchStartX = 0, touchStartY = 0, touchHandled = false, lastTapTime = 0;
 
   function showToast(msg) {
     state.toast = msg;
-    state.toastTimer = 2.1;
-  }
-
-  function spawnParticles(lane, y, z, color, count) {
-    for (let i = 0; i < count; i++) {
-      state.particles.push({
-        lane: lane + randRange(-0.28, 0.28),
-        y: y + randRange(0.1, 1.0),
-        z,
-        vx: randRange(-2.2, 2.2),
-        vy: randRange(2.0, 7.2),
-        vz: randRange(-4, 4),
-        life: randRange(0.28, 0.58),
-        maxLife: 0.58,
-        color
-      });
+    state.toastTimer = 2.0;
+    const el = document.getElementById("runner-toast");
+    if (el) {
+      el.textContent = msg;
+      el.classList.remove("hidden");
     }
   }
 
-  function resetEntities() {
-    const cfg = DIFFICULTIES[state.difficulty];
-    const meta = getMeta();
-    const selChar = getChar(meta.selectedChar);
-    const rivalPool = CHARACTERS.filter((c) => c.id !== selChar.id);
-    const aiChar = rivalPool[Math.floor(Math.random() * rivalPool.length)];
+  function initThree() {
+    if (state.initialized) return true;
+    const canvas = document.getElementById("runner-canvas");
+    if (!canvas || !window.THREE) return false;
 
-    state.worldTime = 0;
-    state.scrollDist = 0;
-    state.distance = 0;
-    state.score = 0;
-    state.runCoins = 0;
-    state.speed = cfg.baseSpeed;
-    state.shakeTimer = 0;
-    state.flashTimer = 0;
-    state.inspectorTimer = 5.5;
-    state.nextSpawnZ = 42;
-    state.obstacles = [];
-    state.pickups = [];
-    state.particles = [];
-    state.toast = "";
-    state.toastTimer = 0;
-    state.freeBoardUsed = false;
+    renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
+    renderer.outputEncoding = THREE.sRGBEncoding;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 
-    state.player = {
-      charId: selChar.id,
-      lane: 0,
-      targetLane: 0,
-      y: 0,
-      vy: 0,
-      slideTimer: 0,
-      shield: selChar.id === "king",
-      boardTimer: 0,
-      jetpackTimer: 0,
-      sneakersTimer: 0,
-      magnetTimer: 0,
-      multTimer: 0,
-      alive: true,
-      runPhase: 0
-    };
+    scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x38bdf8);
+    scene.fog = new THREE.Fog(0x7dd3fc, 48, 128);
 
-    state.ai = {
-      charId: aiChar.id,
-      lane: 1,
-      targetLane: 1,
-      y: 0,
-      vy: 0,
-      slideTimer: 0,
-      alive: state.mode === "vs_ai",
-      distance: 0,
-      score: 0,
-      zOffset: 2.2,
-      runPhase: 1.4,
-      decisionTimer: 0
-    };
+    camera = new THREE.PerspectiveCamera(60, 1, 0.2, 160);
+    camera.position.set(0, 5.2, 7.6);
 
-    for (let z = 36; z < 115; z += cfg.waveGapMax) {
-      spawnWaveAt(z);
-      state.nextSpawnZ = z + randRange(cfg.waveGapMin, cfg.waveGapMax);
+    const hemi = new THREE.HemisphereLight(0xf0f9ff, 0x57534e, 0.95);
+    scene.add(hemi);
+    const sun = new THREE.DirectionalLight(0xfffbeb, 0.95);
+    sun.position.set(16, 28, 14);
+    scene.add(sun);
+
+    textures = buildTextures();
+
+    envSegments = [];
+    for (let i = 0; i < NUM_SEGS; i++) {
+      const seg = buildEnvironmentSegment(i, textures);
+      seg.position.z = -i * SEG_LEN + SEG_LEN * 0.5;
+      scene.add(seg);
+      envSegments.push(seg);
     }
+
+    inspectorMesh = buildInspectorGroup();
+    inspectorMesh.position.set(0, 0, 4.5);
+    scene.add(inspectorMesh);
+
+    state.initialized = true;
+    resize();
+    bindUI();
+    return true;
   }
 
-  // Générateur de vagues 3D GARANTI franchissable (inclut rampes vers le toit des trains!)
+  function resize() {
+    if (!renderer || !camera) return;
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / Math.max(1, h);
+    camera.updateProjectionMatrix();
+  }
+
+  function clearDynamicObjects() {
+    activeObstacles.forEach((o) => scene.remove(o.mesh));
+    activePickups.forEach((p) => scene.remove(p.mesh));
+    activeObstacles = [];
+    activePickups = [];
+  }
+
+  function rebuildAvatars() {
+    if (playerMesh) scene.remove(playerMesh);
+    if (aiMesh) scene.remove(aiMesh);
+    const selChar = getChar(state.player.charId);
+    playerMesh = buildCharacterMesh(selChar, textures, false);
+    scene.add(playerMesh);
+
+    const rivalChar = getChar(state.ai.charId);
+    aiMesh = buildCharacterMesh(rivalChar, textures, true);
+    aiMesh.visible = state.mode === "vs_ai";
+    scene.add(aiMesh);
+  }
+
+  function spawnObstacle(type, lane, z, len, moveSpeed = 0) {
+    let mesh;
+    let height = TRAIN_HEIGHT;
+    let rampLen = 0;
+    if (type === "barrier_low") {
+      height = 0.95;
+      mesh = new THREE.Mesh(
+        new THREE.BoxGeometry(2.0, 0.72, 0.35),
+        new THREE.MeshStandardMaterial({ map: textures.barrierTex, roughness: 0.5 })
+      );
+      mesh.position.set(LANE_X[lane + 1], 0.56, z);
+    } else if (type === "barrier_high") {
+      height = 2.4;
+      mesh = new THREE.Group();
+      const bar = new THREE.Mesh(new THREE.BoxGeometry(2.15, 0.85, 0.28), new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.45 }));
+      bar.position.y = 1.9;
+      const lP = new THREE.Mesh(new THREE.BoxGeometry(0.18, 2.4, 0.18), new THREE.MeshStandardMaterial({ color: 0x1e293b }));
+      lP.position.set(-0.98, 1.2, 0);
+      const rP = lP.clone(); rP.position.x = 0.98;
+      mesh.add(bar, lP, rP);
+      mesh.position.set(LANE_X[lane + 1], 0, z);
+    } else {
+      rampLen = (type === "metro_ramp" || type === "red_ramp") ? 4.6 : 0;
+      mesh = buildTrainMesh(type, len, textures);
+      mesh.position.set(LANE_X[lane + 1], 0, z);
+    }
+    scene.add(mesh);
+    activeObstacles.push({ type, lane, z, len, rampLen, height, moveSpeed, mesh });
+  }
+
+  function spawnPickup(kind, lane, y, z) {
+    let mesh;
+    if (kind === "coin") {
+      const geo = new THREE.CylinderGeometry(0.42, 0.42, 0.1, 18);
+      geo.rotateX(Math.PI / 2);
+      const mats = [
+        new THREE.MeshStandardMaterial({ color: 0xd97706, metalness: 0.65, roughness: 0.25 }),
+        new THREE.MeshStandardMaterial({ map: textures.starCoin, metalness: 0.45, roughness: 0.3 }),
+        new THREE.MeshStandardMaterial({ map: textures.starCoin, metalness: 0.45, roughness: 0.3 })
+      ];
+      mesh = new THREE.Mesh(geo, mats);
+    } else {
+      const colorMap = { jetpack: 0xf97316, sneakers: 0x22c55e, magnet: 0xef4444, mult: 0xa855f7 };
+      mesh = new THREE.Mesh(
+        new THREE.OctahedronGeometry(0.46, 0),
+        new THREE.MeshStandardMaterial({ color: colorMap[kind] || 0x0ea5e9, emissive: colorMap[kind] || 0x0ea5e9, emissiveIntensity: 0.35 })
+      );
+    }
+    mesh.position.set(LANE_X[lane + 1], y, z);
+    scene.add(mesh);
+    activePickups.push({ kind, lane, y, z, collected: false, mesh });
+  }
+
   function spawnWaveAt(baseZ) {
     const cfg = DIFFICULTIES[state.difficulty];
     const lanes = [-1, 0, 1];
     const safeLane = lanes[Math.floor(Math.random() * 3)];
     const otherLanes = lanes.filter((l) => l !== safeLane);
+    const blocked = Math.random() < cfg.doubleChance ? otherLanes : [otherLanes[Math.floor(Math.random() * otherLanes.length)]];
 
-    const spawnTwo = Math.random() < cfg.doubleChance + Math.min(0.15, state.distance / 9000);
-    const blockedLanes = spawnTwo
-      ? otherLanes
-      : [otherLanes[Math.floor(Math.random() * otherLanes.length)]];
-
-    blockedLanes.forEach((lane) => {
+    blocked.forEach((lane) => {
       const r = Math.random();
-      const livery = TRAIN_LIVERIES[Math.floor(Math.random() * TRAIN_LIVERIES.length)];
-      if (r < 0.34) {
-        // Train avec RAMPE à l'avant → le joueur peut monter surfer sur le toit !
-        const len = randRange(13, 18);
-        state.obstacles.push({
-          type: "train_ramp",
-          lane,
-          z: baseZ,
-          rampLen: 4.5,
-          len,
-          height: 2.35,
-          moveSpeed: 0,
-          livery
-        });
-        // Rangée de pièces sur le toit du train !
-        for (let i = 0; i < 4; i++) {
-          state.pickups.push({
-            kind: "coin",
-            lane,
-            y: 2.95,
-            z: baseZ + 5.2 + i * 2.6,
-            collected: false,
-            aiCollected: false
-          });
-        }
-      } else if (r < 0.58) {
-        // Train classique (parfois roulant vers le joueur!)
-        const moving = cfg.movingTrains && Math.random() < (state.difficulty === "nightmare" ? 0.55 : 0.35);
-        state.obstacles.push({
-          type: "train",
-          lane,
-          z: baseZ,
-          rampLen: 0,
-          len: moving ? 13 : randRange(11, 16),
-          height: 2.35,
-          moveSpeed: moving ? randRange(9, state.difficulty === "nightmare" ? 19 : 13) : 0,
-          livery
-        });
-      } else if (r < 0.8) {
-        state.obstacles.push({
-          type: "barrier_low",
-          lane,
-          z: baseZ,
-          rampLen: 0,
-          len: 1.2,
-          height: 0.95,
-          moveSpeed: 0,
-          livery
-        });
+      if (r < 0.26) {
+        const len = 14;
+        spawnObstacle("red_ramp", lane, baseZ, len, 0);
+        for (let i = 0; i < 4; i++) spawnPickup("coin", lane, TRAIN_HEIGHT + 0.65, baseZ - 2 - i * 2.8);
+      } else if (r < 0.45) {
+        spawnObstacle("coal_wagon", lane, baseZ, 12, 0);
+      } else if (r < 0.68) {
+        const moving = cfg.movingTrains && Math.random() < 0.38;
+        spawnObstacle("metro_train", lane, baseZ, 14, moving ? 10 : 0);
+      } else if (r < 0.85) {
+        spawnObstacle("barrier_low", lane, baseZ, 1.0, 0);
       } else {
-        state.obstacles.push({
-          type: "barrier_high",
-          lane,
-          z: baseZ,
-          rampLen: 0,
-          len: 1.2,
-          height: 2.25,
-          moveSpeed: 0,
-          livery
-        });
+        spawnObstacle("barrier_high", lane, baseZ, 1.0, 0);
       }
     });
 
-    // Parfois une barrière basse/haute dans la voie sûre (toujours sautable/glissable)
-    if (state.difficulty !== "hard" && Math.random() < 0.3) {
-      const type = Math.random() < 0.5 ? "barrier_low" : "barrier_high";
-      state.obstacles.push({
-        type,
-        lane: safeLane,
-        z: baseZ,
-        rampLen: 0,
-        len: 1.2,
-        height: type === "barrier_low" ? 0.95 : 2.25,
-        moveSpeed: 0,
-        livery: TRAIN_LIVERIES[0]
-      });
-    }
-
-    // Pièces dans la voie sûre
-    const count = 4;
-    const hasLow = state.obstacles.some((o) => o.lane === safeLane && o.type === "barrier_low" && Math.abs(o.z - baseZ) < 2.5);
-    for (let i = 0; i < count; i++) {
-      state.pickups.push({
-        kind: "coin",
-        lane: safeLane,
-        y: hasLow && i === 1 ? 1.6 : 0.6,
-        z: baseZ - 4 + i * 2.8,
-        collected: false,
-        aiCollected: false
-      });
-    }
-
-    // Power-up Subway Surfers (Jetpack, Super Sneakers, Aimant, Multiplicateur ×2)
-    if (Math.random() < 0.17) {
+    for (let i = 0; i < 4; i++) spawnPickup("coin", safeLane, 0.72, baseZ + 2 - i * 2.8);
+    if (Math.random() < 0.18) {
       const kinds = ["jetpack", "sneakers", "magnet", "mult"];
-      const kind = kinds[Math.floor(Math.random() * kinds.length)];
-      state.pickups.push({
-        kind,
-        lane: safeLane,
-        y: 0.78,
-        z: baseZ - 6.5,
-        collected: false,
-        aiCollected: false
-      });
+      spawnPickup(kinds[Math.floor(Math.random() * kinds.length)], safeLane, 0.9, baseZ - 8);
     }
   }
 
-  function spawnSkyCoins(startZ) {
-    for (let i = 0; i < 16; i++) {
-      const lane = (i % 6 < 2 ? -1 : i % 6 < 4 ? 0 : 1);
-      state.pickups.push({
-        kind: "coin",
-        lane,
-        y: 4.9,
-        z: startZ + i * 3.0,
-        collected: false,
-        aiCollected: true
-      });
-    }
+  // Scène vitrine spectaculaire (identique à la capture Subway Surfers !) dès l'ouverture
+  function setupShowcaseScene() {
+    clearDynamicObjects();
+    const meta = getMeta();
+    state.player.charId = getChar(meta.selectedChar).id;
+    state.player.lane = 0; state.player.targetLane = 0; state.player.x = 0; state.player.y = TRAIN_HEIGHT;
+    state.player.boardTimer = 99; state.player.slideTimer = 0; state.player.jetpackTimer = 0;
+    const rivals = CHARACTERS.filter((c) => c.id !== state.player.charId);
+    state.ai.charId = rivals[0].id;
+    state.ai.alive = false;
+    rebuildAvatars();
+
+    spawnObstacle("red_wagon", 0, 5, 16, 0);
+    spawnObstacle("metro_train", -1, 1, 16, 0);
+    spawnObstacle("coal_wagon", 1, -11, 13, 0);
+    spawnObstacle("metro_train", 0, -20, 14, 0);
+    spawnObstacle("red_ramp", -1, -24, 14, 0);
+    for (let i = 0; i < 4; i++) spawnPickup("coin", -1, 3.6 + i * 0.25, -4 - i * 3.0);
+    for (let i = 0; i < 4; i++) spawnPickup("coin", 0, 3.6 + i * 0.15, -20 - i * 3.0);
+
+    inspectorMesh.visible = false;
+    updateCharacterPose(playerMesh, state.player, true, 0);
+    // Cadre la caméra pour voir le héros surfer sur le toit du wagon rouge juste au-dessus du panneau Jouer !
+    camera.position.set(0.15, 6.2, 7.6);
+    camera.lookAt(0, 1.15, -10);
   }
 
-  function project(lane, y, z) {
-    const horizonY = cssH * 0.255;
-    const fov = cssH * 0.62;
-    const camZ = -5.4;
-    const relZ = Math.max(0.6, z - camZ);
-    const scale = (fov / relZ) * 0.36;
-    const laneWorldWidth = 2.45;
-    const camY = 3.15 + Math.max(0, state.player.y * 0.38);
-    const sx = cssW * 0.5 + lane * laneWorldWidth * scale;
-    const sy = horizonY + (camY - y) * scale;
-    return { x: sx, y: sy, s: scale };
+  function resetPlayState() {
+    clearDynamicObjects();
+    const cfg = DIFFICULTIES[state.difficulty];
+    const meta = getMeta();
+    const sel = getChar(meta.selectedChar);
+    const rival = CHARACTERS.filter((c) => c.id !== sel.id)[0];
+
+    state.worldTime = 0; state.distance = 0; state.score = 0; state.runCoins = 0;
+    state.speed = cfg.baseSpeed; state.nextSpawnZ = -34; state.inspectorTimer = 5.5;
+    state.shakeTimer = 0; state.toastTimer = 0; state.freeBoardUsed = false;
+
+    state.player = {
+      charId: sel.id, lane: 0, targetLane: 0, x: 0, y: 0, vy: 0,
+      slideTimer: 0, boardTimer: 0, jetpackTimer: 0, sneakersTimer: 0, magnetTimer: 0, multTimer: 0,
+      shield: sel.id === "king", alive: true, runPhase: 0
+    };
+    state.ai = {
+      charId: rival.id, lane: 1, targetLane: 1, x: LANE_X[2], y: 0, vy: 0,
+      slideTimer: 0, alive: state.mode === "vs_ai", distance: 0, score: 0, zOffset: -4.2, runPhase: 1.5, decisionTimer: 0
+    };
+
+    rebuildAvatars();
+    inspectorMesh.visible = true;
+    for (let z = -34; z > -120; z -= 26) spawnWaveAt(z);
+    state.nextSpawnZ = -125;
   }
 
-  // Calcule la hauteur du sol sous un coureur (gère les rampes et le toit des trains!)
-  function getFloorHeight(lane, z, curY) {
+  function getFloorHeight(x, z, curY) {
     let floor = 0;
-    for (const o of state.obstacles) {
-      if (o.type !== "train" && o.type !== "train_ramp") continue;
-      if (Math.abs(o.lane - lane) > 0.52) continue;
-      if (z >= o.z && z <= o.z + o.len) {
-        if (o.type === "train_ramp" && z <= o.z + o.rampLen) {
-          const progress = Math.max(0, Math.min(1, (z - o.z) / o.rampLen));
-          floor = Math.max(floor, progress * o.height);
-        } else if (curY >= o.height - 0.55) {
-          // Déjà sur le toit (ou saut/rampe au-dessus) → on surfe sur le train !
+    for (const o of activeObstacles) {
+      if (o.type === "barrier_low" || o.type === "barrier_high") continue;
+      if (Math.abs(LANE_X[o.lane + 1] - x) > 1.25) continue;
+      const frontZ = o.z + o.rampLen;
+      const backZ = o.z - o.len;
+      if (z <= frontZ && z >= backZ) {
+        if (o.rampLen > 0 && z >= o.z) {
+          const prog = Math.max(0, Math.min(1, (frontZ - z) / o.rampLen));
+          floor = Math.max(floor, prog * o.height);
+        } else if (curY >= o.height - 0.65) {
           floor = Math.max(floor, o.height);
         }
       }
@@ -710,193 +1000,105 @@
     return floor;
   }
 
-  // ==================== CONTRÔLES JOUEUR ====================
+  function updateCharacterPose(mesh, ent, onBoard, dt) {
+    if (!mesh) return;
+    const ud = mesh.userData;
+    mesh.position.set(ent.x, ent.y, ent.zOffset || 0);
+    const laneTilt = (ent.x - LANE_X[ent.targetLane + 1]) * 0.14;
+    mesh.rotation.z = laneTilt;
+    ud.boardGroup.visible = onBoard;
+    ud.jetGroup.visible = Boolean(ent.jetpackTimer > 0);
+    if (ent.jetpackTimer > 0) {
+      const f = 0.8 + Math.random() * 0.6;
+      ud.flameL.scale.y = f; ud.flameR.scale.y = f;
+    }
+
+    const shoeCol = ent.sneakersTimer > 0 ? 0x22c55e : ud.defaultShoe;
+    ud.shoeMeshL.material.color.setHex(shoeCol);
+    ud.shoeMeshR.material.color.setHex(shoeCol);
+
+    if (ent.slideTimer > 0) {
+      ud.bodyPivot.rotation.x = Math.min(Math.PI * 0.45, ud.bodyPivot.rotation.x + dt * 12);
+      ud.bodyPivot.position.y = -0.38;
+    } else {
+      ud.bodyPivot.rotation.x = onBoard ? 0.12 : 0.08;
+      ud.bodyPivot.position.y = 0;
+    }
+
+    if (onBoard) {
+      // Pose surf ICONIQUE bras écartés comme dans la capture !
+      ud.bodyPivot.rotation.y = 0.35;
+      ud.armL.rotation.z = 1.25; ud.armR.rotation.z = -1.25;
+      ud.armL.rotation.x = 0.15; ud.armR.rotation.x = -0.15;
+      ud.legL.rotation.x = -0.18; ud.legR.rotation.x = 0.22;
+    } else {
+      ud.bodyPivot.rotation.y = 0;
+      const swing = Math.sin(ent.runPhase * 2) * 0.85;
+      ud.armL.rotation.z = 0.12; ud.armR.rotation.z = -0.12;
+      ud.armL.rotation.x = swing; ud.armR.rotation.x = -swing;
+      ud.legL.rotation.x = -swing; ud.legR.rotation.x = swing;
+    }
+  }
+
+  // ==================== CONTRÔLES ====================
   function moveLeft() {
-    if (state.phase !== "playing" || !state.player.alive) return;
-    if (state.player.targetLane > -1) state.player.targetLane -= 1;
+    if (state.phase === "playing" && state.player.targetLane > -1) state.player.targetLane -= 1;
   }
   function moveRight() {
-    if (state.phase !== "playing" || !state.player.alive) return;
-    if (state.player.targetLane < 1) state.player.targetLane += 1;
+    if (state.phase === "playing" && state.player.targetLane < 1) state.player.targetLane += 1;
   }
   function doJump() {
-    if (state.phase !== "playing" || !state.player.alive) return;
-    const floor = getFloorHeight(state.player.lane, 2, state.player.y);
-    if (state.player.y <= floor + 0.14 && state.player.jetpackTimer <= 0) {
-      state.player.vy = state.player.sneakersTimer > 0 ? 19.6 : 13.8;
+    if (state.phase !== "playing") return;
+    const floor = getFloorHeight(state.player.x, 0, state.player.y);
+    if (state.player.y <= floor + 0.18 && state.player.jetpackTimer <= 0) {
+      state.player.vy = state.player.sneakersTimer > 0 ? 19.5 : 14.2;
       state.player.slideTimer = 0;
       playSfx("jump");
-      spawnParticles(state.player.lane, floor, 2, "#FACC15", 5);
     }
   }
   function doSlide() {
-    if (state.phase !== "playing" || !state.player.alive) return;
-    if (state.player.jetpackTimer > 0) return;
-    if (state.player.y > 0.2) state.player.vy = -24;
+    if (state.phase !== "playing" || state.player.jetpackTimer > 0) return;
+    if (state.player.y > 0.25) state.player.vy = -24;
     state.player.slideTimer = 0.62;
     playSfx("slide");
   }
   function activateHoverboard() {
-    if (state.phase !== "playing" || !state.player.alive) return;
-    if (state.player.boardTimer > 0) return;
-    const p = state.player;
-    // Fresh obtient +1 hoverboard gratuit par course !
-    if (p.charId === "fresh" && !state.freeBoardUsed) {
+    if (state.phase !== "playing" || state.player.boardTimer > 0) return;
+    if (state.player.charId === "fresh" && !state.freeBoardUsed) {
       state.freeBoardUsed = true;
-      p.boardTimer = 12;
+      state.player.boardTimer = 12;
       playSfx("power");
       showToast("🛹 " + t("boardOn"));
-      spawnParticles(p.lane, p.y + 0.3, 2, "#F97316", 12);
       updateHud();
       return;
     }
     const meta = getMeta();
-    if (meta.hoverboards <= 0) {
-      showToast("🛹 0!");
-      return;
-    }
-    mutateMeta((m) => {
-      m.hoverboards = Math.max(0, m.hoverboards - 1);
-    });
-    p.boardTimer = 12;
+    if (meta.hoverboards <= 0) { showToast("🛹 0!"); return; }
+    mutateMeta((m) => { m.hoverboards = Math.max(0, m.hoverboards - 1); });
+    state.player.boardTimer = 12;
     playSfx("power");
     showToast("🛹 " + t("boardOn"));
-    spawnParticles(p.lane, p.y + 0.3, 2, getChar(p.charId).boardColor, 12);
     updateHud();
   }
 
-  // ==================== IA RIVAL SUR LA PISTE ====================
-  function updateAI(dt) {
-    const ai = state.ai;
-    if (state.mode !== "vs_ai" || !ai.alive) return;
-    const cfg = DIFFICULTIES[state.difficulty];
-    const aiSpeed = state.speed * (cfg.aiBasePace + Math.sin(state.worldTime * 0.8) * 0.04);
-    ai.distance += aiSpeed * dt * 0.5;
-    ai.score += aiSpeed * dt * 2.0;
-    ai.runPhase += dt * (aiSpeed * 0.42);
-
-    const targetZOff = Math.max(-0.4, Math.min(18, (ai.distance - state.distance) * 0.32 + 3.4));
-    ai.zOffset += (targetZOff - ai.zOffset) * Math.min(1, dt * 4);
-    const aiZ = 2 + ai.zOffset;
-
-    const aiFloor = getFloorHeight(ai.lane, aiZ, ai.y);
-    if (ai.y > aiFloor || ai.vy > 0) {
-      ai.vy -= 36 * dt;
-      ai.y += ai.vy * dt;
-      if (ai.y <= aiFloor) {
-        ai.y = aiFloor;
-        ai.vy = 0;
-      }
-    } else if (aiFloor > ai.y) {
-      ai.y = aiFloor;
-    }
-    if (ai.slideTimer > 0) ai.slideTimer = Math.max(0, ai.slideTimer - dt);
-    ai.lane += (ai.targetLane - ai.lane) * Math.min(1, dt * 13);
-
-    ai.decisionTimer -= dt;
-    if (ai.decisionTimer <= 0) {
-      ai.decisionTimer = 0.06;
-      const laneDanger = (lane) => {
-        let d = 0;
-        for (const o of state.obstacles) {
-          if (o.lane !== lane) continue;
-          const front = o.z - aiZ;
-          const back = o.z + o.len - aiZ;
-          if (back < -0.5 || front > 20) continue;
-          if (o.type === "train_ramp") d += 2; // Sûr si montée!
-          else if (o.type === "train" && ai.y < o.height - 0.5) d += Math.max(15, 130 - front * 4);
-          else if (o.type === "barrier_low" || o.type === "barrier_high") d += 25;
-        }
-        return d;
-      };
-      const curDanger = laneDanger(ai.targetLane);
-      const imminent = state.obstacles.find((o) => o.lane === ai.targetLane && o.z - aiZ > -1 && o.z - aiZ < 9.5 && o.type !== "train_ramp");
-      if (imminent && Math.random() < cfg.aiEvasion) {
-        if (imminent.type === "barrier_low" && ai.y <= aiFloor + 0.08) ai.vy = 13.8;
-        else if (imminent.type === "barrier_high") ai.slideTimer = 0.65;
-        else {
-          const opts = [-1, 0, 1].filter((l) => l !== ai.targetLane);
-          opts.sort((a, b) => laneDanger(a) - laneDanger(b));
-          if (laneDanger(opts[0]) < curDanger) ai.targetLane = opts[0];
-        }
-      }
-    }
-
-    for (const o of state.obstacles) {
-      if (Math.abs(o.lane - ai.lane) > 0.44) continue;
-      if (o.type === "train_ramp") continue;
-      if (aiZ + 0.45 > o.z && aiZ - 0.45 < o.z + o.len) {
-        if (o.type === "train" && ai.y >= o.height - 0.45) continue;
-        if (o.type === "barrier_low" && ai.y > 0.68) continue;
-        if (o.type === "barrier_high" && ai.slideTimer > 0.05) continue;
-        ai.alive = false;
-        spawnParticles(ai.lane, ai.y + 0.8, aiZ, "#EF4444", 16);
-        showToast(t("aiCrashed"));
-        playSfx("win");
-        break;
-      }
-    }
-  }
-
-  function finishGame(outcome) {
-    state.phase = "gameover";
-    state.running = false;
-    if (state.rafId) {
-      cancelAnimationFrame(state.rafId);
-      state.rafId = null;
-    }
-    const intScore = Math.floor(state.score);
-    const intDist = Math.floor(state.distance);
-    const wonAi = outcome === "win";
-    if (window.KalimaCloud && window.KalimaCloud.recordRunnerRun) {
-      window.KalimaCloud.recordRunnerRun({
-        score: intScore,
-        distance: intDist,
-        coinsEarned: state.runCoins,
-        wonAi
-      });
-    } else {
-      mutateMeta((m) => {
-        m.coins += state.runCoins;
-        if (intScore > m.runnerBest) m.runnerBest = intScore;
-        if (wonAi) m.runnerAiWins += 1;
-      });
-    }
-    playSfx(wonAi ? "win" : "crash");
-    renderCharacters();
-    updateHud();
-    showOverlay(outcome);
-  }
-
-  function clearNearbyObstacles(zPos, radius) {
-    state.obstacles = state.obstacles.filter((o) => {
-      if (o.z < zPos + radius && o.z + o.len > zPos - 2) {
-        spawnParticles(o.lane, 1.0, Math.max(2, o.z), "#22D3EE", 8);
-        return false;
-      }
-      return true;
-    });
-  }
-
-  function step(dt) {
+  function stepPlaying(dt) {
     const cfg = DIFFICULTIES[state.difficulty];
     const p = state.player;
     const ch = getChar(p.charId);
     state.worldTime += dt;
-    if (state.toastTimer > 0) state.toastTimer = Math.max(0, state.toastTimer - dt);
     if (state.shakeTimer > 0) state.shakeTimer = Math.max(0, state.shakeTimer - dt);
-    if (state.flashTimer > 0) state.flashTimer = Math.max(0, state.flashTimer - dt);
     if (state.inspectorTimer > 0) state.inspectorTimer = Math.max(0, state.inspectorTimer - dt);
+    if (state.toastTimer > 0) {
+      state.toastTimer = Math.max(0, state.toastTimer - dt);
+      if (state.toastTimer === 0) document.getElementById("runner-toast")?.classList.add("hidden");
+    }
 
-    const jetBoost = p.jetpackTimer > 0 ? 1.5 : 1.0;
-    const effSpeed = Math.min(cfg.maxSpeed, cfg.baseSpeed + state.worldTime * cfg.accel) * jetBoost;
-    state.speed = effSpeed;
-    const dz = effSpeed * dt;
-
-    const scoreMult = (p.multTimer > 0 ? 2 : 1) * (ch.id === "cyber" ? 1.25 : 1);
-    state.scrollDist += dz;
+    const speed = Math.min(cfg.maxSpeed, cfg.baseSpeed + state.worldTime * cfg.accel) * (p.jetpackTimer > 0 ? 1.45 : 1.0);
+    state.speed = speed;
+    const dz = speed * dt;
+    const mult = (p.multTimer > 0 ? 2 : 1) * (ch.id === "cyber" ? 1.25 : 1);
     state.distance += dz * 0.5;
-    state.score += dz * 1.8 * scoreMult;
+    state.score += dz * 1.9 * mult;
 
     if (p.boardTimer > 0) p.boardTimer = Math.max(0, p.boardTimer - dt);
     if (p.jetpackTimer > 0) p.jetpackTimer = Math.max(0, p.jetpackTimer - dt);
@@ -905,1111 +1107,403 @@
     if (p.multTimer > 0) p.multTimer = Math.max(0, p.multTimer - dt);
     if (p.slideTimer > 0) p.slideTimer = Math.max(0, p.slideTimer - dt);
 
-    // Changement de voie rapide (bonus Ninja!)
-    const laneSpeed = ch.id === "ninja" ? 21 : 15;
-    p.lane += (p.targetLane - p.lane) * Math.min(1, dt * laneSpeed);
+    // Défilement du décor 3D
+    envSegments.forEach((seg) => {
+      seg.position.z += dz;
+      if (seg.position.z > SEG_LEN * 1.5) seg.position.z -= NUM_SEGS * SEG_LEN;
+    });
 
-    // Mouvement vertical (Jetpack OU Gravité + Toit des trains)
+    // Joueur X / Y
+    const targetX = LANE_X[p.targetLane + 1];
+    p.x += (targetX - p.x) * Math.min(1, dt * (ch.id === "ninja" ? 21 : 15));
     if (p.jetpackTimer > 0) {
-      p.y += (4.7 - p.y) * Math.min(1, dt * 8);
+      p.y += (5.0 - p.y) * Math.min(1, dt * 8);
       p.vy = 0;
     } else {
-      const floor = getFloorHeight(p.lane, 2, p.y);
+      const floor = getFloorHeight(p.x, 0, p.y);
       if (p.y > floor || p.vy > 0) {
         p.vy -= 38 * dt;
         p.y += p.vy * dt;
-        if (p.y <= floor) {
-          p.y = floor;
-          p.vy = 0;
-        }
+        if (p.y <= floor) { p.y = floor; p.vy = 0; }
       } else if (floor > p.y) {
         p.y = floor;
       }
     }
-    p.runPhase += dt * (effSpeed * 0.44);
+    p.runPhase += dt * speed * 0.42;
 
-    // Avancer obstacles & générer de nouvelles vagues
-    for (const o of state.obstacles) {
-      o.z -= dz + o.moveSpeed * dt;
+    // Obstacles
+    for (const o of activeObstacles) {
+      o.z += dz + o.moveSpeed * dt;
+      o.mesh.position.z = o.z;
     }
-    state.obstacles = state.obstacles.filter((o) => o.z + o.len > -10);
+    activeObstacles = activeObstacles.filter((o) => {
+      if (o.z - o.len > 14) { scene.remove(o.mesh); return false; }
+      return true;
+    });
 
-    for (const pk of state.pickups) {
-      pk.z -= dz;
-      if (pk.kind === "coin" && !pk.collected && p.magnetTimer > 0 && pk.z > -1 && pk.z < 20) {
-        pk.lane += (p.lane - pk.lane) * Math.min(1, dt * 11);
-        pk.y += (Math.max(0.5, p.y + 0.6) - pk.y) * Math.min(1, dt * 11);
+    // Pièces & bonus
+    for (const pk of activePickups) {
+      pk.z += dz;
+      if (pk.kind === "coin") {
+        pk.mesh.rotation.y += dt * 4.2;
+        if (!pk.collected && p.magnetTimer > 0 && pk.z > -20 && pk.z < 2) {
+          pk.mesh.position.x += (p.x - pk.mesh.position.x) * Math.min(1, dt * 11);
+          pk.mesh.position.y += (p.y + 0.9 - pk.mesh.position.y) * Math.min(1, dt * 11);
+        }
+      } else {
+        pk.mesh.rotation.y += dt * 3;
+      }
+      pk.mesh.position.z = pk.z;
+      if (!pk.collected && Math.abs(pk.z) < 1.3 && Math.abs(pk.mesh.position.x - p.x) < 1.25 && Math.abs(pk.mesh.position.y - (p.y + 1.0)) < 1.45) {
+        pk.collected = true;
+        pk.mesh.visible = false;
+        if (pk.kind === "coin") {
+          state.runCoins += ch.id === "king" ? 2 : 1;
+          state.score += 18 * mult;
+          playSfx("coin");
+        } else if (pk.kind === "jetpack") {
+          p.jetpackTimer = 5.5; playSfx("power"); showToast("🚀 " + t("jetpackOn"));
+          for (let i = 0; i < 14; i++) spawnPickup("coin", (i % 3) - 1, 5.1, -14 - i * 3.0);
+        } else if (pk.kind === "sneakers") {
+          p.sneakersTimer = 9; playSfx("power"); showToast("👟 " + t("sneakersOn"));
+        } else if (pk.kind === "magnet") {
+          p.magnetTimer = ch.id === "tricky" ? 9.8 : 7.5; playSfx("power"); showToast("🧲 " + t("magnetOn"));
+        } else if (pk.kind === "mult") {
+          p.multTimer = 8; playSfx("power"); showToast("⭐ " + t("multOn"));
+        }
       }
     }
-    state.pickups = state.pickups.filter((pk) => pk.z > -8 && (!pk.collected || pk.z > 0));
+    activePickups = activePickups.filter((pk) => {
+      if (pk.z > 10 || pk.collected) { scene.remove(pk.mesh); return false; }
+      return true;
+    });
 
-    state.nextSpawnZ -= dz;
-    while (state.nextSpawnZ < 120) {
+    state.nextSpawnZ += dz;
+    while (state.nextSpawnZ > -120) {
       spawnWaveAt(state.nextSpawnZ);
-      const shrink = Math.min(2.4, state.worldTime * 0.04);
-      state.nextSpawnZ += randRange(
-        Math.max(12.2, cfg.waveGapMin - shrink),
-        Math.max(16.5, cfg.waveGapMax - shrink)
-      );
+      state.nextSpawnZ -= cfg.waveGapMin + Math.random() * (cfg.waveGapMax - cfg.waveGapMin);
     }
 
-    // Ramassage pièces & bonus
-    const pZ = 2;
-    for (const pk of state.pickups) {
-      if (pk.collected) continue;
-      if (Math.abs(pk.z - pZ) < 1.45 && Math.abs(pk.lane - p.lane) < 0.65) {
-        if (Math.abs(pk.y - (p.y + 0.65)) < 1.25 || pk.kind !== "coin") {
-          pk.collected = true;
-          if (pk.kind === "coin") {
-            const coinVal = ch.id === "king" ? 2 : 1;
-            state.runCoins += coinVal;
-            state.score += 18 * scoreMult;
-            playSfx("coin");
-            spawnParticles(pk.lane, pk.y, pZ, "#FACC15", 4);
-          } else if (pk.kind === "jetpack") {
-            p.jetpackTimer = 5.5;
-            spawnSkyCoins(12);
-            playSfx("power");
-            showToast("🚀 " + t("jetpackOn"));
-          } else if (pk.kind === "sneakers") {
-            p.sneakersTimer = 9.0;
-            playSfx("power");
-            showToast("👟 " + t("sneakersOn"));
-          } else if (pk.kind === "magnet") {
-            p.magnetTimer = ch.id === "tricky" ? 9.8 : 7.5;
-            playSfx("power");
-            showToast("🧲 " + t("magnetOn"));
-          } else if (pk.kind === "mult") {
-            p.multTimer = 8.0;
-            playSfx("power");
-            showToast("⭐ " + t("multOn"));
-          }
-        }
-      }
-    }
-
-    // Collisions (ignorées pendant Jetpack ou sur le toit du train!)
+    // Collisions joueur
     if (p.jetpackTimer <= 0) {
-      for (const o of state.obstacles) {
-        if (Math.abs(o.lane - p.lane) > 0.44) continue;
-        if (o.type === "train_ramp") {
-          // Collision seulement si on fonce dans le côté du train sous la rampe
-          if (pZ + 0.4 > o.z + o.rampLen && pZ - 0.4 < o.z + o.len && p.y < o.height - 0.55) {
-            handleImpact();
-            return;
-          }
-          continue;
-        }
-        if (pZ + 0.52 > o.z && pZ - 0.52 < o.z + o.len) {
-          if (o.type === "train" && p.y >= o.height - 0.5) continue; // Sur le toit du train !
+      for (const o of activeObstacles) {
+        if (Math.abs(LANE_X[o.lane + 1] - p.x) > 1.05) continue;
+        if (o.z > -0.5 && o.z - o.len < 0.5) {
           if (o.type === "barrier_low" && p.y > 0.65) continue;
           if (o.type === "barrier_high" && p.slideTimer > 0.05) continue;
+          if (o.type !== "barrier_low" && o.type !== "barrier_high" && p.y >= o.height - 0.62) continue;
           if (handleImpact()) return;
         }
       }
     }
 
-    updateAI(dt);
-    if (state.mode === "vs_ai" && state.distance >= cfg.targetDist) {
-      finishGame(!state.ai.alive || state.score >= state.ai.score ? "win" : "lose");
-      return;
+    // IA 3D Rival
+    if (state.mode === "vs_ai" && state.ai.alive) {
+      const ai = state.ai;
+      ai.distance += speed * cfg.aiPace * dt * 0.5;
+      ai.score += speed * cfg.aiPace * dt * 2;
+      ai.runPhase += dt * speed * 0.42;
+      const targetAiZ = Math.max(-18, Math.min(-2.2, -(ai.distance - state.distance) * 0.35 - 4.2));
+      ai.zOffset += (targetAiZ - ai.zOffset) * Math.min(1, dt * 4);
+      ai.x += (LANE_X[ai.targetLane + 1] - ai.x) * Math.min(1, dt * 13);
+      const aiFloor = getFloorHeight(ai.x, ai.zOffset, ai.y);
+      if (ai.y > aiFloor || ai.vy > 0) { ai.vy -= 36 * dt; ai.y += ai.vy * dt; if (ai.y <= aiFloor) { ai.y = aiFloor; ai.vy = 0; } } else ai.y = aiFloor;
+      if (ai.slideTimer > 0) ai.slideTimer = Math.max(0, ai.slideTimer - dt);
+
+      ai.decisionTimer -= dt;
+      if (ai.decisionTimer <= 0) {
+        ai.decisionTimer = 0.06;
+        const imminent = activeObstacles.find((o) => o.lane === ai.targetLane && o.z < ai.zOffset - 0.5 && o.z > ai.zOffset - 12);
+        if (imminent && Math.random() < cfg.aiEvasion) {
+          if (imminent.type === "barrier_low" && ai.y <= aiFloor + 0.1) ai.vy = 13.8;
+          else if (imminent.type === "barrier_high") ai.slideTimer = 0.6;
+          else if (imminent.type !== "red_ramp" && imminent.type !== "metro_ramp") {
+            const safe = [-1, 0, 1].find((l) => l !== ai.targetLane && !activeObstacles.some((o) => o.lane === l && o.z < ai.zOffset + 1 && o.z - o.len > ai.zOffset - 14));
+            if (safe !== undefined) ai.targetLane = safe;
+          }
+        }
+      }
+      updateCharacterPose(aiMesh, ai, false, dt);
+      if (ai.distance >= cfg.targetDist) finishGame(state.score >= ai.score ? "win" : "lose");
     }
 
-    for (const pt of state.particles) {
-      pt.life -= dt;
-      pt.lane += pt.vx * dt;
-      pt.y += pt.vy * dt;
-      pt.vy -= 14 * dt;
-      pt.z += pt.vz * dt;
+    // Inspecteur + chien derrière le joueur
+    if (state.inspectorTimer > 0) {
+      inspectorMesh.visible = true;
+      inspectorMesh.position.set(p.x * 0.85, 0, 3.2 + (5.5 - state.inspectorTimer) * 0.7);
+    } else {
+      inspectorMesh.visible = false;
     }
-    state.particles = state.particles.filter((pt) => pt.life > 0);
+
+    updateCharacterPose(playerMesh, p, p.boardTimer > 0, dt);
+
+    // Caméra over-the-shoulder dynamique
+    const shake = state.shakeTimer > 0 ? (Math.random() - 0.5) * 0.45 : 0;
+    camera.position.set(p.x * 0.55 + shake, 5.1 + p.y * 0.72 + shake, 7.2);
+    camera.lookAt(p.x * 0.4, 2.0 + p.y * 0.55, -18);
+
+    if (state.mode === "vs_ai" && state.distance >= cfg.targetDist) {
+      finishGame(!state.ai.alive || state.score >= state.ai.score ? "win" : "lose");
+    }
   }
 
   function handleImpact() {
     const p = state.player;
     if (p.boardTimer > 0) {
-      p.boardTimer = 0;
-      state.shakeTimer = 0.25;
-      state.flashTimer = 0.25;
-      state.inspectorTimer = 4.5;
-      clearNearbyObstacles(2, 16);
-      showToast("🛹 " + t("boardSaved"));
-      playSfx("power");
+      p.boardTimer = 0; state.shakeTimer = 0.28; state.inspectorTimer = 4.5;
+      activeObstacles = activeObstacles.filter((o) => {
+        if (o.z > -15 && o.z - o.len < 4) { scene.remove(o.mesh); return false; }
+        return true;
+      });
+      showToast("🛹 " + t("savedBoard")); playSfx("power");
       return false;
     }
     if (p.shield) {
-      p.shield = false;
-      state.shakeTimer = 0.22;
-      state.flashTimer = 0.22;
-      state.inspectorTimer = 4.5;
-      clearNearbyObstacles(2, 16);
-      showToast("🛡️ " + t("shieldSaved"));
-      playSfx("slide");
+      p.shield = false; state.shakeTimer = 0.25; state.inspectorTimer = 4.5;
+      activeObstacles = activeObstacles.filter((o) => {
+        if (o.z > -15 && o.z - o.len < 4) { scene.remove(o.mesh); return false; }
+        return true;
+      });
+      showToast("🛡️ " + t("savedShield")); playSfx("slide");
       return false;
     }
-    p.alive = false;
-    state.shakeTimer = 0.36;
-    state.flashTimer = 0.32;
-    spawnParticles(p.lane, p.y + 0.9, 2, "#EF4444", 18);
-    if (state.mode === "vs_ai") finishGame(state.ai.alive ? "lose" : "win");
-    else finishGame("crash");
+    p.alive = false; playSfx("crash");
+    finishGame(state.mode === "vs_ai" && state.ai.alive ? "lose" : "crash");
     return true;
   }
 
-  // ==================== RENDU SUBWAY SURFERS 3D ====================
-  function roundRect(c, x, y, w, h, r) {
-    c.beginPath();
-    c.moveTo(x + r, y);
-    c.arcTo(x + w, y, x + w, y + h, r);
-    c.arcTo(x + w, y + h, x, y + h, r);
-    c.arcTo(x, y + h, x, y, r);
-    c.arcTo(x, y, x + w, y, r);
-    c.closePath();
-  }
-
-  function drawSkyAndCity() {
-    const horizonY = cssH * 0.255;
-    // Ciel bleu éclatant style Subway Surfers
-    const sky = ctx.createLinearGradient(0, 0, 0, horizonY + 8);
-    sky.addColorStop(0, "#1D4ED8");
-    sky.addColorStop(0.55, "#38BDF8");
-    sky.addColorStop(1, "#E0F2FE");
-    ctx.fillStyle = sky;
-    ctx.fillRect(0, 0, cssW, horizonY + 10);
-
-    // Nuages blancs
-    const cloudDrift = (state.scrollDist * 0.06) % (cssW + 120);
-    ctx.fillStyle = "rgba(255,255,255,0.88)";
-    for (let i = 0; i < 4; i++) {
-      const cx = ((i * 130 + 60 - cloudDrift + cssW + 120) % (cssW + 120)) - 60;
-      const cy = 24 + (i % 2) * 24;
-      ctx.beginPath();
-      ctx.arc(cx, cy, 18, 0, Math.PI * 2);
-      ctx.arc(cx + 16, cy - 6, 20, 0, Math.PI * 2);
-      ctx.arc(cx + 34, cy, 15, 0, Math.PI * 2);
-      ctx.fill();
+  function finishGame(outcome) {
+    state.phase = "gameover";
+    const intScore = Math.floor(state.score);
+    const wonAi = outcome === "win";
+    if (window.KalimaCloud && window.KalimaCloud.recordRunnerRun) {
+      window.KalimaCloud.recordRunnerRun({ score: intScore, distance: Math.floor(state.distance), coinsEarned: state.runCoins, wonAi });
     }
-
-    // Gratte-ciel colorés en arrière-plan
-    const bDrift = (state.scrollDist * 0.14) % 90;
-    const bColors = ["#64748B", "#475569", "#334155", "#0EA5E9"];
-    for (let x = -90; x < cssW + 90; x += 48) {
-      const idx = Math.abs(Math.floor(x / 48)) % bColors.length;
-      const h = 38 + ((idx * 23 + 17) % 44);
-      const bx = x - bDrift;
-      ctx.fillStyle = bColors[idx];
-      ctx.fillRect(bx, horizonY - h, 42, h + 4);
-      ctx.fillStyle = "rgba(254, 240, 138, 0.55)";
-      for (let wy = horizonY - h + 8; wy < horizonY - 8; wy += 10) {
-        ctx.fillRect(bx + 7, wy, 6, 5);
-        ctx.fillRect(bx + 20, wy, 6, 5);
-      }
-    }
-
-    // Ballast / gravier ferroviaire
-    const ground = ctx.createLinearGradient(0, horizonY, 0, cssH);
-    ground.addColorStop(0, "#78716C");
-    ground.addColorStop(1, "#57534E");
-    ctx.fillStyle = ground;
-    ctx.fillRect(0, horizonY, cssW, cssH - horizonY);
-
-    // Murs graffiti gauche & droite en perspective 3D
-    const wallPanels = 8;
-    const panelLen = 14;
-    const wallOffset = state.scrollDist % panelLen;
-    const colorsL = ["#F97316", "#EC4899", "#0EA5E9", "#A855F7"];
-    const colorsR = ["#22C55E", "#FACC15", "#EF4444", "#3B82F6"];
-
-    for (let i = wallPanels; i >= 0; i--) {
-      const z0 = i * panelLen - wallOffset;
-      const z1 = z0 + panelLen;
-      if (z1 < -1) continue;
-      const zNear = Math.max(0.2, z0);
-
-      // Mur gauche
-      const lb0 = project(-1.72, 0, zNear);
-      const lb1 = project(-1.72, 0, z1);
-      const lt0 = project(-1.72, 4.4, zNear);
-      const lt1 = project(-1.72, 4.4, z1);
-      ctx.fillStyle = "#E2E8F0";
-      ctx.beginPath();
-      ctx.moveTo(lb0.x, lb0.y);
-      ctx.lineTo(lb1.x, lb1.y);
-      ctx.lineTo(lt1.x, lt1.y);
-      ctx.lineTo(lt0.x, lt0.y);
-      ctx.closePath();
-      ctx.fill();
-      // Graffiti coloré
-      ctx.fillStyle = colorsL[i % colorsL.length];
-      const gm0 = project(-1.7, 1.0, zNear + 0.5);
-      const gm1 = project(-1.7, 1.0, z1 - 0.5);
-      const gt0 = project(-1.7, 3.0, zNear + 0.5);
-      const gt1 = project(-1.7, 3.0, z1 - 0.5);
-      ctx.beginPath();
-      ctx.moveTo(gm0.x, gm0.y);
-      ctx.lineTo(gm1.x, gm1.y);
-      ctx.lineTo(gt1.x, gt1.y);
-      ctx.lineTo(gt0.x, gt0.y);
-      ctx.closePath();
-      ctx.fill();
-
-      // Mur droit
-      const rb0 = project(1.72, 0, zNear);
-      const rb1 = project(1.72, 0, z1);
-      const rt0 = project(1.72, 4.4, zNear);
-      const rt1 = project(1.72, 4.4, z1);
-      ctx.fillStyle = "#CBD5E1";
-      ctx.beginPath();
-      ctx.moveTo(rb0.x, rb0.y);
-      ctx.lineTo(rb1.x, rb1.y);
-      ctx.lineTo(rt1.x, rt1.y);
-      ctx.lineTo(rt0.x, rt0.y);
-      ctx.closePath();
-      ctx.fill();
-      ctx.fillStyle = colorsR[i % colorsR.length];
-      const rgm0 = project(1.7, 1.0, zNear + 0.5);
-      const rgm1 = project(1.7, 1.0, z1 - 0.5);
-      const rgt0 = project(1.7, 3.0, zNear + 0.5);
-      const rgt1 = project(1.7, 3.0, z1 - 0.5);
-      ctx.beginPath();
-      ctx.moveTo(rgm0.x, rgm0.y);
-      ctx.lineTo(rgm1.x, rgm1.y);
-      ctx.lineTo(rgt1.x, rgt1.y);
-      ctx.lineTo(rgt0.x, rgt0.y);
-      ctx.closePath();
-      ctx.fill();
-    }
-
-    // Traverses en bois
-    const sleeperOff = state.scrollDist % 2.1;
-    ctx.strokeStyle = "#44403C";
-    for (let z = 0; z < 98; z += 2.1) {
-      const sz = z - sleeperOff;
-      if (sz < 0.2) continue;
-      [-1, 0, 1].forEach((lane) => {
-        const a = project(lane - 0.42, 0, sz);
-        const b = project(lane + 0.42, 0, sz);
-        ctx.lineWidth = Math.max(1.5, a.s * 0.16);
-        ctx.beginPath();
-        ctx.moveTo(a.x, a.y);
-        ctx.lineTo(b.x, b.y);
-        ctx.stroke();
-      });
-    }
-
-    // 6 rails métalliques brillants (2 par voie)
-    [-1.28, -0.72, -0.28, 0.28, 0.72, 1.28].forEach((rx) => {
-      const a = project(rx, 0, 108);
-      const b = project(rx, 0, -1);
-      ctx.strokeStyle = "#E2E8F0";
-      ctx.lineWidth = 2.6;
-      ctx.beginPath();
-      ctx.moveTo(a.x, a.y);
-      ctx.lineTo(b.x, b.y);
-      ctx.stroke();
-    });
-
-    // Bordures de sécurité jaunes
-    [-1.62, 1.62].forEach((lx) => {
-      const a = project(lx, 0.02, 108);
-      const b = project(lx, 0.02, -1);
-      ctx.strokeStyle = "#FACC15";
-      ctx.lineWidth = 3.5;
-      ctx.beginPath();
-      ctx.moveTo(a.x, a.y);
-      ctx.lineTo(b.x, b.y);
-      ctx.stroke();
-    });
-
-    // Portiques métalliques au-dessus des rails
-    const gantryOff = state.scrollDist % 36;
-    for (let z = 12; z < 108; z += 36) {
-      const gz = z - gantryOff;
-      if (gz < 1.5) continue;
-      const gl = project(-1.72, 4.35, gz);
-      const gr = project(1.72, 4.35, gz);
-      ctx.strokeStyle = "#1E293B";
-      ctx.lineWidth = Math.max(2, gl.s * 0.22);
-      ctx.beginPath();
-      ctx.moveTo(gl.x, gl.y);
-      ctx.lineTo(gr.x, gr.y);
-      ctx.stroke();
-    }
-  }
-
-  function drawTrain3D(o) {
-    const liv = o.livery || TRAIN_LIVERIES[0];
-    const bodyStart = Math.max(0.2, o.z + (o.type === "train_ramp" ? o.rampLen : 0));
-    const bodyEnd = o.z + o.len;
-    if (bodyEnd < -1) return;
-
-    const fBL = project(o.lane - 0.45, 0, bodyStart);
-    const fBR = project(o.lane + 0.45, 0, bodyStart);
-    const fTL = project(o.lane - 0.45, o.height, bodyStart);
-    const fTR = project(o.lane + 0.45, o.height, bodyStart);
-    const bTL = project(o.lane - 0.45, o.height, bodyEnd);
-    const bTR = project(o.lane + 0.45, o.height, bodyEnd);
-    const bBL = project(o.lane - 0.45, 0, bodyEnd);
-    const bBR = project(o.lane + 0.45, 0, bodyEnd);
-
-    // Flanc latéral 3D visible si train à gauche ou à droite
-    if (o.lane > 0.05) {
-      ctx.fillStyle = liv.body;
-      ctx.beginPath();
-      ctx.moveTo(fTL.x, fTL.y);
-      ctx.lineTo(bTL.x, bTL.y);
-      ctx.lineTo(bBL.x, bBL.y);
-      ctx.lineTo(fBL.x, fBL.y);
-      ctx.closePath();
-      ctx.fill();
-      // Bande graffiti latérale
-      ctx.fillStyle = liv.graffiti;
-      const g1 = project(o.lane - 0.455, 0.55, bodyStart + 1);
-      const g2 = project(o.lane - 0.455, 0.55, bodyEnd - 1);
-      const g3 = project(o.lane - 0.455, 1.35, bodyEnd - 1);
-      const g4 = project(o.lane - 0.455, 1.35, bodyStart + 1);
-      ctx.beginPath();
-      ctx.moveTo(g1.x, g1.y);
-      ctx.lineTo(g2.x, g2.y);
-      ctx.lineTo(g3.x, g3.y);
-      ctx.lineTo(g4.x, g4.y);
-      ctx.closePath();
-      ctx.fill();
-    } else if (o.lane < -0.05) {
-      ctx.fillStyle = liv.body;
-      ctx.beginPath();
-      ctx.moveTo(fTR.x, fTR.y);
-      ctx.lineTo(bTR.x, bTR.y);
-      ctx.lineTo(bBR.x, bBR.y);
-      ctx.lineTo(fBR.x, fBR.y);
-      ctx.closePath();
-      ctx.fill();
-      ctx.fillStyle = liv.graffiti;
-      const g1 = project(o.lane + 0.455, 0.55, bodyStart + 1);
-      const g2 = project(o.lane + 0.455, 0.55, bodyEnd - 1);
-      const g3 = project(o.lane + 0.455, 1.35, bodyEnd - 1);
-      const g4 = project(o.lane + 0.455, 1.35, bodyStart + 1);
-      ctx.beginPath();
-      ctx.moveTo(g1.x, g1.y);
-      ctx.lineTo(g2.x, g2.y);
-      ctx.lineTo(g3.x, g3.y);
-      ctx.lineTo(g4.x, g4.y);
-      ctx.closePath();
-      ctx.fill();
-    }
-
-    // Toit métallique du train
-    ctx.fillStyle = liv.roof;
-    ctx.beginPath();
-    ctx.moveTo(fTL.x, fTL.y);
-    ctx.lineTo(fTR.x, fTR.y);
-    ctx.lineTo(bTR.x, bTR.y);
-    ctx.lineTo(bTL.x, bTL.y);
-    ctx.closePath();
-    ctx.fill();
-    ctx.strokeStyle = "#1E293B";
-    ctx.lineWidth = 1.5;
-    ctx.stroke();
-
-    // Face avant (sauf si masquée par la rampe)
-    const w = fTR.x - fTL.x;
-    const h = fBL.y - fTL.y;
-    ctx.fillStyle = liv.body;
-    ctx.fillRect(fTL.x, fTL.y, w, h);
-    ctx.fillStyle = liv.stripe;
-    ctx.fillRect(fTL.x, fTL.y + h * 0.56, w, h * 0.14);
-    ctx.strokeStyle = "#0F172A";
-    ctx.lineWidth = 2;
-    ctx.strokeRect(fTL.x, fTL.y, w, h);
-
-    if (w > 12) {
-      // Pare-brise
-      ctx.fillStyle = "#0F172A";
-      ctx.fillRect(fTL.x + w * 0.12, fTL.y + h * 0.18, w * 0.76, h * 0.3);
-      // Badge ligne M1/M2/M3
-      ctx.fillStyle = liv.stripe;
-      ctx.fillRect(fTL.x + w * 0.3, fTL.y + h * 0.04, w * 0.4, h * 0.11);
-      // Phares
-      ctx.fillStyle = o.moveSpeed > 0 ? "#FEF08A" : "#FFFBEB";
-      ctx.beginPath();
-      ctx.arc(fTL.x + w * 0.22, fTL.y + h * 0.8, Math.max(2, w * 0.1), 0, Math.PI * 2);
-      ctx.arc(fTL.x + w * 0.78, fTL.y + h * 0.8, Math.max(2, w * 0.1), 0, Math.PI * 2);
-      ctx.fill();
-      if (o.moveSpeed > 0) {
-        // Halo lumineux si train en mouvement !
-        ctx.fillStyle = "rgba(254, 240, 138, 0.26)";
-        ctx.beginPath();
-        ctx.arc(fTL.x + w * 0.5, fTL.y + h * 0.8, w * 0.52, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    }
-
-    // Rampe jaune/noire inclinée à l'avant du train !
-    if (o.type === "train_ramp" && o.z + o.rampLen > 0.2) {
-      const rBL = project(o.lane - 0.45, 0, Math.max(0.2, o.z));
-      const rBR = project(o.lane + 0.45, 0, Math.max(0.2, o.z));
-      ctx.fillStyle = "#FACC15";
-      ctx.beginPath();
-      ctx.moveTo(rBL.x, rBL.y);
-      ctx.lineTo(rBR.x, rBR.y);
-      ctx.lineTo(fTR.x, fTR.y);
-      ctx.lineTo(fTL.x, fTL.y);
-      ctx.closePath();
-      ctx.fill();
-      ctx.strokeStyle = "#0F172A";
-      ctx.lineWidth = 2;
-      ctx.stroke();
-      // Chevrons noirs indiquant la montée
-      ctx.strokeStyle = "#0F172A";
-      ctx.lineWidth = 2;
-      [0.3, 0.65].forEach((f) => {
-        const mz = Math.max(0.2, o.z + o.rampLen * f);
-        const my = o.height * f;
-        const c = project(o.lane, my + 0.05, mz);
-        const sz = Math.max(4, c.s * 0.22);
-        ctx.beginPath();
-        ctx.moveTo(c.x - sz, c.y + sz * 0.5);
-        ctx.lineTo(c.x, c.y - sz * 0.5);
-        ctx.lineTo(c.x + sz, c.y + sz * 0.5);
-        ctx.stroke();
-      });
-    }
-  }
-
-  function drawObstacle(o) {
-    if (o.z > 108 || o.z + o.len < -2) return;
-    if (o.type === "train" || o.type === "train_ramp") {
-      drawTrain3D(o);
-      return;
-    }
-    if (o.type === "barrier_low") {
-      const bl = project(o.lane - 0.46, 0, Math.max(0.2, o.z));
-      const tr = project(o.lane + 0.46, o.height, Math.max(0.2, o.z));
-      const w = tr.x - bl.x;
-      const h = bl.y - tr.y;
-      ctx.fillStyle = "#DC2626";
-      ctx.fillRect(bl.x, tr.y, w, h * 0.58);
-      ctx.fillStyle = "#FFFFFF";
-      ctx.fillRect(bl.x + w * 0.14, tr.y, w * 0.2, h * 0.58);
-      ctx.fillRect(bl.x + w * 0.66, tr.y, w * 0.2, h * 0.58);
-      ctx.fillStyle = "#1E293B";
-      ctx.fillRect(bl.x, tr.y + h * 0.58, w * 0.14, h * 0.42);
-      ctx.fillRect(tr.x - w * 0.14, tr.y + h * 0.58, w * 0.14, h * 0.42);
-      ctx.strokeStyle = "#0F172A";
-      ctx.lineWidth = 2;
-      ctx.strokeRect(bl.x, tr.y, w, h * 0.58);
-    } else if (o.type === "barrier_high") {
-      const bl = project(o.lane - 0.47, 0, Math.max(0.2, o.z));
-      const tr = project(o.lane + 0.47, o.height, Math.max(0.2, o.z));
-      const w = tr.x - bl.x;
-      const h = bl.y - tr.y;
-      ctx.fillStyle = "#1E293B";
-      ctx.fillRect(bl.x, tr.y, Math.max(3, w * 0.12), h);
-      ctx.fillRect(tr.x - Math.max(3, w * 0.12), tr.y, Math.max(3, w * 0.12), h);
-      ctx.fillStyle = "#FACC15";
-      ctx.fillRect(bl.x, tr.y, w, h * 0.5);
-      ctx.fillStyle = "#0F172A";
-      ctx.fillRect(bl.x + w * 0.18, tr.y + h * 0.08, w * 0.16, h * 0.34);
-      ctx.fillRect(bl.x + w * 0.66, tr.y + h * 0.08, w * 0.16, h * 0.34);
-      ctx.strokeStyle = "#0F172A";
-      ctx.lineWidth = 2;
-      ctx.strokeRect(bl.x, tr.y, w, h * 0.5);
-    }
-  }
-
-  function drawPickup(pk) {
-    if (pk.collected || pk.z > 105 || pk.z < -1) return;
-    const bob = Math.sin(state.worldTime * 6 + pk.z) * 0.11;
-    const pos = project(pk.lane, pk.y + bob, pk.z);
-    const r = Math.max(3, pos.s * 0.27);
-    ctx.save();
-    if (pk.kind === "coin") {
-      const spin = 0.45 + 0.55 * Math.abs(Math.cos(state.worldTime * 4.5 + pk.z * 0.5));
-      ctx.fillStyle = "#FACC15";
-      ctx.strokeStyle = "#B45309";
-      ctx.lineWidth = Math.max(1.2, r * 0.18);
-      ctx.beginPath();
-      ctx.ellipse(pos.x, pos.y, r * spin, r, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-    } else {
-      const palette = {
-        jetpack: "#F97316",
-        sneakers: "#22C55E",
-        magnet: "#EF4444",
-        mult: "#A855F7"
-      };
-      const symbols = {
-        jetpack: "J",
-        sneakers: "S",
-        magnet: "M",
-        mult: "2x"
-      };
-      ctx.fillStyle = palette[pk.kind] || "#0EA5E9";
-      ctx.strokeStyle = "#FFFFFF";
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.arc(pos.x, pos.y, r * 1.4, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-      if (r > 5) {
-        ctx.fillStyle = "#FFFFFF";
-        ctx.font = `900 ${Math.round(r * 1.15)}px sans-serif`;
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText(symbols[pk.kind] || "+", pos.x, pos.y + 1);
-      }
-    }
-    ctx.restore();
-  }
-
-  function drawCharacter3D(entity, z, isAi) {
-    const ch = getChar(entity.charId);
-    const floor = getFloorHeight(entity.lane, z, entity.y);
-    const shadowPos = project(entity.lane, floor, z);
-    const bodyPos = project(entity.lane, entity.y, z);
-    const s = bodyPos.s;
-    const isSliding = entity.slideTimer > 0;
-    const swing = Math.sin(entity.runPhase * 2) * s * 0.28;
-
-    // Ombre dynamique au sol (ou sur le toit du train !)
-    const shadowScale = Math.max(0.45, 1 - (entity.y - floor) * 0.14);
-    ctx.fillStyle = "rgba(15, 23, 42, 0.36)";
-    ctx.beginPath();
-    ctx.ellipse(shadowPos.x, shadowPos.y, s * 0.42 * shadowScale, s * 0.14 * shadowScale, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Hoverboard lumineux sous les pieds !
-    if (!isAi && entity.boardTimer > 0) {
-      ctx.fillStyle = ch.boardColor;
-      ctx.strokeStyle = "#FFFFFF";
-      ctx.lineWidth = 2;
-      roundRect(ctx, bodyPos.x - s * 0.46, bodyPos.y - s * 0.14, s * 0.92, s * 0.2, s * 0.1);
-      ctx.fill();
-      ctx.stroke();
-    }
-
-    // Jetpack dans le dos avec flammes !
-    if (!isAi && entity.jetpackTimer > 0) {
-      ctx.fillStyle = "#475569";
-      roundRect(ctx, bodyPos.x - s * 0.42, bodyPos.y - s * 1.18, s * 0.84, s * 0.56, s * 0.1);
-      ctx.fill();
-      ctx.fillStyle = Math.random() < 0.5 ? "#FACC15" : "#F97316";
-      ctx.beginPath();
-      ctx.arc(bodyPos.x - s * 0.24, bodyPos.y - s * 0.48, s * 0.18, 0, Math.PI * 2);
-      ctx.arc(bodyPos.x + s * 0.24, bodyPos.y - s * 0.48, s * 0.18, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    // Bouclier actif (Sultan)
-    if (!isAi && entity.shield) {
-      ctx.strokeStyle = "#FACC15";
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.arc(bodyPos.x, bodyPos.y - s * 0.88, s * 0.86, 0, Math.PI * 2);
-      ctx.stroke();
-    }
-
-    const bodyH = isSliding ? s * 0.6 : s * 0.95;
-    const bodyW = s * 0.6;
-    const torsoY = bodyPos.y - bodyH - (isSliding ? 0.08 * s : s * 0.42);
-
-    // Jambes & Baskets colorées (ou Super Sneakers vertes!)
-    if (!isSliding) {
-      const shoeCol = !isAi && entity.sneakersTimer > 0 ? "#22C55E" : ch.shoes;
-      ctx.strokeStyle = ch.pants;
-      ctx.lineWidth = Math.max(4, s * 0.18);
-      ctx.lineCap = "round";
-      ctx.beginPath();
-      ctx.moveTo(bodyPos.x - bodyW * 0.22, torsoY + bodyH * 0.9);
-      ctx.lineTo(bodyPos.x - bodyW * 0.26, bodyPos.y + swing * 0.35);
-      ctx.moveTo(bodyPos.x + bodyW * 0.22, torsoY + bodyH * 0.9);
-      ctx.lineTo(bodyPos.x + bodyW * 0.26, bodyPos.y - swing * 0.35);
-      ctx.stroke();
-
-      ctx.fillStyle = shoeCol;
-      ctx.beginPath();
-      ctx.arc(bodyPos.x - bodyW * 0.26, bodyPos.y + swing * 0.35, Math.max(3, s * 0.14), 0, Math.PI * 2);
-      ctx.arc(bodyPos.x + bodyW * 0.26, bodyPos.y - swing * 0.35, Math.max(3, s * 0.14), 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    // Veste / Hoodie
-    ctx.fillStyle = ch.jacket;
-    ctx.strokeStyle = "#0F172A";
-    ctx.lineWidth = 2.2;
-    roundRect(ctx, bodyPos.x - bodyW * 0.5, torsoY, bodyW, bodyH * 0.9, s * 0.16);
-    ctx.fill();
-    ctx.stroke();
-
-    // Accessoire écharpe Ninja / bande Sultan
-    if (ch.id === "ninja") {
-      ctx.fillStyle = ch.accent;
-      ctx.fillRect(bodyPos.x + bodyW * 0.1, torsoY + s * 0.08, s * 0.45, s * 0.12);
-    } else if (ch.id === "fresh") {
-      ctx.fillStyle = "#1E293B";
-      ctx.fillRect(bodyPos.x - bodyW * 0.42, torsoY + s * 0.15, bodyW * 0.84, bodyH * 0.45);
-      ctx.fillStyle = "#22D3EE";
-      ctx.beginPath();
-      ctx.arc(bodyPos.x - bodyW * 0.18, torsoY + s * 0.37, s * 0.1, 0, Math.PI * 2);
-      ctx.arc(bodyPos.x + bodyW * 0.18, torsoY + s * 0.37, s * 0.1, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    // Tête
-    const headR = s * 0.29;
-    const headY = torsoY - headR * 0.72;
-    ctx.fillStyle = ch.skin;
-    ctx.beginPath();
-    ctx.arc(bodyPos.x, headY, headR, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-
-    // Coiffe distinctive de chaque personnage
-    ctx.fillStyle = ch.hat;
-    if (ch.hatType === "cap") {
-      ctx.beginPath();
-      ctx.arc(bodyPos.x, headY - headR * 0.18, headR * 1.02, Math.PI, 0);
-      ctx.fill();
-      ctx.fillRect(bodyPos.x - headR * 0.2, headY - headR * 0.35, headR * 1.25, headR * 0.25);
-    } else if (ch.hatType === "beanie") {
-      ctx.beginPath();
-      ctx.arc(bodyPos.x, headY - headR * 0.2, headR * 1.04, Math.PI, 0);
-      ctx.fill();
-      ctx.fillStyle = ch.accent;
-      ctx.beginPath();
-      ctx.arc(bodyPos.x, headY - headR * 1.15, headR * 0.28, 0, Math.PI * 2);
-      ctx.fill();
-    } else if (ch.hatType === "hitop") {
-      ctx.fillRect(bodyPos.x - headR * 0.85, headY - headR * 1.45, headR * 1.7, headR * 0.9);
-    } else if (ch.hatType === "ninja") {
-      ctx.beginPath();
-      ctx.arc(bodyPos.x, headY, headR * 1.04, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = ch.accent;
-      ctx.fillRect(bodyPos.x - headR * 0.95, headY - headR * 0.3, headR * 1.9, headR * 0.25);
-    } else if (ch.hatType === "visor") {
-      ctx.fillStyle = "#22D3EE";
-      roundRect(ctx, bodyPos.x - headR * 0.95, headY - headR * 0.3, headR * 1.9, headR * 0.42, 6);
-      ctx.fill();
-    } else if (ch.hatType === "crown") {
-      ctx.beginPath();
-      ctx.moveTo(bodyPos.x - headR * 0.85, headY - headR * 0.45);
-      ctx.lineTo(bodyPos.x - headR * 0.85, headY - headR * 1.35);
-      ctx.lineTo(bodyPos.x - headR * 0.3, headY - headR * 0.9);
-      ctx.lineTo(bodyPos.x, headY - headR * 1.45);
-      ctx.lineTo(bodyPos.x + headR * 0.3, headY - headR * 0.9);
-      ctx.lineTo(bodyPos.x + headR * 0.85, headY - headR * 1.35);
-      ctx.lineTo(bodyPos.x + headR * 0.85, headY - headR * 0.45);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-    }
-
-    // Badge IA flottant
-    if (isAi) {
-      ctx.fillStyle = "#B9351C";
-      roundRect(ctx, bodyPos.x - 20, headY - headR - 24, 40, 17, 6);
-      ctx.fill();
-      ctx.fillStyle = "#FFFFFF";
-      ctx.font = "900 10px sans-serif";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText(t("aiLabel"), bodyPos.x, headY - headR - 15);
-    }
-  }
-
-  function drawInspector() {
-    if (state.inspectorTimer <= 0 || state.phase !== "playing") return;
-    const z = 0.25 - Math.max(0, (5.5 - state.inspectorTimer) * 0.25);
-    if (z < -2.2) return;
-    const pos = project(state.player.lane * 0.85, 0, z);
-    const s = pos.s;
-    // Inspecteur en uniforme bleu
-    ctx.fillStyle = "#1E3A8A";
-    ctx.strokeStyle = "#0F172A";
-    ctx.lineWidth = 2;
-    roundRect(ctx, pos.x - s * 0.38, pos.y - s * 1.25, s * 0.76, s * 0.95, 8);
-    ctx.fill();
-    ctx.stroke();
-    ctx.fillStyle = "#F4C29F";
-    ctx.beginPath();
-    ctx.arc(pos.x, pos.y - s * 1.48, s * 0.28, 0, Math.PI * 2);
-    ctx.fill();
-    // Casquette police
-    ctx.fillStyle = "#0F172A";
-    ctx.fillRect(pos.x - s * 0.34, pos.y - s * 1.78, s * 0.68, s * 0.2);
-    // Chien de garde à côté !
-    const dPos = project(state.player.lane * 0.85 + 0.48, 0, z + 0.35);
-    ctx.fillStyle = "#92400E";
-    roundRect(ctx, dPos.x - s * 0.2, dPos.y - s * 0.45, s * 0.4, s * 0.35, 6);
-    ctx.fill();
-  }
-
-  function render() {
-    if (!ctx) return;
-    ctx.save();
-    if (state.shakeTimer > 0) {
-      const mag = state.shakeTimer * 18;
-      ctx.translate((Math.random() - 0.5) * mag, (Math.random() - 0.5) * mag);
-    }
-
-    drawSkyAndCity();
-
-    const sortedObs = [...state.obstacles].sort((a, b) => b.z - a.z);
-    const sortedPk = [...state.pickups].sort((a, b) => b.z - a.z);
-    const aiZ = 2 + state.ai.zOffset;
-    let aiDrawn = !(state.mode === "vs_ai" && state.ai.alive);
-
-    for (const o of sortedObs) {
-      if (!aiDrawn && o.z < aiZ) {
-        drawCharacter3D(state.ai, aiZ, true);
-        aiDrawn = true;
-      }
-      drawObstacle(o);
-    }
-    if (!aiDrawn) drawCharacter3D(state.ai, aiZ, true);
-    for (const pk of sortedPk) drawPickup(pk);
-
-    drawCharacter3D(state.player, 2, false);
-    drawInspector();
-
-    for (const pt of state.particles) {
-      const pos = project(pt.lane, pt.y, pt.z);
-      ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
-      ctx.fillStyle = pt.color;
-      ctx.beginPath();
-      ctx.arc(pos.x, pos.y, Math.max(2, pos.s * 0.14), 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.globalAlpha = 1;
-
-    if (state.flashTimer > 0) {
-      ctx.fillStyle = `rgba(239, 68, 68, ${state.flashTimer * 0.7})`;
-      ctx.fillRect(0, 0, cssW, cssH);
-    }
-
-    if (state.toastTimer > 0 && state.toast) {
-      ctx.globalAlpha = Math.min(1, state.toastTimer * 1.6);
-      ctx.fillStyle = "#0F172A";
-      roundRect(ctx, cssW * 0.5 - 118, cssH * 0.13, 236, 34, 17);
-      ctx.fill();
-      ctx.fillStyle = "#FACC15";
-      ctx.font = "900 13px sans-serif";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText(state.toast, cssW * 0.5, cssH * 0.13 + 17);
-      ctx.globalAlpha = 1;
-    }
-
-    ctx.restore();
+    if (wonAi) playSfx("win");
+    renderCharacters();
+    updateHud();
+    showOverlay(outcome);
   }
 
   function loop(now) {
-    if (!state.running) return;
+    if (!state.active) return;
     if (!state.lastTime) state.lastTime = now;
     const dt = Math.min(0.05, Math.max(0.001, (now - state.lastTime) / 1000));
     state.lastTime = now;
+
     if (state.phase === "playing") {
-      step(dt);
+      stepPlaying(dt);
       updateHud();
+    } else if (state.phase === "idle") {
+      // Animation subtile des pièces dorées & balancement du héros sur l'hoverboard !
+      state.worldTime += dt;
+      activePickups.forEach((pk) => { pk.mesh.rotation.y += dt * 2.5; });
+      if (playerMesh) playerMesh.userData.bodyPivot.position.y = Math.sin(state.worldTime * 3) * 0.06;
+      camera.position.x = Math.sin(state.worldTime * 0.5) * 0.25;
+      camera.lookAt(0, 1.15, -10);
     }
-    render();
+
+    renderer.render(scene, camera);
     state.rafId = requestAnimationFrame(loop);
-  }
-
-  function renderCharacters() {
-    const grid = document.getElementById("runner-char-grid");
-    const bankEl = document.getElementById("runner-bank-coins");
-    const boardCountEl = document.getElementById("runner-board-count");
-    const meta = getMeta();
-    if (bankEl) bankEl.textContent = meta.coins;
-    if (boardCountEl) boardCountEl.textContent = meta.hoverboards;
-    if (!grid) return;
-
-    grid.innerHTML = CHARACTERS.map((ch) => {
-      const unlocked = meta.unlockedChars.includes(ch.id);
-      const active = meta.selectedChar === ch.id;
-      return `
-        <button type="button" class="runner-char-card ${active ? "active" : ""} ${unlocked ? "unlocked" : "locked"}" data-char-id="${ch.id}">
-          <span class="char-swatch" style="background:${ch.jacket}; border-color:${ch.hat};">
-            <span class="char-head" style="background:${ch.skin};"></span>
-          </span>
-          <strong>${ch.name}</strong>
-          <small>${perkLabel(ch)}</small>
-          <span class="char-action-pill">${active ? "✓ " + t("equipped") : unlocked ? t("select") : "🪙 " + ch.cost}</span>
-        </button>
-      `;
-    }).join("");
-
-    grid.querySelectorAll(".runner-char-card").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const ch = getChar(btn.dataset.charId);
-        const cur = getMeta();
-        if (cur.unlockedChars.includes(ch.id)) {
-          mutateMeta((m) => {
-            m.selectedChar = ch.id;
-          });
-          playSfx("coin");
-        } else if (cur.coins >= ch.cost) {
-          mutateMeta((m) => {
-            m.coins -= ch.cost;
-            if (!m.unlockedChars.includes(ch.id)) m.unlockedChars.push(ch.id);
-            m.selectedChar = ch.id;
-          });
-          playSfx("win");
-        } else {
-          showToast(t("notEnough"));
-          render();
-          return;
-        }
-        renderCharacters();
-        if (state.phase !== "playing") {
-          resetEntities();
-          render();
-        }
-      });
-    });
   }
 
   function updateHud() {
     const meta = getMeta();
-    const cfg = DIFFICULTIES[state.difficulty];
-    const set = (id, v) => {
-      const el = document.getElementById(id);
-      if (el) el.textContent = v;
-    };
-    set("runner-score-val", Math.floor(state.score));
-    set("runner-dist-val", Math.floor(state.distance) + "m");
+    const ch = getChar(state.player.charId);
+    const mult = (state.player.multTimer > 0 ? 2 : 1) * (ch.id === "cyber" ? 1.25 : 1);
+    const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+    set("runner-score-val", String(Math.floor(state.score)).padStart(5, "0"));
     set("runner-coins-val", state.runCoins);
-    set("runner-best-val", meta.runnerBest);
+    set("runner-mult-val", `x${Math.round(mult * 2) / 2}`);
     set("runner-bank-coins", meta.coins);
-    set("runner-board-count", meta.hoverboards);
+    set("runner-board-count-hud", meta.hoverboards);
 
-    const wrap = document.getElementById("runner-ai-bar-wrap");
-    if (wrap) {
-      if (state.mode === "vs_ai") {
-        wrap.classList.remove("hidden");
-        const pPct = Math.min(100, Math.round((state.distance / cfg.targetDist) * 100));
-        const aPct = Math.min(100, Math.round((state.ai.distance / cfg.targetDist) * 100));
+    const aiHud = document.getElementById("runner-ai-hud");
+    if (aiHud) {
+      const showAi = state.mode === "vs_ai" && state.phase === "playing";
+      aiHud.classList.toggle("hidden", !showAi);
+      if (showAi) {
+        const cfg = DIFFICULTIES[state.difficulty];
+        set("runner-ai-dist-lbl", `${t("aiLabel")} ${Math.floor(state.ai.distance)}m / ${cfg.targetDist}m`);
         const pb = document.getElementById("runner-progress-player");
         const ab = document.getElementById("runner-progress-ai");
-        if (pb) pb.style.width = pPct + "%";
-        if (ab) ab.style.width = aPct + "%";
-        set(
-          "runner-ai-dist-lbl",
-          state.ai.alive
-            ? `${t("aiLabel")}: ${Math.floor(state.ai.distance)}m / ${cfg.targetDist}m`
-            : `${t("aiLabel")}: 💥 ${Math.floor(state.ai.distance)}m`
-        );
-      } else {
-        wrap.classList.add("hidden");
+        if (pb) pb.style.width = `${Math.min(100, (state.distance / cfg.targetDist) * 100)}%`;
+        if (ab) ab.style.width = `${Math.min(100, (state.ai.distance / cfg.targetDist) * 100)}%`;
       }
     }
 
-    const powersEl = document.getElementById("runner-active-powers");
-    if (powersEl) {
+    const pw = document.getElementById("runner-active-powers");
+    if (pw) {
       const p = state.player;
       const tags = [];
-      if (p.boardTimer > 0) tags.push(`<span class="runner-power-pill">🛹 ${Math.ceil(p.boardTimer)}s</span>`);
-      if (p.jetpackTimer > 0) tags.push(`<span class="runner-power-pill">🚀 ${Math.ceil(p.jetpackTimer)}s</span>`);
-      if (p.sneakersTimer > 0) tags.push(`<span class="runner-power-pill">👟 ${Math.ceil(p.sneakersTimer)}s</span>`);
-      if (p.magnetTimer > 0) tags.push(`<span class="runner-power-pill">🧲 ${Math.ceil(p.magnetTimer)}s</span>`);
-      if (p.multTimer > 0) tags.push(`<span class="runner-power-pill">⭐ ×2 ${Math.ceil(p.multTimer)}s</span>`);
-      if (p.shield) tags.push(`<span class="runner-power-pill">🛡️</span>`);
-      powersEl.innerHTML = tags.join("");
+      if (p.boardTimer > 0) tags.push(`<span class="sr-pow">🛹 ${Math.ceil(p.boardTimer)}s</span>`);
+      if (p.jetpackTimer > 0) tags.push(`<span class="sr-pow">🚀 ${Math.ceil(p.jetpackTimer)}s</span>`);
+      if (p.sneakersTimer > 0) tags.push(`<span class="sr-pow">👟 ${Math.ceil(p.sneakersTimer)}s</span>`);
+      if (p.magnetTimer > 0) tags.push(`<span class="sr-pow">🧲 ${Math.ceil(p.magnetTimer)}s</span>`);
+      if (p.multTimer > 0) tags.push(`<span class="sr-pow">⭐ ×2 ${Math.ceil(p.multTimer)}s</span>`);
+      pw.innerHTML = tags.join("");
     }
+  }
+
+  function renderCharacters() {
+    const grid = document.getElementById("runner-char-grid");
+    const meta = getMeta();
+    const bankEl = document.getElementById("runner-bank-coins");
+    if (bankEl) bankEl.textContent = meta.coins;
+    if (!grid) return;
+    grid.innerHTML = CHARACTERS.map((ch) => {
+      const unlocked = meta.unlockedChars.includes(ch.id);
+      const active = meta.selectedChar === ch.id;
+      return `<button type="button" class="sr-char-card ${active ? "active" : ""}" data-char-id="${ch.id}">
+        <span class="char-swatch" style="background:${ch.cssJacket}; border-color:${ch.cssHat};"><span class="char-head" style="background:${ch.cssSkin};"></span></span>
+        <strong>${ch.name}</strong>
+        <small>${perkLabel(ch)}</small>
+        <span class="char-action-pill">${active ? "✓ " + t("equipped") : unlocked ? t("select") : "🪙 " + ch.cost}</span>
+      </button>`;
+    }).join("");
+    grid.querySelectorAll(".sr-char-card").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const ch = getChar(btn.dataset.charId);
+        const cur = getMeta();
+        if (cur.unlockedChars.includes(ch.id)) {
+          mutateMeta((m) => { m.selectedChar = ch.id; });
+          playSfx("coin");
+        } else if (cur.coins >= ch.cost) {
+          mutateMeta((m) => { m.coins -= ch.cost; m.unlockedChars.push(ch.id); m.selectedChar = ch.id; });
+          playSfx("win");
+        } else {
+          showToast(t("notEnough"));
+          return;
+        }
+        state.player.charId = ch.id;
+        rebuildAvatars();
+        updateCharacterPose(playerMesh, state.player, state.phase === "idle", 0);
+        renderCharacters();
+      });
+    });
   }
 
   function showOverlay(outcome) {
     const ov = document.getElementById("runner-overlay");
-    const titleEl = document.getElementById("runner-overlay-title");
-    const descEl = document.getElementById("runner-overlay-desc");
-    const btnEl = document.getElementById("runner-btn-start");
+    const title = document.getElementById("runner-overlay-title");
+    const desc = document.getElementById("runner-overlay-desc");
+    const btn = document.getElementById("runner-btn-start");
+    const boardFab = document.getElementById("runner-btn-board");
     if (!ov) return;
     ov.classList.remove("hidden");
+    if (boardFab) boardFab.classList.add("hidden");
 
     if (outcome === "idle") {
-      titleEl.textContent = t("readyTitle");
-      descEl.textContent = t("readyDesc");
-      btnEl.textContent = "▶ " + t("start");
-      return;
-    }
-    const intScore = Math.floor(state.score);
-    if (outcome === "win") {
-      titleEl.textContent = "🏆 " + t("winTitle");
-      descEl.textContent = `${t("score")}: ${intScore} · +${state.runCoins} 🪙 · ${t("aiLabel")}: ${Math.floor(state.ai.score)} pts`;
+      title.textContent = t("readyTitle");
+      desc.textContent = t("readySub");
+      btn.textContent = "▶ " + t("start");
+    } else if (outcome === "paused") {
+      title.textContent = t("pausedTitle");
+      desc.textContent = t("pausedSub");
+      btn.textContent = "▶ " + t("resume");
+    } else if (outcome === "win") {
+      title.textContent = "🏆 " + t("winTitle");
+      desc.textContent = `${Math.floor(state.score)} pts · +${state.runCoins} 🪙`;
+      btn.textContent = "↻ " + t("restart");
     } else if (outcome === "lose") {
-      titleEl.textContent = "🤖 " + t("loseTitle");
-      descEl.textContent = `${t("score")}: ${intScore} · +${state.runCoins} 🪙 · ${t("aiLabel")}: ${Math.floor(state.ai.score)} pts`;
+      title.textContent = "🤖 " + t("loseTitle");
+      desc.textContent = `${Math.floor(state.score)} pts · ${t("aiLabel")} ${Math.floor(state.ai.score)} pts`;
+      btn.textContent = "↻ " + t("restart");
     } else {
-      titleEl.textContent = "👮 " + t("crashTitle");
-      descEl.textContent = `${t("score")}: ${intScore} · ${Math.floor(state.distance)}m · +${state.runCoins} 🪙`;
+      title.textContent = "👮 " + t("crashTitle");
+      desc.textContent = `${Math.floor(state.score)} pts · ${Math.floor(state.distance)}m · +${state.runCoins} 🪙`;
+      btn.textContent = "↻ " + t("restart");
     }
-    btnEl.textContent = "🔄 " + t("restart");
   }
 
   function syncLabels() {
-    const set = (id, v) => {
-      const el = document.getElementById(id);
-      if (el) el.textContent = v;
-    };
-    set("runner-title-text", t("title"));
-    set("runner-subtitle-text", t("subtitle"));
-    set("runner-mode-solo", t("solo"));
-    set("runner-mode-ai", t("vsAi"));
-    set("runner-lbl-score", t("score"));
-    set("runner-lbl-dist", t("dist"));
-    set("runner-lbl-coins", t("coins"));
-    set("runner-lbl-best", t("best"));
-    set("runner-hint-text", t("hint"));
-    const buyBtn = document.getElementById("runner-btn-buy-board");
-    if (buyBtn) buyBtn.textContent = `${t("buyBoard")} (${BOARD_COST}🪙)`;
-    document.querySelectorAll("[data-runner-diff]").forEach((btn) => {
-      btn.textContent = diffLabel(btn.dataset.runnerDiff);
-      btn.classList.toggle("active", btn.dataset.runnerDiff === state.difficulty);
+    document.querySelectorAll("[data-runner-mode]").forEach((b) => {
+      b.classList.toggle("active", b.dataset.runnerMode === state.mode);
+      b.textContent = b.dataset.runnerMode === "solo" ? t("solo") : t("vsAi");
     });
-    document.querySelectorAll("[data-runner-mode]").forEach((btn) => {
-      btn.classList.toggle("active", btn.dataset.runnerMode === state.mode);
+    document.querySelectorAll("[data-runner-diff]").forEach((b) => {
+      b.textContent = diffLabel(b.dataset.runnerDiff);
+      b.classList.toggle("active", b.dataset.runnerDiff === state.difficulty);
     });
+    const buy = document.getElementById("runner-btn-buy-board");
+    if (buy) buy.textContent = `${t("buyBoard")} (${BOARD_COST}🪙)`;
+    const exit = document.getElementById("runner-btn-exit-hub");
+    if (exit) exit.textContent = t("menu");
   }
 
-  function initOnce() {
-    if (state.initialized) return;
-    canvas = document.getElementById("runner-canvas");
-    if (!canvas) return;
-    ctx = canvas.getContext("2d");
-    state.initialized = true;
-
-    document.querySelectorAll("[data-runner-mode]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        state.mode = btn.dataset.runnerMode;
-        syncLabels();
-        resetEntities();
-        updateHud();
-        render();
-        showOverlay("idle");
-      });
+  function bindUI() {
+    document.querySelectorAll("[data-runner-mode]").forEach((b) => {
+      b.addEventListener("click", () => { state.mode = b.dataset.runnerMode; syncLabels(); updateHud(); });
+    });
+    document.querySelectorAll("[data-runner-diff]").forEach((b) => {
+      b.addEventListener("click", () => { state.difficulty = b.dataset.runnerDiff; syncLabels(); });
+    });
+    document.getElementById("runner-btn-start")?.addEventListener("click", () => {
+      if (state.phase === "paused") {
+        state.phase = "playing";
+        state.lastTime = 0;
+        document.getElementById("runner-overlay")?.classList.add("hidden");
+        document.getElementById("runner-btn-board")?.classList.remove("hidden");
+      } else {
+        startGame();
+      }
+    });
+    document.getElementById("runner-btn-pause")?.addEventListener("click", () => {
+      if (state.phase === "playing") {
+        state.phase = "paused";
+        showOverlay("paused");
+      }
+    });
+    document.getElementById("runner-btn-board")?.addEventListener("pointerdown", (e) => {
+      e.preventDefault(); e.stopPropagation(); activateHoverboard();
+    });
+    document.getElementById("runner-btn-buy-board")?.addEventListener("click", () => {
+      const cur = getMeta();
+      if (cur.coins < BOARD_COST) { showToast(t("notEnough")); return; }
+      mutateMeta((m) => { m.coins -= BOARD_COST; m.hoverboards += 1; });
+      playSfx("coin"); updateHud();
     });
 
-    document.querySelectorAll("[data-runner-diff]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        state.difficulty = btn.dataset.runnerDiff;
-        syncLabels();
-        resetEntities();
-        updateHud();
-        render();
-        showOverlay("idle");
-      });
-    });
-
-    const startBtn = document.getElementById("runner-btn-start");
-    if (startBtn) startBtn.addEventListener("click", startGame);
-
-    const buyBoardBtn = document.getElementById("runner-btn-buy-board");
-    if (buyBoardBtn) {
-      buyBoardBtn.addEventListener("click", () => {
-        const cur = getMeta();
-        if (cur.coins < BOARD_COST) {
-          showToast(t("notEnough"));
-          render();
-          return;
-        }
-        mutateMeta((m) => {
-          m.coins -= BOARD_COST;
-          m.hoverboards += 1;
-        });
-        playSfx("coin");
-        renderCharacters();
-        updateHud();
-      });
-    }
-
-    const bindBtn = (id, fn) => {
-      const el = document.getElementById(id);
-      if (!el) return;
-      el.addEventListener("pointerdown", (e) => {
-        e.preventDefault();
-        fn();
-      });
-    };
-    bindBtn("runner-btn-left", moveLeft);
-    bindBtn("runner-btn-right", moveRight);
-    bindBtn("runner-btn-jump", doJump);
-    bindBtn("runner-btn-slide", doSlide);
-    bindBtn("runner-btn-board", activateHoverboard);
-
-    canvas.addEventListener(
-      "touchstart",
-      (e) => {
-        if (!e.touches.length) return;
-        const now = Date.now();
-        if (now - lastTapTime < 280) {
-          activateHoverboard();
-          lastTapTime = 0;
-        } else {
-          lastTapTime = now;
-        }
-        touchStartX = e.touches[0].clientX;
-        touchStartY = e.touches[0].clientY;
-        touchHandled = false;
-      },
-      { passive: true }
-    );
-    canvas.addEventListener(
-      "touchmove",
-      (e) => {
-        if (state.phase !== "playing" || !e.touches.length || touchHandled) return;
-        const dx = e.touches[0].clientX - touchStartX;
-        const dy = e.touches[0].clientY - touchStartY;
-        if (Math.hypot(dx, dy) < 22) return;
-        e.preventDefault();
-        touchHandled = true;
-        if (Math.abs(dx) > Math.abs(dy)) {
-          if (dx > 0) moveRight();
-          else moveLeft();
-        } else {
-          if (dy < 0) doJump();
-          else doSlide();
-        }
-      },
-      { passive: false }
-    );
+    const canvas = document.getElementById("runner-canvas");
+    canvas.addEventListener("touchstart", (e) => {
+      if (state.phase !== "playing" || !e.touches.length) return;
+      const now = Date.now();
+      if (now - lastTapTime < 280) { activateHoverboard(); lastTapTime = 0; } else lastTapTime = now;
+      touchStartX = e.touches[0].clientX; touchStartY = e.touches[0].clientY; touchHandled = false;
+    }, { passive: true });
+    canvas.addEventListener("touchmove", (e) => {
+      if (state.phase !== "playing" || !e.touches.length || touchHandled) return;
+      const dx = e.touches[0].clientX - touchStartX;
+      const dy = e.touches[0].clientY - touchStartY;
+      if (Math.hypot(dx, dy) < 20) return;
+      e.preventDefault(); touchHandled = true;
+      if (Math.abs(dx) > Math.abs(dy)) { if (dx > 0) moveRight(); else moveLeft(); }
+      else { if (dy < 0) doJump(); else doSlide(); }
+    }, { passive: false });
 
     window.addEventListener("keydown", (e) => {
-      const screen = document.getElementById("screen-runner");
-      if (!screen || !screen.classList.contains("active")) return;
+      if (!state.active) return;
       if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", " "].includes(e.key)) e.preventDefault();
       if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") moveLeft();
       else if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") moveRight();
       else if (e.key === "ArrowUp" || e.key === "w" || e.key === "W" || e.key === " ") {
-        if (state.phase !== "playing") startGame();
+        if (state.phase === "idle" || state.phase === "gameover") startGame();
         else doJump();
       } else if (e.key === "ArrowDown" || e.key === "s" || e.key === "S") doSlide();
       else if (e.key === "h" || e.key === "H") activateHoverboard();
+      else if (e.key === "Escape" && state.phase === "playing") { state.phase = "paused"; showOverlay("paused"); }
     });
-
-    window.addEventListener("resize", () => {
-      const screen = document.getElementById("screen-runner");
-      if (screen && screen.classList.contains("active")) {
-        resizeCanvas();
-        render();
-      }
-    });
+    window.addEventListener("resize", () => { if (state.active) resize(); });
   }
 
   function startGame() {
-    initOnce();
-    resizeCanvas();
-    resetEntities();
+    if (!initThree()) return;
+    resetPlayState();
     state.phase = "playing";
-    state.running = true;
     state.lastTime = 0;
-    const ov = document.getElementById("runner-overlay");
-    if (ov) ov.classList.add("hidden");
+    document.getElementById("runner-overlay")?.classList.add("hidden");
+    document.getElementById("runner-btn-board")?.classList.remove("hidden");
     updateHud();
-    if (state.rafId) cancelAnimationFrame(state.rafId);
-    state.rafId = requestAnimationFrame(loop);
   }
 
   function refreshMeta() {
@@ -2019,25 +1513,26 @@
   }
 
   function open() {
-    initOnce();
-    resizeCanvas();
+    document.body.classList.add("runner-fullscreen-active");
+    if (!initThree()) return;
+    state.active = true;
+    state.phase = "idle";
+    state.lastTime = 0;
+    resize();
     syncLabels();
     renderCharacters();
-    resetEntities();
-    state.phase = "idle";
-    state.running = false;
+    setupShowcaseScene();
     updateHud();
-    render();
     showOverlay("idle");
+    if (state.rafId) cancelAnimationFrame(state.rafId);
+    state.rafId = requestAnimationFrame(loop);
   }
 
   function stop() {
-    state.running = false;
+    state.active = false;
     state.phase = "idle";
-    if (state.rafId) {
-      cancelAnimationFrame(state.rafId);
-      state.rafId = null;
-    }
+    document.body.classList.remove("runner-fullscreen-active");
+    if (state.rafId) { cancelAnimationFrame(state.rafId); state.rafId = null; }
   }
 
   window.MedinaRush = { open, stop, startGame, refreshMeta };

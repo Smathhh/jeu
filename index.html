@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <!-- Typographie chaleureuse & ludique : Baloo Bhaijaan 2 + Changa pour les titres, Tajawal + Cairo pour le corps -->
   <link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@600;700;800&family=Cairo:wght@600;700;800;900&family=Changa:wght@700;800&family=Tajawal:wght@500;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=18" />
+  <link rel="stylesheet" href="style.css?v=19" />
 </head>
 <body>
   <!-- Lettres de calligraphie arabe flottantes décoratives (style fait-main) -->
@@ -1115,73 +1115,79 @@
       </div>
     </section>
 
-    <!-- ==================== ÉCRAN 5 : MEDINA RUSH (3-LANE RUNNER + VS IA) ==================== -->
+    <!-- ==================== ÉCRAN 5 : SUBWAY RUSH 3D FULLSCREEN (THREE.JS WEBGL) ==================== -->
     <section id="screen-runner" class="screen">
-      <div class="arcade-panel">
-        <div class="arcade-header">
-          <h2 id="runner-title-text">Subway Rush 3D</h2>
-          <p id="runner-subtitle-text" class="arcade-sub">Surfe sur les trains, débloque 6 persos et bats l'IA !</p>
-        </div>
+      <div class="sr-root" dir="ltr">
+        <canvas id="runner-canvas" class="sr-canvas-full"></canvas>
 
-        <div class="runner-bank-bar">
-          <span class="bank-pill">🪙 <strong id="runner-bank-coins">0</strong></span>
-          <span class="bank-pill">🛹 <strong id="runner-board-count">2</strong></span>
-          <button type="button" id="runner-btn-buy-board" class="bank-buy-btn">+1 Board (100🪙)</button>
-        </div>
+        <!-- HUD flottant fidèle à Subway Surfers -->
+        <div class="sr-hud-top">
+          <button type="button" id="runner-btn-pause" class="sr-pause-btn" aria-label="Pause">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <rect x="6" y="4" width="4.5" height="16" rx="1.5" />
+              <rect x="13.5" y="4" width="4.5" height="16" rx="1.5" />
+            </svg>
+          </button>
 
-        <div id="runner-char-grid" class="runner-char-grid" dir="ltr"></div>
-
-        <div class="arcade-pills-row">
-          <div class="arcade-seg" role="group" aria-label="Mode de jeu">
-            <button type="button" class="arcade-pill active" id="runner-mode-ai" data-runner-mode="vs_ai">Duel VS IA</button>
-            <button type="button" class="arcade-pill" id="runner-mode-solo" data-runner-mode="solo">Solo Extrême</button>
-          </div>
-          <div class="arcade-seg" role="group" aria-label="Difficulté">
-            <button type="button" class="arcade-pill diff-pill" data-runner-diff="hard">Difficile</button>
-            <button type="button" class="arcade-pill diff-pill active" data-runner-diff="extreme">Très Difficile</button>
-            <button type="button" class="arcade-pill diff-pill" data-runner-diff="nightmare">Cauchemar</button>
-          </div>
-        </div>
-
-        <div class="runner-hud">
-          <div class="runner-stat"><span id="runner-lbl-score">Score</span><strong id="runner-score-val">0</strong></div>
-          <div class="runner-stat"><span id="runner-lbl-dist">Dist.</span><strong id="runner-dist-val">0m</strong></div>
-          <div class="runner-stat"><span id="runner-lbl-coins">Pièces</span><strong id="runner-coins-val">0</strong></div>
-          <div class="runner-stat"><span id="runner-lbl-best">Record</span><strong id="runner-best-val">0</strong></div>
-        </div>
-
-        <div id="runner-ai-bar-wrap" class="runner-ai-bar-wrap">
-          <div class="runner-ai-bar-top">
-            <span>🏃‍♂️ VS 🤖</span>
-            <span id="runner-ai-dist-lbl">IA: 0m</span>
-          </div>
-          <div class="runner-track-bar">
-            <div id="runner-progress-player" class="runner-prog-fill player" style="width:0%"></div>
-            <div id="runner-progress-ai" class="runner-prog-fill ai" style="width:0%"></div>
-          </div>
-        </div>
-
-        <div id="runner-active-powers" class="runner-active-powers"></div>
-
-        <div class="runner-canvas-wrap">
-          <canvas id="runner-canvas"></canvas>
-          <div id="runner-overlay" class="runner-overlay">
-            <div class="runner-overlay-card">
-              <h3 id="runner-overlay-title">Prêt à courir ?</h3>
-              <p id="runner-overlay-desc">Choisis ton mode et ta difficulté.</p>
-              <button type="button" id="runner-btn-start" class="tactile-btn btn-terracotta-aa">▶ Jouer</button>
+          <div class="sr-hud-right">
+            <div class="sr-score-pill">
+              <span id="runner-mult-val" class="sr-mult">x1</span>
+              <span class="sr-star" aria-hidden="true">⭐</span>
+              <strong id="runner-score-val">00000</strong>
+            </div>
+            <div class="sr-coins-pill">
+              <strong id="runner-coins-val">0</strong>
+              <span aria-hidden="true">🪙</span>
             </div>
           </div>
         </div>
 
-        <p id="runner-hint-text" class="arcade-hint">Glisse (← → ↑ ↓) ou utilise les boutons / flèches du clavier</p>
+        <div id="runner-ai-hud" class="sr-ai-hud hidden">
+          <span id="runner-ai-dist-lbl">IA 0m</span>
+          <div class="sr-ai-bar">
+            <div id="runner-progress-player" class="sr-prog p" style="width:0%"></div>
+            <div id="runner-progress-ai" class="sr-prog a" style="width:0%"></div>
+          </div>
+        </div>
 
-        <div class="runner-controls runner-controls-5" dir="ltr">
-          <button type="button" id="runner-btn-left" class="runner-ctrl-btn" aria-label="Gauche">⬅</button>
-          <button type="button" id="runner-btn-jump" class="runner-ctrl-btn ctrl-accent" aria-label="Sauter">⬆</button>
-          <button type="button" id="runner-btn-board" class="runner-ctrl-btn ctrl-board" aria-label="Hoverboard">🛹</button>
-          <button type="button" id="runner-btn-slide" class="runner-ctrl-btn ctrl-accent" aria-label="Glisser">⬇</button>
-          <button type="button" id="runner-btn-right" class="runner-ctrl-btn" aria-label="Droite">➡</button>
+        <div id="runner-active-powers" class="sr-powers-row"></div>
+        <div id="runner-toast" class="sr-toast hidden"></div>
+
+        <button type="button" id="runner-btn-board" class="sr-board-fab hidden" aria-label="Activer Hoverboard">
+          <span aria-hidden="true">🛹</span>
+          <span id="runner-board-count-hud" class="sr-board-badge">2</span>
+        </button>
+
+        <!-- Overlay transparent Start / Pause / Game Over sur la scène 3D en direct -->
+        <div id="runner-overlay" class="sr-overlay">
+          <div class="sr-sheet">
+            <div class="sr-sheet-top">
+              <button type="button" id="runner-btn-exit-hub" class="sr-exit-btn">← Menu</button>
+              <div class="sr-bank-group">
+                <span class="sr-bank-pill">🪙 <strong id="runner-bank-coins">0</strong></span>
+                <button type="button" id="runner-btn-buy-board" class="sr-buy-btn">+1 Board (100🪙)</button>
+              </div>
+            </div>
+
+            <div class="sr-sheet-head">
+              <h2 id="runner-overlay-title">Subway Rush 3D</h2>
+              <p id="runner-overlay-desc">Surfe sur les toits, évite les métros et bats l'IA !</p>
+            </div>
+
+            <div class="sr-pills-row">
+              <button type="button" class="arcade-pill active" id="runner-mode-ai" data-runner-mode="vs_ai">Duel VS IA</button>
+              <button type="button" class="arcade-pill" id="runner-mode-solo" data-runner-mode="solo">Solo Extrême</button>
+            </div>
+            <div class="sr-pills-row">
+              <button type="button" class="arcade-pill diff-pill" data-runner-diff="hard">Difficile</button>
+              <button type="button" class="arcade-pill diff-pill active" data-runner-diff="extreme">Très Difficile</button>
+              <button type="button" class="arcade-pill diff-pill" data-runner-diff="nightmare">Cauchemar</button>
+            </div>
+
+            <div id="runner-char-grid" class="sr-char-grid"></div>
+
+            <button type="button" id="runner-btn-start" class="sr-play-cta">▶ JOUER</button>
+          </div>
         </div>
       </div>
     </section>
@@ -1327,10 +1333,11 @@
   </div>
 
   <script src="/socket.io/socket.io.js"></script>
-  <script src="words.js?v=18"></script>
-  <script src="cloud-sync.js?v=18"></script>
-  <script src="runner.js?v=18"></script>
-  <script src="math-sudoku.js?v=18"></script>
-  <script src="app.js?v=18"></script>
+  <script src="words.js?v=19"></script>
+  <script src="cloud-sync.js?v=19"></script>
+  <script src="three.min.js?v=19"></script>
+  <script src="runner.js?v=19"></script>
+  <script src="math-sudoku.js?v=19"></script>
+  <script src="app.js?v=19"></script>
 </body>
 </html>

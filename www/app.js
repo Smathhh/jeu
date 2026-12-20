@@ -495,6 +495,17 @@ document.addEventListener("DOMContentLoaded", async () => {
   // Si l'URL contient ?room=ABCD, vérifier d'abord si ce joueur est DÉJÀ dans cette salle (pour rester dans la salle au reload F5)
   const params = new URLSearchParams(window.location.search);
   const urlRoom = params.get("room") ? params.get("room").toUpperCase().trim() : null;
+  const playParam = params.get("play");
+
+  if (playParam === "runner") {
+    showScreen("screen-runner", false);
+    if (window.MedinaRush) window.MedinaRush.open();
+    return;
+  } else if (playParam === "crossmath") {
+    showScreen("screen-math-sudoku", false);
+    if (window.MathSudoku) window.MathSudoku.open();
+    return;
+  }
 
   const restored = await restoreSessionOnReload(urlRoom);
 
@@ -876,6 +887,12 @@ function bindHeaderAndMenuEvents() {
     btnOpenCloud.addEventListener("click", () => {
       if (window.KalimaCloud) window.KalimaCloud.openModal();
     });
+  }
+
+  // Bouton retour menu depuis Subway Rush 3D fullscreen
+  const btnExitRunner = document.getElementById("runner-btn-exit-hub");
+  if (btnExitRunner) {
+    btnExitRunner.addEventListener("click", goMainMenu);
   }
 
   // Bouton profil depuis le Hub des 2 jeux

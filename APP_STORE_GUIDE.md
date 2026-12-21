@@ -51,7 +51,7 @@ Le workflow est déjà prêt dans `.github/workflows/ios-appstore.yml`.
    - Pour tester que Xcode compile sans erreur : laissez `upload_to_appstore` sur `false`.
    - Pour signer et envoyer vers **TestFlight / App Store Connect** : cochez `upload_to_appstore = true` et gardez `marketing_version = 1.0.0`.
 
-> **Astuce :** L'application iOS se connecte automatiquement à `https://jeu-itj4.onrender.com` pour le mode multijoueur en ligne et génère des QR codes valides.
+> **Astuce :** L'application iOS se connecte automatiquement à `https://kalimaplay.vercel.app` pour le mode multijoueur en ligne et génère des QR codes valides.
 
 ### Option B — Codemagic (interface visuelle très simple)
 Le fichier `codemagic.yaml` est déjà prêt à la racine du dépôt.
@@ -71,8 +71,8 @@ Le fichier `codemagic.yaml` est déjà prêt à la racine du dépôt.
    - `store-metadata/ar.md` (Arabe)
    - `store-metadata/en.md` (Anglais)
 3. Utilisez les URLs hébergées automatiquement par votre serveur Render :
-   - **Politique de confidentialité** : `https://jeu-itj4.onrender.com/privacy.html`
-   - **URL d'assistance** : `https://jeu-itj4.onrender.com/support.html`
+   - **Politique de confidentialité** : `https://kalimaplay.vercel.app/privacy.html`
+   - **URL d'assistance** : `https://kalimaplay.vercel.app/support.html`
 4. Ajoutez au moins **2–3 captures d'écran iPhone 6.9"** (1320×2868 px) ou 6.5" (1284×2778 px).
 5. Dans **Confidentialité de l'app (App Privacy)** : indiquez *Aucune donnée utilisée pour le suivi* (Tracking: No).
 6. Sélectionnez le build uploadé et cliquez sur **Ajouter pour soumission / Soumettre pour validation**.

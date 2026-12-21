@@ -89,6 +89,10 @@ if (!isNativeApp) {
   localStorage.removeItem(SERVER_URL_KEY);
 }
 let savedBackendUrl = isNativeApp ? (localStorage.getItem(SERVER_URL_KEY) || VERCEL_BACKEND_URL) : "";
+if (isNativeApp && /onrender\.com/i.test(savedBackendUrl)) {
+  localStorage.removeItem(SERVER_URL_KEY);
+  savedBackendUrl = VERCEL_BACKEND_URL;
+}
 if (isNativeApp) {
   appState.serverBaseUrl = savedBackendUrl || VERCEL_BACKEND_URL;
 }
@@ -497,7 +501,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   const urlRoom = params.get("room") ? params.get("room").toUpperCase().trim() : null;
   const playParam = params.get("play");
 
-  if (playParam === "runner") {
+  if (playParam === "runner" || (isNativeApp && !urlRoom && playParam !== "crossmath" && playParam !== "hub")) {
     showScreen("screen-runner", false);
     if (window.MedinaRush) window.MedinaRush.open();
     return;

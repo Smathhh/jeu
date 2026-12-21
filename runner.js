@@ -366,9 +366,28 @@
     </svg>`;
   }
 
-  // ==================== AUDIO WEB API ====================
-  let audioCtx = null, coinCombo = 0, lastCoinAudioTime = 0;
+  // ==================== AUDIO WEB API & NATIVE HAPTICS ====================
+  let audioCtx = null, coinCombo = 0, lastCoinAudioTime = 0, lastHapticAt = 0;
+  function triggerHaptic(kind) {
+    try {
+      const nowMs = Date.now();
+      if ((kind === "light" || kind === "selection") && nowMs - lastHapticAt < 45) return;
+      lastHapticAt = nowMs;
+      if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.nativeHaptics) {
+        window.webkit.messageHandlers.nativeHaptics.postMessage(kind);
+        return;
+      }
+      if (navigator.vibrate) {
+        const ms = kind === "error" ? [28, 30, 40] : kind === "success" ? [14, 24, 18] : kind === "medium" || kind === "heavy" ? 18 : 8;
+        navigator.vibrate(ms);
+      }
+    } catch (_) {}
+  }
   function playSfx(type) {
+    if (type === "jump" || type === "roll" || type === "coin") triggerHaptic("light");
+    else if (type === "pogo" || type === "near" || type === "stumble") triggerHaptic("medium");
+    else if (type === "power" || type === "win" || type === "mission" || type === "box") triggerHaptic("success");
+    else if (type === "crash") triggerHaptic("error");
     if (window.isKalimaSoundEnabled && !window.isKalimaSoundEnabled()) return;
     try {
       if (!audioCtx) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; audioCtx = new AC(); }
@@ -1590,12 +1609,14 @@
   function moveLeft() {
     if (state.phase !== "playing" || state.player.targetLane <= -1) return;
     state.player.prevLane = state.player.targetLane; state.player.targetLane -= 1; state.lastLaneSwitchTime = state.worldTime;
+    triggerHaptic("selection");
     if (state.player.boardTimer > 0 && getBoard(state.player.boardId).power === "zap") { state.player.x = LANE_X[state.player.targetLane + 1]; particles.emitBoardSparks("cyanSpark", state.player.x, state.player.y, 0, 5); }
     if (window.AtlasMissions) window.AtlasMissions.record("lane_changes", 1);
   }
   function moveRight() {
     if (state.phase !== "playing" || state.player.targetLane >= 1) return;
     state.player.prevLane = state.player.targetLane; state.player.targetLane += 1; state.lastLaneSwitchTime = state.worldTime;
+    triggerHaptic("selection");
     if (state.player.boardTimer > 0 && getBoard(state.player.boardId).power === "zap") { state.player.x = LANE_X[state.player.targetLane + 1]; particles.emitBoardSparks("cyanSpark", state.player.x, state.player.y, 0, 5); }
     if (window.AtlasMissions) window.AtlasMissions.record("lane_changes", 1);
   }

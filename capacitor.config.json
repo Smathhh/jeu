@@ -3,9 +3,9 @@
   "appName": "KalimaPlay",
   "webDir": "www",
   "server": {
-    "url": "https://kalimaplay.vercel.app",
+    "androidScheme": "https",
+    "iosScheme": "capacitor",
     "cleartext": false,
-    "errorPath": "index.html",
     "allowNavigation": [
       "kalimaplay.vercel.app"
     ]
@@ -13,7 +13,8 @@
   "ios": {
     "contentInset": "never",
     "backgroundColor": "#0c1b33",
-    "allowsLinkPreview": false
+    "allowsLinkPreview": false,
+    "preferredContentMode": "mobile"
   },
   "android": {
     "backgroundColor": "#0c1b33",

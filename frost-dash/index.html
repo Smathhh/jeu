@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Frost Dash — 3D Endless Runner</title>
+  <meta name="theme-color" content="#9cc7f0" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Frost Dash" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <canvas id="fd-canvas" aria-label="Frost Dash 3D Canvas"></canvas>
+
+  <!-- UI LAYER (safe-area aware, RTL/LTR ready) -->
+  <div id="fd-ui" class="fd-ui"></div>
+
+  <!-- Three.js r149 (already bundled in repo — zero external requests) -->
+  <script src="../three.min.js"></script>
+
+  <!-- Frost Dash modular architecture -->
+  <script src="src/config.js"></script>
+  <script src="src/audio.js"></script>
+  <script src="src/input.js"></script>
+  <script src="src/characters.js"></script>
+  <script src="src/entities.js"></script>
+  <script src="src/world.js"></script>
+  <script src="src/ai.js"></script>
+  <script src="src/ui.js"></script>
+  <script src="src/game.js"></script>
+</body>
+</html>
